@@ -1,135 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Checkmate · see the board, understand the move</title>
-<meta name="description" content="Checkmate reads a chessboard from a webcam or a screenshot, turns it into FEN, asks Stockfish 16 for the best lines and explains them in plain English.">
-<meta name="theme-color" content="#070b10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23070b10'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='%2322d3ee'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Checkmate · The board, read aloud</title>
+<meta name="description" content="Checkmate reads a chessboard from a camera, finds the best lines with Stockfish 16, and explains the move in plain words. Try the threat radar here.">
+<meta name="theme-color" content="#f3ecdf">
+<meta property="og:title" content="Checkmate · The board, read aloud">
+<meta property="og:description" content="A camera reads the board. An engine finds the move. Then it tells you why.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fr-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.cd3066ba.css">
+<script>document.documentElement.className='js'</script>
 </head>
 <body>
-<header class="bar">
-  <a class="logo" href="#"><span class="mark">♞</span> CHECKMATE <small>/ aethelred</small></a>
-  <nav><a href="#pipeline">Pipeline</a><a href="#features">Features</a><a href="#screens">Screens</a><a href="#run">Run</a></nav>
-  <a class="repo" href="https://github.com/double-u9/Checkmate">Source ↗</a>
+<a class="skip" href="#radar">Skip to the board</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="p" viewBox="0 0 45 45"><circle cx="22.5" cy="14.5" r="5.6"/><path d="M17.5 22.5h10l3 11h-16z"/><path d="M12.5 33.5h20v4h-20z"/></symbol>
+    <symbol id="r" viewBox="0 0 45 45"><path d="M13 9.5h4v3h3.2v-3h4.6v3H28v-3h4v7.5l-3 2.5 1.5 13H14.5L16 19.5 13 17z"/><path d="M11.5 33h22v4.5h-22z"/></symbol>
+    <symbol id="n" viewBox="0 0 45 45"><path d="M14 37.5h19c0-9-3-14-4.5-17.5 1.5-3 .6-6.8-2.6-8.8L24.8 7.5l-2.2 3.4C16.5 12.3 12.4 17.6 11 23l3.6 2.2 4.6-3.6c1.4 2.6-1.2 5.8-4 8.6-1.5 1.8-1.8 4.7-1.2 7.3z"/><circle class="d" cx="21.5" cy="15.8" r="1.4"/></symbol>
+    <symbol id="b" viewBox="0 0 45 45"><circle cx="22.5" cy="8.6" r="2.6"/><path d="M22.5 11.5c6 4.4 8.6 10 6.4 17.5H16.1c-2.2-7.5.4-13.1 6.4-17.5z"/><path class="d" d="M24.6 16.5l-3.6 5" stroke-width="1.6" fill="none"/><path d="M12.5 31h20v2.6c-3.4 0-5.4 2-10 4-4.6-2-6.6-4-10-4z"/></symbol>
+    <symbol id="q" viewBox="0 0 45 45"><circle cx="9.5" cy="13" r="2.4"/><circle cx="16" cy="9.4" r="2.4"/><circle cx="22.5" cy="8" r="2.4"/><circle cx="29" cy="9.4" r="2.4"/><circle cx="35.5" cy="13" r="2.4"/><path d="M10 14.5l4 15.5h17l4-15.5-6.2 9.6L28.6 11l-4.4 11.6L22.5 10l-1.7 12.6L16.4 11l-.6 13.1z"/><path d="M12 31h21l1.5 6.5h-24z"/></symbol>
+    <symbol id="k" viewBox="0 0 45 45"><path d="M21 4.5h3v4h4v3h-4v4h-3v-4h-4v-3h4z"/><path d="M22.5 17.6c-1.8-2.6-4.4-3.6-7-2.6-4.6 1.8-4.8 7.8-1.4 11.8L15 31h15l1-4.2c3.4-4 3.2-10-1.4-11.8-2.6-1-5.2 0-7 2.6z"/><path d="M12.5 31.5h20l1 6h-22z"/></symbol>
+  </defs>
+</svg>
+
+<header class="mast">
+  <a class="logo" href="#top" aria-label="Checkmate, back to the cover"><svg class="pc b" viewBox="0 0 45 45" aria-hidden="true"><use href="#k"/></svg>Checkmate</a>
+  <nav aria-label="Sections">
+    <a href="#radar">Radar</a>
+    <a href="#vision">Vision</a>
+    <a href="#grades">Grades</a>
+    <a href="#run">Run it</a>
+  </nav>
 </header>
 
-<main>
-<section class="hero">
-  <div class="copy">
-    <p class="tag">// vision-based chess analysis</p>
-    <h1>Point a camera at the board.<br><em>Get the move, and the reason.</em></h1>
-    <p class="lead">Checkmate reads a real chessboard from a webcam or a screenshot, rebuilds the position as FEN, asks <b>Stockfish 16 (NNUE)</b> for the top lines, and explains them in words a player can use.</p>
-    <div class="btns">
-      <a class="b solid" href="https://github.com/double-u9/Checkmate">View on GitHub</a>
-      <a class="b" href="#run">Run it locally</a>
-    </div>
-    <dl class="stats">
-      <div><dt>Input</dt><dd>webcam · screenshot</dd></div>
-      <div><dt>Vision</dt><dd>YOLOv8 + ResNet18</dd></div>
-      <div><dt>Engine</dt><dd>Stockfish 16 · Multi-PV 3</dd></div>
-    </dl>
-  </div>
+<main id="main">
 
-  <div class="scan-wrap">
-    <div class="hud">
-      <span>CAM_01</span><span id="status">IDLE</span>
+<section class="cover" id="top" aria-labelledby="cover-h">
+  <div class="folio"><span>Issue 01</span><span class="hide-s">The board, read aloud</span><span>AGPL-3.0</span></div>
+  <h1 id="cover-h" class="title">Check<span>mate</span></h1>
+  <div class="cover-grid">
+    <div class="cover-copy">
+      <p class="deck">A camera reads the board. An engine finds the move. Then it tells you <em>why</em>, in plain words.</p>
+      <ul class="inside">
+        <li><b>p.2</b><span>The threat radar: forks, pins and pieces left hanging</span></li>
+        <li><b>p.3</b><span>From a crooked photo to a clean FEN</span></li>
+        <li><b>p.4</b><span>Six grades, from brilliant to blunder</span></li>
+      </ul>
+      <p class="cta"><a class="btn ink" href="#radar">Play the radar</a><a class="btn" href="https://github.com/double-u9/Checkmate">Read the code</a></p>
     </div>
-    <div class="board" id="board" role="img" aria-label="A chess position that the demo scans into FEN"></div>
-    <div class="scanline" id="scanline"></div>
-    <div class="fen"><span class="k">FEN</span><code id="fen">—</code></div>
-    <div class="ctrl">
-      <button type="button" id="scan">▶ Scan board</button>
-      <button type="button" id="next">Next position</button>
-    </div>
-    <p class="fine">Demo in your browser: the FEN is worked out from the drawn board. No camera, no engine.</p>
+    <figure class="cover-board">
+      <div class="board-wrap"><div class="board" id="coverBoard" role="img" aria-label="White knight on b5, black king on e8 and rook on a8"></div><svg class="arrows" id="coverArrows" viewBox="0 0 800 800" aria-hidden="true"></svg></div>
+      <figcaption>White to play. The radar has already found it: <b>Nc7+</b> hits the king and the rook at once.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="pipeline" class="pipeline">
-  <h2><span>01</span> From pixels to a plan</h2>
-  <ol class="pipe">
-    <li><i>01</i><b>Capture</b><p>Live webcam feed or a pasted screenshot.</p></li>
-    <li><i>02</i><b>Find the board</b><p>YOLOv8 detection, then an OpenCV perspective warp to square up a tilted camera.</p></li>
-    <li><i>03</i><b>Read each square</b><p>A ResNet18 classifier labels 64 squares: 12 piece types or empty.</p></li>
-    <li><i>04</i><b>Build FEN</b><p>The grid of labels becomes a standard position string.</p></li>
-    <li><i>05</i><b>Search</b><p>Stockfish 16 NNUE as an async singleton, three principal variations at once.</p></li>
-    <li><i>06</i><b>Explain</b><p>Motifs, threats and move quality turned into plain-English coaching.</p></li>
-  </ol>
-</section>
-
-<section id="features" class="features">
-  <h2><span>02</span> What it does</h2>
-  <div class="grid4">
-    <article><h3>Computer vision</h3><ul><li>YOLOv8 bounding boxes for the board squares</li><li>Perspective warping for skewed angles</li><li>ResNet18 piece classification</li></ul></article>
-    <article><h3>Engine</h3><ul><li>Stockfish 16 NNUE, bundled</li><li>Multi-PV: top 3 continuations</li><li>Threat radar: forks, pins, skewers, discovered attacks</li></ul></article>
-    <article><h3>Explainable analysis</h3><ul><li>Coaching text from engine lines</li><li>Structural motifs like isolated pawns and outposts</li><li>Live square-control heatmaps</li></ul></article>
-    <article><h3>Opponent profiler</h3><ul><li>Playstyle: aggressive, defensive, positional</li><li>How often they gambit or sacrifice</li><li>Endgame accuracy as pieces come off</li></ul></article>
-  </div>
-  <div class="badges" aria-label="Move quality badges">
-    <span class="q br">‼ Brilliant</span><span class="q ex">Excellent</span><span class="q gd">Good</span><span class="q in">?! Inaccuracy</span><span class="q mi">? Mistake</span><span class="q bl">?? Blunder</span>
-  </div>
-</section>
-
-<section id="screens" class="screens">
-  <h2><span>03</span> The interface</h2>
-  <div class="shots">
-    <figure class="wide"><img src="img/main-dashboard.webp" alt="Checkmate main dashboard with a board, evaluation and engine lines" loading="lazy" width="770" height="864"><figcaption>Main dashboard</figcaption></figure>
-    <figure><img src="img/deep-analysis.webp" alt="Deep analysis view with explanation and move list" loading="lazy" width="787" height="685"><figcaption>Deep analysis</figcaption></figure>
-    <figure><img src="img/live-webcam-feed.webp" alt="Live board view waiting for a camera" loading="lazy" width="752" height="458"><figcaption>Live webcam feed</figcaption></figure>
-    <figure><img src="img/opponent-profiler.webp" alt="Opponent intelligence page for pasting PGN games" loading="lazy" width="750" height="458"><figcaption>Opponent profiler</figcaption></figure>
-  </div>
-</section>
-
-<section class="arch">
-  <h2><span>04</span> Architecture</h2>
-  <div class="arch-flow">
-    <div class="tier">Browser<small>Next.js 14 · React 18</small></div>
-    <div class="link"><em>REST / WebSocket</em></div>
-    <div class="tier">Nginx<small>reverse proxy</small></div>
-    <div class="link"></div>
-    <div class="tier hot">FastAPI<small>Python 3.11 · Pydantic</small></div>
-    <div class="fan">
-      <div class="tier">CV engine<small>YOLOv8 · ResNet18 · OpenCV</small></div>
-      <div class="tier">Stockfish<small>NNUE · async lock</small></div>
-      <div class="tier">AI modules<small>explainer · profiler · NLG</small></div>
+<section class="radar" id="radar" aria-labelledby="radar-h">
+  <header class="sec-head">
+    <p class="kicker">p.2 · Tactical threat radar</p>
+    <h2 id="radar-h">Move a piece.<br>Watch the radar answer.</h2>
+    <p class="lede">This is a JavaScript copy of the project's <code>threats.py</code>. It looks for pieces left hanging, forks, pins, discovered attacks and mate in one every time the position changes. Stockfish lives in the real app; the radar runs here, in your browser.</p>
+  </header>
+  <div class="radar-grid">
+    <div class="board-wrap" id="bigWrap">
+      <div class="board" id="board" aria-label="Chessboard"></div>
+      <svg class="arrows" id="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg>
+      <div class="sweep" aria-hidden="true"></div>
     </div>
-    <div class="link"></div>
-    <div class="tier">Storage<small>SQLite locally · PostgreSQL in Docker</small></div>
+    <aside class="notes">
+      <div class="presets" role="group" aria-label="Positions">
+        <button type="button" data-pos="fork" aria-pressed="true">Fork</button>
+        <button type="button" data-pos="pin" aria-pressed="false">Pin</button>
+        <button type="button" data-pos="hang" aria-pressed="false">Hanging</button>
+        <button type="button" data-pos="disc" aria-pressed="false">Discovered</button>
+        <button type="button" data-pos="mate" aria-pressed="false">Mate in one</button>
+        <button type="button" data-pos="start" aria-pressed="false">New game</button>
+      </div>
+      <p class="turn"><span id="turnDot"></span><span id="turnTxt">White to move</span></p>
+      <ol class="threats" id="threats" aria-live="polite"></ol>
+      <p class="hint" id="hint">Tap a piece, then a square.</p>
+      <div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="flip">Flip</button><button type="button" id="copyFen">Copy FEN</button></div>
+      <p class="fen"><span>FEN</span><code id="fen"></code></p>
+    </aside>
   </div>
-  <ul class="stack">
-    <li>Next.js 14</li><li>Tailwind CSS</li><li>Framer Motion</li><li>react-chessboard</li><li>chess.js</li><li>FastAPI</li><li>python-chess</li><li>PyTorch</li><li>Ultralytics</li><li>OpenCV</li><li>scikit-learn</li><li>SQLAlchemy</li><li>Alembic</li><li>Docker Compose</li>
+</section>
+
+<section class="vision" id="vision" aria-labelledby="vision-h">
+  <div class="v-sticky">
+    <header class="sec-head">
+      <p class="kicker">p.3 · The vision pipeline</p>
+      <h2 id="vision-h">From a crooked photo<br>to a clean FEN.</h2>
+    </header>
+    <div class="v-stage">
+      <div class="v-photo" aria-hidden="true"><div class="v-board" id="vBoard"></div></div>
+      <ol class="v-steps" id="vSteps">
+        <li><b>01</b><span><strong>Find the squares.</strong> YOLOv8 draws a box round each of the 64 squares, even on a messy table.</span></li>
+        <li><b>02</b><span><strong>Straighten it.</strong> OpenCV warps the camera angle until the board is flat and square.</span></li>
+        <li><b>03</b><span><strong>Name every square.</strong> A ResNet18 says which of the 12 pieces is there, or that it's empty.</span></li>
+        <li><b>04</b><span><strong>Write it down.</strong> The 64 answers become one FEN string the engine can read.</span></li>
+      </ol>
+    </div>
+    <p class="v-fen"><code id="vFen">r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4</code></p>
+  </div>
+</section>
+
+<section class="grades" id="grades" aria-labelledby="grades-h">
+  <header class="sec-head">
+    <p class="kicker">p.4 · Move grades</p>
+    <h2 id="grades-h">Six grades.<br>One number decides.</h2>
+    <p class="lede">The engine scores the position before and after your move, from your side of the board. The change, in pawns, picks the badge. These are the thresholds in <code>evaluator.py</code>.</p>
+  </header>
+  <div class="meter">
+    <label for="delta">Change in evaluation: <output id="deltaOut" for="delta">+0.0</output> pawns</label>
+    <input type="range" id="delta" min="-30" max="30" value="2" step="1">
+    <div class="scale" aria-hidden="true"><span>−3.0</span><span>0</span><span>+3.0</span></div>
+  </div>
+  <ul class="badges" id="badges">
+    <li data-g="blunder"><i>??</i><b>Blunder</b><span>below −1.5</span></li>
+    <li data-g="mistake"><i>?</i><b>Mistake</b><span>−1.5 to −0.5</span></li>
+    <li data-g="inaccuracy"><i>?!</i><b>Inaccuracy</b><span>−0.5 to −0.1</span></li>
+    <li data-g="good"><i>✓</i><b>Good</b><span>−0.1 to +0.5</span></li>
+    <li data-g="excellent"><i>!</i><b>Excellent</b><span>+0.5 to +1.5</span></li>
+    <li data-g="brilliant"><i>‼</i><b>Brilliant</b><span>above +1.5</span></li>
   </ul>
+  <blockquote class="pull" id="gradeLine">A solid move. You kept what you had.</blockquote>
 </section>
 
-<section id="run" class="run">
-  <h2><span>05</span> Run it</h2>
+<section class="profiler" aria-labelledby="prof-h">
+  <header class="sec-head">
+    <p class="kicker">p.5 · Opponent profiler</p>
+    <h2 id="prof-h">Chess is played<br>against people.</h2>
+    <p class="lede">Give it a player's past games and it sorts their style, so you know what's coming before the first move.</p>
+  </header>
   <div class="cols">
-    <div class="term"><p class="t">backend · :8000</p>
-<pre>git clone https://github.com/double-u9/Checkmate.git
+    <article><h3>Aggressive</h3><p>Pushes early and trades material for the attack. The profiler counts how often they gambit or sacrifice.</p><p class="stat"><span>Risk tolerance</span><i style="--v:.82"></i></p></article>
+    <article><h3>Defensive</h3><p>Keeps the king safe and waits for your mistake. Fewer captures, more quiet moves.</p><p class="stat"><span>Risk tolerance</span><i style="--v:.28"></i></p></article>
+    <article><h3>Positional</h3><p>The slow squeeze: outposts, pawn structure, better pieces. It tracks how their accuracy holds as the board empties.</p><p class="stat"><span>Endgame accuracy</span><i style="--v:.7"></i></p></article>
+  </div>
+  <p class="aside">The bars show what each style looks like, not a real player's numbers.</p>
+</section>
+
+<section class="sheet" aria-labelledby="sheet-h">
+  <header class="sec-head">
+    <p class="kicker">p.6 · The real app</p>
+    <h2 id="sheet-h">Contact sheet.</h2>
+  </header>
+  <div class="prints">
+    <figure><img src="img/main-dashboard.webp" alt="Checkmate main dashboard with the board and engine lines" loading="lazy" width="770" height="864"><figcaption><b>A</b> Main dashboard</figcaption></figure>
+    <figure><img src="img/deep-analysis.webp" alt="Deep analysis view with evaluation and explanations" loading="lazy" width="787" height="685"><figcaption><b>B</b> Deep analysis</figcaption></figure>
+    <figure><img src="img/live-webcam-feed.webp" alt="Live webcam feed reading a physical board" loading="lazy" width="752" height="458"><figcaption><b>C</b> Live webcam feed</figcaption></figure>
+    <figure><img src="img/opponent-profiler.webp" alt="Opponent profiler with style charts" loading="lazy" width="750" height="458"><figcaption><b>D</b> Opponent profiler</figcaption></figure>
+  </div>
+</section>
+
+<section class="run" id="run" aria-labelledby="run-h">
+  <header class="sec-head">
+    <p class="kicker">p.7 · Run it yourself</p>
+    <h2 id="run-h">Two terminals.<br>One board.</h2>
+    <p class="lede">You need Node.js 20+, Python 3.11+ and Git. On Windows the Stockfish binary already ships with the repo.</p>
+  </header>
+  <div class="terms">
+    <div class="term"><p>Backend · FastAPI on port 8000</p><pre><code>git clone https://github.com/double-u9/Checkmate.git
 cd Checkmate
 cp .env.example .env
 cd backend
 python -m venv venv
-# Windows: .\venv\Scripts\Activate.ps1
+source venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000</pre></div>
-    <div class="term"><p class="t">frontend · :3000</p>
-<pre>cd frontend
+uvicorn app.main:app --reload --port 8000</code></pre><button type="button" class="copy">Copy</button></div>
+    <div class="term"><p>Frontend · Next.js on port 3000</p><pre><code>cd frontend
 npm install
-npm run dev</pre>
-      <p class="t" style="margin-top:22px">or the whole stack</p>
-<pre>docker-compose up --build -d</pre></div>
+npm run dev</code></pre><button type="button" class="copy">Copy</button></div>
   </div>
-  <p class="note">Needs Node.js 20+ and Python 3.11+. A Windows Stockfish binary is bundled in the repository.</p>
+  <ul class="stack"><li>Next.js 14</li><li>FastAPI</li><li>OpenCV</li><li>PyTorch</li><li>YOLOv8</li><li>ResNet18</li><li>Stockfish 16 NNUE</li><li>python-chess</li></ul>
+  <p class="links"><a class="btn paper" href="https://github.com/double-u9/Checkmate">The code on GitHub</a><a class="btn ghost" href="https://double-u9.github.io/double-u9/">More by Mohammed Firas</a></p>
 </section>
+
 </main>
 
-<footer>
-  <p>Checkmate by Mohammed Firas · AGPL-3.0 · <a href="https://github.com/double-u9/Checkmate">github.com/double-u9/Checkmate</a></p>
+<footer class="foot">
+  <p>Checkmate is a project by Mohammed Firas, under the AGPL-3.0 license. The board on this page runs on chess.js (BSD-2-Clause). Fonts: Fraunces and JetBrains Mono (SIL Open Font License).</p>
+  <p>The piece drawings were made for this page. The four screenshots are from the app.</p>
 </footer>
-<script src="script.js"></script>
+
+<script type="module" src="site.a3053c60.js"></script>
 </body>
 </html>
