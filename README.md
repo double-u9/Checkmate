@@ -9,7 +9,7 @@
     <a href="#-quickstart"><img src="https://img.shields.io/badge/Quick_Start-blue?style=for-the-badge&logo=rocket" alt="Quick Start" /></a>
     <a href="#-architecture"><img src="https://img.shields.io/badge/Architecture-orange?style=for-the-badge&logo=diagramsdotnet" alt="Architecture" /></a>
     <a href="#-tech-stack"><img src="https://img.shields.io/badge/Tech_Stack-gray?style=for-the-badge&logo=codeigniter" alt="Tech Stack" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-yellow?style=for-the-badge" alt="License" /></a>
   </p>
 
   <p>
@@ -259,7 +259,11 @@ Ensure your code passes all linting (`npm run lint` / `python -m py_compile`) be
 
 ##  License
 
-Checkmate is proudly open-source and released under the **MIT License**. See the [LICENSE](LICENSE) file for more information.
+Checkmate is proudly open-source and released under the **GNU Affero General Public License v3.0**. See the [LICENSE](LICENSE) file for more information.
+
+Copyright (C) 2026 Mohammed Firas
+
+The bundled Stockfish files in `backend/stockfish/` keep their own licenses.
 
 <br />
 
