@@ -7,6 +7,7 @@ import type { Rating } from '@/core/types';
 import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Game, type Site } from '@/lib/games';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
+import { Ratings } from './Ratings';
 
 /** The end of the Opera Game, on a loop: the whole product in four seconds. */
 const REEL: { at: number; rating: Rating }[] = [{ at: 28, rating: 'good' }, { at: 29, rating: 'best' }, { at: 30, rating: 'forced' }, { at: 31, rating: 'brilliant' }, { at: 32, rating: 'forced' }, { at: 33, rating: 'best' }];
@@ -105,6 +106,7 @@ export function Home() {
           ))}</ul>
         </section>
       )}
+      <Ratings />
       <section className="shelf">
         <h2>No game at hand? Start with a legend</h2>
         <ul className="legends">
