@@ -1,4 +1,4 @@
-:HL["/Checkmate/_next/static/chunks/42_l4pqndkd30.css","style"]
+:HL["/Checkmate/_next/static/chunks/40c8c15ayh62g.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"loAOnr4gzI8PVxV0QWaMP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"fxt773kS9yYBrczrmzNRN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
