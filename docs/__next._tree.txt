@@ -1,0 +1,4 @@
+:HL["/Checkmate/_next/static/chunks/0fan8vc1kv6jm.css","style"]
+:HL["/Checkmate/_next/static/media/archivo-s.p.1hhtg_21w01jw.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"tM9l98HfPqS-qoRbHXksc","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
