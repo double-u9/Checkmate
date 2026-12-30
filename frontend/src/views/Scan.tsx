@@ -1,9 +1,10 @@
 'use client';
-import { Camera, FlipVertical2, ImageUp, RotateCcw, Search, Swords } from 'lucide-react';
+import { Camera, FlipVertical2, ImageUp, RotateCcw, Search, Swords, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fenOf, problemWith } from '@/core/position';
 import { homography, type Corners } from '@/core/vision';
 import { BASE_PATH } from '@/lib/engine';
+import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { loadPicture, Scanner, type Picture } from '@/lib/scan';
 import { Editor, EMPTY } from '@/ui/Editor';
@@ -11,18 +12,18 @@ import { Editor, EMPTY } from '@/ui/Editor';
 const CORNER = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
 
 export function ScanView() {
-  const [pic, setPic] = useState<Picture | null>(null);
-  const [corners, setCorners] = useState<Corners | null>(null);
+  const [pic, setPic] = useKept<Picture | null>('scan:picture', null);
+  const [corners, setCorners] = useKept<Corners | null>('scan:corners', null);
   const [sure, setSure] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
-  const [board, setBoard] = useState({ squares: EMPTY, doubt: [] as number[], turn: 'w' as 'w' | 'b', flipped: false });
+  const [board, setBoard] = useKept('scan:board', { squares: EMPTY, doubt: [] as number[], turn: 'w' as 'w' | 'b', flipped: false });
   const scanner = useRef<Scanner | null>(null);
   const latest = useRef(0);
   useEffect(() => () => scanner.current?.close(), []);
 
-  const read = useCallback(async (p: Picture | null, at?: Corners) => {
+  const read = useCallback(async (p: Picture, at?: Corners) => {
     const me = ++latest.current;
     setBusy(true); setError('');
     try {
@@ -33,13 +34,16 @@ export function ScanView() {
       setBoard((b) => ({ squares: r.reading.squares, doubt: r.reading.doubt, turn: b.turn, flipped: r.reading.flipped }));
     } catch (e) { if (me === latest.current) setError((e as Error).message); }
     if (me === latest.current) setBusy(false);
-  }, []);
+  }, [setBoard, setCorners]);
+  // Someone who left before the reading was done finds it done after coming back.
+  const unread = useRef(pic && !corners ? pic : null);
+  useEffect(() => { if (unread.current) { const p = unread.current; unread.current = null; void read(p); } }, [read]);
   const take = useCallback(async (file?: Blob | null) => {
     if (!file) return;
     setError('');
-    try { const p = await loadPicture(file); setPic((old) => { if (old) URL.revokeObjectURL(old.url); return p; }); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', flipped: false }); await read(p); }
+    try { const p = await loadPicture(file); setPic({ url: p.url, w: p.w, h: p.h }); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', flipped: false }); await read(p); }
     catch (e) { setError((e as Error).message); }
-  }, [read]);
+  }, [read, setBoard, setCorners, setPic]);
   useEffect(() => {
     const paste = (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/')); if (f) { e.preventDefault(); take(f); } };
     window.addEventListener('paste', paste);
@@ -77,10 +81,10 @@ export function ScanView() {
   return (
     <div className="reader" {...drop}>
       <div className="scan-pic">
-        <Picker pic={pic} corners={corners} busy={busy} onChange={(c, done) => { setCorners(c); if (done) read(null, c); }} />
+        <Picker pic={pic} corners={corners} busy={busy} onChange={(c, done) => { setCorners(c); if (done) void read(pic, c); }} />
         <p className={sure ? 'dim' : 'error'} role="status">{busy ? (corners ? 'Reading the pieces…' : 'Looking for the board…') : sure ? 'Grid off? Drag a corner.' : 'The board was hard to find. Drag the four corners onto it.'}</p>
         {error && <p className="error" role="alert">{error}</p>}
-        <div className="row"><label className="btn file"><RotateCcw size={16} />Another picture<input type="file" accept="image/*" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label></div>
+        <div className="row"><label className="btn file"><RotateCcw size={16} />Another picture<input type="file" accept="image/*" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label><button className="btn" onClick={() => { latest.current++; setBusy(false); setPic(null); setCorners(null); }}><Trash2 size={16} />Remove</button></div>
       </div>
       <div className="scan-board" aria-busy={busy}>
         <h1 className="status" role="status">{busy ? 'Reading…' : board.doubt.length ? `Check ${board.doubt.length === 1 ? 'the marked square' : `the ${board.doubt.length} marked squares`}` : 'Here is your position'}</h1>

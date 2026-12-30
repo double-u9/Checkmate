@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { setSound } from './sound';
 
 export type BoardTheme = 'red' | 'ink' | 'paper';
-export interface Settings { theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep' }
-const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard' };
+export interface Settings { theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep'; live: boolean }
+const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard', live: true };
 export const NODES = { quick: 80_000, standard: 220_000, deep: 800_000 };
 const KEY = 'checkmate.settings.v2';
 let current: Settings | null = null;

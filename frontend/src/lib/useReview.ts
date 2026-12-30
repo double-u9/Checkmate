@@ -1,9 +1,9 @@
 'use client';
 import { Chess } from 'chess.js';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { openingLookup } from '@/core/openings';
 import { reviewGame, toMoves } from '@/core/review';
-import type { GameReview } from '@/core/types';
+import type { GameMove, GameReview } from '@/core/types';
 import { BASE_PATH, createPool, engineMessage } from './engine';
 import { saveGame, type Game } from './games';
 import { NODES, type Settings } from './settings';
@@ -22,35 +22,46 @@ export type ReviewState =
   | { status: 'ready'; review: GameReview }
   | { status: 'error'; message: string };
 
+/** The review being worked out. It belongs to the app and not to a screen, so it goes on while you look at something else. */
+interface Job { id: string; state: ReviewState; stop: () => void }
+let job: Job | null = null;
+const subs = new Set<() => void>();
+const tell = () => subs.forEach((f) => f());
+const listen = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+export const useJob = () => useSyncExternalStore(listen, () => job, () => null);
+
+function startJob(game: Game, moves: GameMove[], depth: Settings['depth']) {
+  job?.stop();
+  const stop = new AbortController(), pool = createPool();
+  const set = (state: ReviewState) => { if (stop.signal.aborted) return; job = { ...mine, state }; tell(); };
+  const mine: Job = { id: game.id, state: { status: 'working', done: 0, total: moves.length + 1 }, stop: () => { stop.abort(); pool.close(); } };
+  job = mine; tell();
+  void (async () => {
+    try {
+      const review = await reviewGame(moves, pool, {
+        nodes: NODES[depth], book: await loadBook(), signal: stop.signal,
+        onProgress: (done, total) => set({ status: 'working', done, total }),
+      });
+      if (stop.signal.aborted) return;
+      saveGame({ ...game, review, savedAt: Date.now() });
+      set({ status: 'ready', review });
+    } catch (e) { set({ status: 'error', message: engineMessage(e) }); }
+    finally { pool.close(); }
+  })();
+}
+
 export function useReview(game: Game, depth: Settings['depth']) {
   const moves = useMemo(() => { const c = new Chess(); c.loadPgn(game.pgn); return toMoves(c); }, [game.pgn]);
-  const [run, setRun] = useState(0);
-  const [state, setState] = useState<ReviewState>(() => (game.review
-    ? { status: 'ready', review: game.review } : { status: 'working', done: 0, total: moves.length + 1 }));
-
+  const now = useJob();
+  const [redo, setRedo] = useState(false);
+  const mine = now?.id === game.id ? now : null;
   useEffect(() => {
-    if (game.review && run === 0) return;
-    const stop = new AbortController();
-    const pool = createPool();
-    (async () => {
-      try {
-        const lookup = await loadBook();
-        const review = await reviewGame(moves, pool, {
-          nodes: NODES[depth], book: lookup, signal: stop.signal,
-          onProgress: (done, total) => { if (!stop.signal.aborted) setState({ status: 'working', done, total }); },
-        });
-        if (stop.signal.aborted) return;
-        saveGame({ ...game, review, savedAt: Date.now() });
-        setState({ status: 'ready', review });
-      } catch (e) {
-        if (!stop.signal.aborted) setState({ status: 'error', message: engineMessage(e) });
-      } finally { pool.close(); }
-    })();
-    return () => { stop.abort(); pool.close(); };
+    if ((!game.review || redo) && job?.id !== game.id) startJob(game, moves, depth);
     // Depth changes apply to the next run, not to the one in progress.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, moves, run]);
+  }, [game, moves, redo]);
 
-  const again = () => { setState({ status: 'working', done: 0, total: moves.length + 1 }); setRun((r) => r + 1); };
+  const state: ReviewState = mine?.state ?? (game.review && !redo ? { status: 'ready', review: game.review } : { status: 'working', done: 0, total: moves.length + 1 });
+  const again = () => { setRedo(true); startJob(game, moves, depth); };
   return { moves, state, again };
 }

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
 import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Game, type Site } from '@/lib/games';
+import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
 import { Ratings } from './Ratings';
@@ -26,12 +27,12 @@ function Reel() {
 export function open(game: Game) { saveGame(game); go(`review/${game.id}`); }
 
 export function Home() {
-  const [text, setText] = useState('');
-  const [site, setSite] = useState<'paste' | Site>('paste');
-  const [user, setUser] = useState('');
+  const [text, setText] = useKept('home:text', '');
+  const [site, setSite] = useKept<'paste' | Site>('home:site', 'paste');
+  const [user, setUser] = useKept('home:user', '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [list, setList] = useState<{ games: Game[]; note: string } | null>(null);
+  const [list, setList] = useKept<{ games: Game[]; note: string } | null>('home:list', null);
   const [saved, setSaved] = useState<Game[]>(loadGames);
   const [over, setOver] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -69,6 +70,7 @@ export function Home() {
         <div className="hero-text">
           <h1><span className="ln"><span>Every move,</span></span>{' '}<span className="ln"><span>rated.</span></span></h1>
           <p>Bring a game. Find the brilliant move you missed, and the one you played.</p>
+          {saved[0] && <button type="button" className="continue" onClick={() => go(`review/${saved[0].id}`)}><span>Continue</span><b>{saved[0].white} against {saved[0].black}</b><ArrowRight size={18} /></button>}
           <form className="bring" onSubmit={(e) => { e.preventDefault(); if (site === 'paste') void read(text); else void attempt(async () => show(await fetchGames(site, user), `Latest games of ${user.trim()}`)); }}>
             <div className="tabs" role="tablist" aria-label="Where is your game?">
               {([['paste', 'Paste'], ['chess.com', 'chess.com'], ['lichess', 'Lichess']] as const).map(([id, name]) => (

@@ -8,6 +8,7 @@ import { numbered } from '@/core/explain';
 import { winOf } from '@/core/winprob';
 import { ask, engineMessage } from '@/lib/engine';
 import type { Game } from '@/lib/games';
+import { useKept } from '@/lib/keep';
 import { cueFor, play, playRating } from '@/lib/sound';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { useReview } from '@/lib/useReview';
@@ -71,14 +72,19 @@ type Try = { ply: number; stage: 'try' | 'thinking' | 'right' | 'wrong' | 'shown
 
 function Walk({ game, review, again }: { game: Game; review: GameReview; again: () => void }) {
   const n = review.moves.length;
-  const [ply, setPly] = useState(0);
-  const [tab, setTab] = useState<'report' | 'coach'>('report');
-  const [flipped, setFlipped] = useState(false);
+  // The place in the game is kept, so that Explore and the way back lead to the same move.
+  const [place, setPly] = useKept(`review:${game.id}:ply`, 0);
+  const ply = Math.min(n, place);
+  const [tab, setTab] = useKept<'report' | 'coach'>(`review:${game.id}:tab`, 'report');
+  const [flipped, setFlipped] = useKept(`review:${game.id}:flip`, false);
   const [best, setBest] = useState(false);
-  const [film, setFilm] = useState(false);
+  const [film, setFilm] = useKept(`review:${game.id}:film`, false);
   const [share, setShare] = useState(false);
   const [line, setLine] = useState<{ steps: { fen: string; from: string; to: string; san: string }[]; i: number } | null>(null);
-  const [retry, setRetry] = useState<Try | null>(null);
+  const [practice, setRetry] = useKept<Try | null>(`review:${game.id}:retry`, null);
+  // A move that was still being checked when the page closed is simply asked for again.
+  const [fresh] = useState(practice);
+  const retry: Try | null = practice && practice === fresh && practice.stage === 'thinking' ? { ply: practice.ply, stage: 'try', note: '' } : practice;
   const { depth } = useSettings();
   const move: ReviewedMove | undefined = review.moves[ply - 1];
   const top = useRef<HTMLDivElement>(null);
@@ -90,7 +96,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
     if (p) setTab('coach');
     const m = review.moves[p - 1];
     if (m && !quiet) { play(cueFor(m.san)); playRating(m.rating); }
-  }, [n, review.moves]);
+  }, [n, review.moves, setPly, setTab, setRetry]);
 
   useEffect(() => {
     if (film || share) return;
@@ -106,7 +112,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [jump, ply, n, film, share, move]);
+  }, [jump, ply, n, film, share, move, setFlipped]);
 
   // The best line plays itself out on the board.
   useEffect(() => {

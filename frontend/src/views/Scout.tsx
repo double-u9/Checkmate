@@ -4,15 +4,16 @@ import { useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { ENOUGH, likelyPlayer, scout, score, type Scouting, type Tally } from '@/core/scout';
 import { fetchGames, ImportError, parseText, type Game, type Site } from '@/lib/games';
+import { useKept } from '@/lib/keep';
 import { loadBook } from '@/lib/useReview';
 import { open } from './Home';
 
 export function ScoutView() {
-  const [site, setSite] = useState<Site>('chess.com');
-  const [user, setUser] = useState('');
+  const [site, setSite] = useKept<Site>('scout:site', 'chess.com');
+  const [user, setUser] = useKept('scout:user', '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [found, setFound] = useState<{ s: Scouting; games: Game[] } | null>(null);
+  const [found, setFound] = useKept<{ s: Scouting; games: Game[] } | null>('scout:found', null);
   const file = useRef<HTMLInputElement>(null);
 
   const read = async (load: () => Promise<{ games: Game[]; player?: string }>) => {

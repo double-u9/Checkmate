@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ChevronLeft, ChevronRight, Copy, Flame, FlipVertical2, Pencil, Radar, Swords, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Flame, FlipVertical2, Pencil, Radar, RotateCcw, Swords, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { attackersOf, legalCapturers, exchange, name, other, parseBoard, sideOf } from '@/core/board';
 import { numbered, sanLine } from '@/core/explain';
@@ -9,6 +9,7 @@ import { toMoves } from '@/core/review';
 import type { Analysis } from '@/core/types';
 import { ask, engineMessage } from '@/lib/engine';
 import { fromPgn } from '@/lib/games';
+import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
 import { loadBook } from '@/lib/useReview';
@@ -22,10 +23,9 @@ const START = new Chess().fen();
 
 export function BoardView({ start }: { start?: string }) {
   const valid = useMemo(() => { if (!start) return START; try { return new Chess(start).fen(); } catch { return null; } }, [start]);
-  const [root, setRoot] = useState(valid ?? START);
-  const [line, setLine] = useState<string[]>([]);
-  const [at, setAt] = useState(0);
-  const [flipped, setFlipped] = useState(false);
+  const [kept, setKept] = useKept(`board:${start ?? ''}`, { root: valid ?? START, line: [] as string[], at: 0 });
+  const { root, line, at } = kept;
+  const [flipped, setFlipped] = useKept(`board:${start ?? ''}:flip`, false);
   const [edit, setEdit] = useState<{ squares: string[]; turn: 'w' | 'b' } | null>(null);
   const [radar, setRadar] = useState(false);
   const [heat, setHeat] = useState(false);
@@ -56,9 +56,9 @@ export function BoardView({ start }: { start?: string }) {
   const move = (from: string, to: string, promotion?: string) => {
     const m = here.move({ from, to, promotion });
     play(cueFor(m.san));
-    setLine([...line.slice(0, at), m.san]); setAt(at + 1);
+    setKept({ root, line: [...line.slice(0, at), m.san], at: at + 1 });
   };
-  const step = (p: number) => { const n = Math.max(0, Math.min(moves.length, p)); if (n && n !== at) play(cueFor(moves[n - 1].san)); setAt(n); };
+  const step = (p: number) => { const n = Math.max(0, Math.min(moves.length, p)); if (n && n !== at) play(cueFor(moves[n - 1].san)); setKept({ root, line, at: n }); };
   useEffect(() => {
     if (edit) return;
     const key = (e: KeyboardEvent) => {
@@ -84,7 +84,7 @@ export function BoardView({ start }: { start?: string }) {
     return (
       <div className="walk"><div className="stage"><Editor squares={edit.squares} turn={edit.turn} flipped={flipped} onChange={(squares) => setEdit({ ...edit, squares })} onTurn={(turn) => setEdit({ ...edit, turn })} /></div>
         <div className="side"><h1 className="status">Set up a position</h1><p className="dim">Choose a piece, then tap the squares it belongs on. Tap again to clear a square.</p>
-          <div className="row"><button className="btn red" disabled={!!problem} onClick={() => { setRoot(fenOf(edit.squares, edit.turn)); setLine([]); setAt(0); setEdit(null); }}>Use this position</button>
+          <div className="row"><button className="btn red" disabled={!!problem} onClick={() => { setKept({ root: fenOf(edit.squares, edit.turn), line: [], at: 0 }); setEdit(null); }}>Use this position</button>
             <button className="btn" onClick={() => setEdit({ squares: EMPTY, turn: 'w' })}><Trash2 size={16} />Clear</button>
             <button className="btn" onClick={() => setEdit({ squares: parseBoard(START), turn: 'w' })}>Start position</button>
             <button className="btn" onClick={() => setFlipped((v) => !v)}><FlipVertical2 size={16} />Turn</button>
@@ -122,6 +122,7 @@ export function BoardView({ start }: { start?: string }) {
         </div>
         <div className="row">
           <button className="btn" onClick={() => { setEdit({ squares: parseBoard(fen), turn: here.turn() }); }}><Pencil size={16} />Set up</button>
+          {(line.length > 0 || root !== (valid ?? START)) && <button className="btn" onClick={() => setKept({ root: valid ?? START, line: [], at: 0 })}><RotateCcw size={16} />Start again</button>}
           <button className="btn" onClick={() => go(`play/${encodeURIComponent(fen)}`)}><Swords size={16} />Play from here</button>
           <button className="btn" onClick={() => navigator.clipboard.writeText(fen).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => setError('This browser blocked copying.'))}><Copy size={16} />{copied ? 'Copied' : 'Copy FEN'}</button>
         </div>

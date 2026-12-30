@@ -1,12 +1,17 @@
 'use client';
 import { Chess } from 'chess.js';
 import { Flag, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import type { Side } from '@/core/types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReviewedMove, Side } from '@/core/types';
 import { ask, engineMessage } from '@/lib/engine';
 import { fromPgn } from '@/lib/games';
-import { cueFor, play } from '@/lib/sound';
-import { toMoves } from '@/core/review';
+import { useKept } from '@/lib/keep';
+import { updateSettings, useSettings } from '@/lib/settings';
+import { cueFor, play, playRating } from '@/lib/sound';
+import { loadBook } from '@/lib/useReview';
+import { reviewGame, toMoves, type Analyser } from '@/core/review';
+import { RATING_LABEL } from '@/ui/art';
+import { Badge } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MoveList } from '@/ui/MoveList';
 import { open } from './Home';
@@ -15,13 +20,17 @@ const LEVELS = [
   { name: 'Pawn', skill: 0, ms: 40, slip: 0.45 }, { name: 'Knight', skill: 1, ms: 60, slip: 0.22 }, { name: 'Bishop', skill: 4, ms: 100, slip: 0.08 },
   { name: 'Rook', skill: 9, ms: 200, slip: 0 }, { name: 'Queen', skill: 14, ms: 400, slip: 0 }, { name: 'King', skill: 20, ms: 1200, slip: 0 },
 ];
+/** Rates on the same engine the opponent uses, at full strength. */
+const JUDGE: Analyser = { size: 1, analyse: (fen, opts, signal) => ask(fen, opts, signal) };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function PlayView({ start }: { start?: string }) {
-  const [setup, setSetup] = useState<{ level: number; side: Side; fen?: string; n: number } | null>(null);
+  const [setup, setSetup] = useKept<{ level: number; side: Side; fen?: string; id: string } | null>(`play:${start ?? ''}`, null);
+  const newId = () => Date.now().toString(36);
   const [level, setLevel] = useState(1);
   const [side, setSide] = useState<Side | 'r'>('w');
-  if (setup) return <Match key={setup.n} {...setup} onNew={() => setSetup(null)} onAgain={() => setSetup({ ...setup, n: setup.n + 1 })} />;
+  const { live } = useSettings();
+  if (setup) return <Match key={setup.id} {...setup} onNew={() => setSetup(null)} onAgain={() => setSetup({ ...setup, id: newId() })} />;
   return (
     <div className="setup">
       <h1>Play the engine</h1>
@@ -32,32 +41,50 @@ export function PlayView({ start }: { start?: string }) {
       <fieldset><legend>Your side</legend><div className="levels three">
         {([['w', 'White'], ['r', 'Either'], ['b', 'Black']] as const).map(([v, n]) => <label key={v} data-on={side === v || undefined}><input type="radio" name="side" checked={side === v} onChange={() => setSide(v)} />{n}</label>)}
       </div></fieldset>
+      <label className="check"><input type="checkbox" checked={live} onChange={(e) => updateSettings({ live: e.target.checked })} />Rate my moves as I play</label>
       {start && <p className="dim">The game starts from the position on your board.</p>}
-      <button className="btn red big" onClick={() => setSetup({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, n: 0 })}>Start</button>
+      <button className="btn red big" onClick={() => setSetup({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, id: newId() })}>Start</button>
     </div>
   );
 }
 
-function Match({ level, side, fen: from, onNew, onAgain }: { level: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void }) {
-  const [line, setLine] = useState<string[]>([]);
+function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; level: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void }) {
+  const [line, setLine] = useKept<string[]>(`match:${id}`, []);
   const g = useMemo(() => { const c = new Chess(from); line.forEach((s) => c.move(s)); return c; }, [from, line]);
   const fen = g.fen();
-  const [resigned, setResigned] = useState(false);
+  const [resigned, setResigned] = useKept(`match:${id}:over`, false);
   const [error, setError] = useState('');
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [try_, setTry] = useState(0);
   const L = LEVELS[level];
+  const { live } = useSettings();
+  /** Ratings of your moves, by the moves that led to them, so that taking back keeps them right. */
+  const [rated, setRated] = useKept<Record<string, ReviewedMove>>(`match:${id}:rated`, {});
+  const known = useRef(rated);
   const history = useMemo(() => ({ moves: toMoves(g), over: g.isGameOver(), turn: g.turn() }), [g]);
   const over = history.over || resigned;
   const mine = history.turn === side;
   const last = history.moves[history.moves.length - 1];
 
   useEffect(() => {
-    if (over || mine) return;
+    if (resigned || mine) return;
     const stop = new AbortController();
     (async () => {
       try {
-        const [r] = await Promise.all([ask(fen, { skill: L.skill, movetime: L.ms, multipv: L.slip ? 4 : 1 }, stop.signal), wait(450)]);
+        // Your move is rated first, so that it lands before the engine answers.
+        const you = history.moves[history.moves.length - 1];
+        if (live && you && you.side === side && !known.current[line.join(' ')]) {
+          const book = await loadBook();
+          if (stop.signal.aborted) return;
+          const { moves } = await reviewGame(history.moves.slice(-2), JUDGE, { nodes: 70_000, book, signal: stop.signal });
+          if (stop.signal.aborted) return;
+          const got = moves[moves.length - 1];
+          known.current = { ...known.current, [line.join(' ')]: got };
+          setRated(known.current); playRating(got.rating);
+          await wait(['brilliant', 'blunder'].includes(got.rating) ? 1300 : 750);
+        }
+        if (stop.signal.aborted || history.over) return;
+        const [r] = await Promise.all([ask(fen, { skill: L.skill, movetime: L.ms, multipv: L.slip ? 4 : 1 }, stop.signal), wait(live ? 150 : 450)]);
         if (stop.signal.aborted) return;
         // The two easiest levels sometimes pick a lesser move, but never walk into mate in one.
         const others = r.lines.filter((l) => l.mate === undefined || l.mate > 0);
@@ -67,7 +94,11 @@ function Match({ level, side, fen: from, onNew, onAgain }: { level: number; side
       } catch (e) { if (!stop.signal.aborted) setError(engineMessage(e)); }
     })();
     return () => stop.abort();
-  }, [fen, over, mine, L, try_]);
+  }, [fen, history, line, resigned, side, live, mine, L, try_, setLine, setRated]);
+
+  // The engine's reply keeps the rating of your last move in view.
+  const now = rated[line.join(' ')], yours = now ?? rated[line.slice(0, -1).join(' ')];
+  const shown = history.moves.map((m) => { const r = rated[line.slice(0, m.ply).join(' ')]; return r ? { ...r, ply: m.ply } : m; });
 
   const move = (a: string, b: string, promotion?: string) => {
     const { san } = new Chess(fen).move({ from: a, to: b, promotion });
@@ -91,11 +122,17 @@ function Match({ level, side, fen: from, onNew, onAgain }: { level: number; side
   return (
     <div className="walk">
       <div className="stage">
-        <Board fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={`Game against the engine, ${L.name}`} />
+        <Board fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={`Game against the engine, ${L.name}`} />
       </div>
       <div className="side">
         <h1 className="status" role="status">{text}</h1>
         {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { setError(''); setTry((v) => v + 1); }}>Try again</button></p>}
+        {live && history.moves.length > 0 && (
+          <section className="coach live" data-tone={yours?.rating === 'brilliant' ? 'win' : undefined} aria-live="polite" key={yours ? `${yours.san}${yours.after}` : 'none'}>
+            {yours ? <><header><Badge rating={yours.rating} size={44} /><div><h2>{RATING_LABEL[yours.rating]}</h2><small>Your move, {yours.san}</small></div></header><p>{yours.explanation}</p></>
+              : <p>Each move you play is rated here.</p>}
+          </section>
+        )}
         {over && <div className="row">{history.moves.length > 0 && <button className="btn red big" onClick={review}>Review this game</button>}<button className="btn" onClick={onAgain}><RotateCcw size={18} />Play again</button></div>}
         <div className="row">
           {!over && <button className="btn" onClick={help} disabled={!mine}><Lightbulb size={18} />Hint</button>}
@@ -103,7 +140,7 @@ function Match({ level, side, fen: from, onNew, onAgain }: { level: number; side
           {!over && <button className="btn" onClick={() => setResigned(true)} disabled={!history.moves.length}><Flag size={18} />Resign</button>}
           <button className="btn" onClick={onNew}>New game</button>
         </div>
-        {history.moves.length > 0 && <MoveList moves={history.moves} ply={history.moves.length} onPick={() => undefined} />}
+        {history.moves.length > 0 && <MoveList moves={shown} ply={history.moves.length} onPick={() => undefined} />}
       </div>
     </div>
   );

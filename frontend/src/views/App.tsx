@@ -1,9 +1,11 @@
 'use client';
-import { Camera, Download, Home as HomeIcon, LayoutGrid, Search, Swords, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Camera, Download, Home as HomeIcon, LayoutGrid, Search, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
+import { keep, recall } from '@/lib/keep';
 import { useRoute } from '@/lib/route';
+import { useJob } from '@/lib/useReview';
 import { updateSettings, useSettings, type BoardTheme } from '@/lib/settings';
 import { PieceDefs } from '@/ui/Badge';
 import { BoardView } from './BoardView';
@@ -21,6 +23,15 @@ const TABS = [
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
 ];
 const THEMES: { id: BoardTheme; label: string }[] = [{ id: 'red', label: 'Red board' }, { id: 'ink', label: 'Ink board' }, { id: 'paper', label: 'Paper board' }];
+
+const tabOf = (view: string) => TABS.find((t) => t.on.includes(view))?.to ?? '';
+/** Where each tab was left, and the screen that led to the board. */
+interface Trail { at: Record<string, string>; from?: string }
+function follow(old: Trail, was: string, now: string): Trail {
+  const view = now.split('/')[0], before = was.split('/')[0];
+  const led = ['board', 'play'].includes(view) && (['review', 'g'].includes(before) || (before === 'scan' && now.includes('/')));
+  return { at: { ...old.at, [tabOf(view)]: now }, from: led ? was : ['board', 'play'].includes(view) ? old.from : undefined };
+}
 
 function open(id: string, code?: string): { game?: Game; error?: string } {
   try { const game = code ? gameFromCode(code) : findGame(id); return game ? { game } : { error: 'This game is no longer saved in this browser.' }; }
@@ -45,6 +56,11 @@ export function App() {
   const { theme, sound } = useSettings();
   const [view, ...rest] = (route ?? '').split('/');
   const arg = rest.join('/');
+  const [trail, setTrail] = useState<Trail>({ at: {} });
+  const [seen, setSeen] = useState<string | null>(null);
+  if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
+  useEffect(() => { if (seen !== null) keep('trail', trail); }, [trail, seen]);
+  const job = useJob();
   const install = useInstall();
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
 
@@ -63,7 +79,7 @@ export function App() {
       <header className="top">
         <a href="#/" className="logo" aria-label="Checkmate, home"><svg viewBox="0 0 40 40" aria-hidden><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg>Checkmate</a>
         <nav aria-label="Main">
-          {TABS.map((t) => <a key={t.label} href={`#/${t.to}`} aria-current={t.on.includes(view) ? 'page' : undefined}><t.icon size={20} /><span>{t.label}</span></a>)}
+          {TABS.map((t) => <a key={t.label} href={`#/${t.on.includes(view) ? t.to : trail.at[t.to] ?? t.to}`} aria-current={t.on.includes(view) ? 'page' : undefined}><t.icon size={20} /><span>{t.label}</span></a>)}
         </nav>
         <div className="prefs">
           {install && <button className="install" onClick={install}><Download size={16} />Install</button>}
@@ -72,6 +88,8 @@ export function App() {
           <button className="icon" onClick={() => updateSettings({ sound: !sound })} aria-pressed={sound} aria-label="Sound" title="Sound">{sound ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
         </div>
       </header>
+      {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
+      {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
       <main id="main" tabIndex={-1} data-view={view || 'home'}>
         {route === null ? null
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
