@@ -1,0 +1,260 @@
+'use client';
+import { Chess } from 'chess.js';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Clapperboard, FlipVertical2, Lightbulb, RotateCcw, Share2, Swords } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { GameReview, Rating, ReviewedMove } from '@/core/types';
+import { material, parseBoard } from '@/core/board';
+import { numbered } from '@/core/explain';
+import { winOf } from '@/core/winprob';
+import { ask, engineMessage } from '@/lib/engine';
+import type { Game } from '@/lib/games';
+import { cueFor, play, playRating } from '@/lib/sound';
+import { updateSettings, useSettings } from '@/lib/settings';
+import { useReview } from '@/lib/useReview';
+import { Badge } from '@/ui/Badge';
+import { Board, type Arrow } from '@/ui/Board';
+import { EvalBar, EvalGraph } from '@/ui/Eval';
+import { MoveList } from '@/ui/MoveList';
+import { Report } from '@/ui/Report';
+import { RATING_LABEL } from '@/ui/art';
+import { go } from '@/lib/route';
+import { Film } from './Film';
+import { ShareSheet } from './Share';
+
+const RETRY: Rating[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
+
+export function ReviewView({ game }: { game: Game }) {
+  const { depth } = useSettings();
+  const { moves, state, again } = useReview(game, depth);
+  if (state.status === 'error') {
+    return (
+      <div className="notice" role="alert">
+        <h1>The review stopped</h1>
+        <p>{state.message}</p>
+        <div className="row"><button className="btn red" onClick={again}>Try again</button><button className="btn" onClick={() => go('')}>Back to start</button></div>
+      </div>
+    );
+  }
+  if (state.status === 'working') return <Working game={game} fens={[moves[0].before, ...moves.map((m) => m.after)]} done={state.done} total={state.total} />;
+  return <Walk game={game} review={state.review} again={again} />;
+}
+
+function Working({ game, fens, done, total }: { game: Game; fens: string[]; done: number; total: number }) {
+  const at = Math.min(fens.length - 1, done);
+  return (
+    <div className="working">
+      <div className="working-board"><Board fen={fens[at]} label="The game being read" /><i className="scan" /></div>
+      <div className="working-text">
+        <h1>{game.white}<br /><span>against</span><br />{game.black}</h1>
+        <div className="bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><i style={{ width: `${(done / total) * 100}%` }} /></div>
+        <p>{done === 0 ? 'Starting the engine…' : `Position ${done} of ${total}`}</p>
+        <p className="dim">The engine runs on this device. Your game is not uploaded.</p>
+      </div>
+    </div>
+  );
+}
+
+function Strip({ game, side, fen, accuracy }: { game: Game; side: 'w' | 'b'; fen: string; accuracy: number }) {
+  const b = parseBoard(fen);
+  const lead = material(b, side) - material(b, side === 'w' ? 'b' : 'w');
+  const elo = side === 'w' ? game.whiteElo : game.blackElo;
+  return (
+    <div className="strip" data-side={side}>
+      <i aria-hidden /><b>{side === 'w' ? game.white : game.black}</b>{elo && <small>{elo}</small>}
+      {lead > 0 && <em aria-label={`${lead} points of material ahead`}>+{lead}</em>}
+      <span aria-label={`accuracy ${accuracy.toFixed(1)}`}>{accuracy.toFixed(1)}</span>
+    </div>
+  );
+}
+
+type Try = { ply: number; stage: 'try' | 'thinking' | 'right' | 'wrong' | 'shown'; note: string; fen?: string; last?: { from: string; to: string }; hint?: boolean };
+
+function Walk({ game, review, again }: { game: Game; review: GameReview; again: () => void }) {
+  const n = review.moves.length;
+  const [ply, setPly] = useState(0);
+  const [tab, setTab] = useState<'report' | 'coach'>('report');
+  const [flipped, setFlipped] = useState(false);
+  const [best, setBest] = useState(false);
+  const [film, setFilm] = useState(false);
+  const [share, setShare] = useState(false);
+  const [line, setLine] = useState<{ steps: { fen: string; from: string; to: string; san: string }[]; i: number } | null>(null);
+  const [retry, setRetry] = useState<Try | null>(null);
+  const { depth } = useSettings();
+  const move: ReviewedMove | undefined = review.moves[ply - 1];
+  const top = useRef<HTMLDivElement>(null);
+
+  const jump = useCallback((to: number, quiet = false) => {
+    const p = Math.max(0, Math.min(n, to));
+    setLine(null); setRetry(null); setBest(false);
+    setPly(p);
+    if (p) setTab('coach');
+    const m = review.moves[p - 1];
+    if (m && !quiet) { play(cueFor(m.san)); playRating(m.rating); }
+  }, [n, review.moves]);
+
+  useEffect(() => {
+    if (film || share) return;
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.altKey || e.ctrlKey || e.metaKey || t.closest('input,textarea,select')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); jump(ply + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); jump(ply - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); jump(0); }
+      else if (e.key === 'End') { e.preventDefault(); jump(n); }
+      else if (e.key === 'f') setFlipped((v) => !v);
+      else if (e.key === 'b' && move) setBest((v) => !v);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [jump, ply, n, film, share, move]);
+
+  // The best line plays itself out on the board.
+  useEffect(() => {
+    if (!line || line.i >= line.steps.length - 1) return;
+    const t = setTimeout(() => {
+      play(cueFor(line.steps[line.i + 1].san));
+      setLine({ ...line, i: line.i + 1 });
+    }, 850);
+    return () => clearTimeout(t);
+  }, [line]);
+
+  const showLine = () => {
+    if (!move?.best) return;
+    const g = new Chess(move.before);
+    const steps = [{ fen: move.before, from: '', to: '', san: '' }];
+    for (const san of move.best.line.slice(0, 6)) { const m = g.move(san); steps.push({ fen: m.after, from: m.from, to: m.to, san }); }
+    setLine({ steps, i: 0 });
+  };
+
+  const slips = useMemo(() => review.moves.filter((m) => RETRY.includes(m.rating) && m.best && m.best.san !== m.san), [review]);
+  const startRetry = (p: number) => { setLine(null); setBest(false); setPly(p); setTab('coach'); setFlipped(review.moves[p - 1].side === 'b'); setRetry({ ply: p, stage: 'try', note: '' }); };
+  const nextSlip = retry && slips.find((m) => m.ply > retry.ply && m.side === review.moves[retry.ply - 1].side);
+
+  const answer = async (from: string, to: string, promotion?: string) => {
+    if (!retry) return;
+    const target = review.moves[retry.ply - 1];
+    const g = new Chess(target.before);
+    const m = g.move({ from, to, promotion });
+    const base = { ply: retry.ply, fen: m.after, last: { from, to } };
+    play(cueFor(m.san));
+    if (m.lan === target.best!.uci) { play('right'); return setRetry({ ...base, stage: 'right', note: `${m.san} is the best move.` }); }
+    if (m.lan === target.uci) { play('wrong'); return setRetry({ ...base, stage: 'wrong', note: `${m.san} is what happened in the game.` }); }
+    setRetry({ ...base, stage: 'thinking', note: 'Checking your move…' });
+    try {
+      let after = 100;
+      if (!g.isCheckmate()) after = g.isGameOver() ? 50 : 100 - winOf((await ask(m.after, { nodes: 250_000 })).lines[0]);
+      const loss = target.winBefore - after;
+      if (loss <= 5) { play('right'); setRetry({ ...base, stage: 'right', note: loss <= 2 ? `${m.san} is just as strong as ${target.best!.san}.` : `${m.san} is good too. ${target.best!.san} was a little stronger.` }); }
+      else { play('wrong'); setRetry({ ...base, stage: 'wrong', note: after < 50 && target.winBefore >= 50 ? `${m.san} lets the advantage go.` : `${m.san} gives something away.` }); }
+    } catch (e) { setRetry({ ...base, stage: 'wrong', note: engineMessage(e) }); }
+  };
+
+  const step = line?.steps[line.i];
+  const before = best && move ? move.before : undefined;
+  const fen = retry ? retry.fen ?? review.moves[retry.ply - 1].before : step?.fen ?? before ?? move?.after ?? review.moves[0].before;
+  const target = retry ? review.moves[retry.ply - 1] : undefined;
+  const last = retry ? retry.last : step ? (step.from ? step : null) : best ? null : move ?? null;
+  const badge = !retry && !line && !best && move ? { square: move.to, rating: move.rating } : null;
+  const arrows: Arrow[] = [];
+  if (best && move?.best && !line) {
+    if (move.best.uci !== move.uci) arrows.push({ from: move.from, to: move.to, kind: 'play' });
+    arrows.push({ from: move.best.uci.slice(0, 2), to: move.best.uci.slice(2, 4), kind: 'best' });
+  }
+  const marks: Record<string, string> = retry?.hint && target?.best ? { [target.best.uci.slice(0, 2)]: 'var(--red)' } : {};
+
+  const onReport = (rating: string, side: 'w' | 'b') => {
+    const list = review.moves.filter((m) => m.rating === rating && m.side === side);
+    jump((list.find((m) => m.ply > ply) ?? list[0]).ply);
+    top.current?.scrollIntoView({ block: 'start' });
+  };
+  const key = review.keyMoments.find((k) => k > ply);
+
+  return (
+    <div className="walk" ref={top}>
+      <div className="stage">
+        <Strip game={game} side={flipped ? 'w' : 'b'} fen={fen} accuracy={review[flipped ? 'white' : 'black'].accuracy} />
+        <div className="boardwrap">
+          <EvalBar score={ply ? move!.evalAfter : review.startEval} flipped={flipped} mated={move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined} />
+          <Board fen={fen} flipped={flipped} last={last} badge={badge} arrows={arrows} marks={marks}
+            movable={retry && retry.stage === 'try' ? target!.side : null} onMove={retry ? answer : undefined}
+            label={retry ? 'Find the better move' : 'Game board'} />
+        </div>
+        <Strip game={game} side={flipped ? 'b' : 'w'} fen={fen} accuracy={review[flipped ? 'black' : 'white'].accuracy} />
+      </div>
+
+      <div className="side">
+        {tab === 'coach' && (retry && target ? (
+              <article className="coach" data-tone={retry.stage === 'right' ? 'win' : undefined} aria-live="polite">
+                <header><RotateCcw size={26} /><div><h2>{retry.stage === 'right' ? 'Found it' : retry.stage === 'wrong' ? 'Not that one' : retry.stage === 'shown' ? 'The better move' : `${target.side === 'w' ? 'White' : 'Black'} to move`}</h2>
+                  <small>{numbered(target.before, [target.san])} was {/^[aeiou]/i.test(target.rating) ? 'an' : 'a'} {RATING_LABEL[target.rating].toLowerCase()}</small></div></header>
+                <p>{retry.stage === 'try' ? (retry.hint ? 'The marked piece makes the move.' : 'Play a better move on the board.') : retry.note}</p>
+                <div className="row">
+                  {retry.stage === 'wrong' && <button className="btn red" onClick={() => setRetry({ ply: retry.ply, stage: 'try', note: '' })}>Try again</button>}
+                  {retry.stage === 'try' && !retry.hint && <button className="btn" onClick={() => setRetry({ ...retry, hint: true })}><Lightbulb size={16} />Hint</button>}
+                  {['try', 'wrong'].includes(retry.stage) && <button className="btn" onClick={() => {
+                    const g = new Chess(target.before); const m = g.move(target.best!.san); play(cueFor(m.san));
+                    setRetry({ ply: retry.ply, stage: 'shown', note: `${numbered(target.before, target.best!.line.slice(0, 5))}`, fen: m.after, last: { from: m.from, to: m.to } });
+                  }}>Show it</button>}
+                  {['right', 'shown'].includes(retry.stage) && nextSlip && <button className="btn red" onClick={() => startRetry(nextSlip.ply)}>Next mistake</button>}
+                  <button className="btn" onClick={() => jump(retry.ply, true)}>Back to the game</button>
+                </div>
+              </article>
+            ) : move ? (
+              <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
+                <header><Badge rating={move.rating} size={44} />
+                  <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
+                <p>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
+                <div className="row">
+                  {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
+                  {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
+                  {RETRY.includes(move.rating) && move.best && <button className="btn" onClick={() => startRetry(move.ply)}><RotateCcw size={16} />Retry</button>}
+                  <button className="btn" onClick={() => go(`board/${encodeURIComponent(fen)}`)}><Swords size={16} />Explore</button>
+                </div>
+              </article>
+            ) : <article className="coach"><p>The starting position. Step forward to begin.</p></article>)}
+        <div className="tabs" role="tablist" aria-label="Review">
+          <button role="tab" aria-selected={tab === 'report'} onClick={() => setTab('report')}>Report</button>
+          <button role="tab" aria-selected={tab === 'coach'} onClick={() => { setTab('coach'); if (!ply) jump(1); }}>Moves</button>
+          <span />
+          <button type="button" className="icon" onClick={() => setFlipped((v) => !v)} aria-label="Turn the board" title="Turn the board (F)"><FlipVertical2 size={18} /></button>
+          <button type="button" className="icon" onClick={() => setShare(true)} aria-label="Share this game" title="Share"><Share2 size={18} /></button>
+        </div>
+
+        <EvalGraph review={review} ply={ply} onPick={(p) => jump(p, true)} />
+
+        {tab === 'report' ? (
+          <div className="panel" role="tabpanel">
+            <div className="actions">
+              <button className="btn red" onClick={() => jump(1)}><ChevronRight size={18} />Walk through the game</button>
+              {review.keyMoments.length > 0 && <button className="btn" onClick={() => setFilm(true)}><Clapperboard size={18} />Watch the film</button>}
+              {slips.length > 0 && <button className="btn" onClick={() => startRetry(slips[0].ply)}><RotateCcw size={18} />Retry the mistakes ({slips.length})</button>}
+            </div>
+            <Report game={game} review={review} onJump={onReport} />
+            {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
+            <p className="foot">
+              Reviewed on this device at {depth} strength.{' '}
+              <select aria-label="Review strength" value={depth} onChange={(e) => updateSettings({ depth: e.target.value as typeof depth })}>
+                <option value="quick">Quick</option><option value="standard">Standard</option><option value="deep">Deep</option>
+              </select>{' '}
+              <button type="button" className="link" onClick={again}>Review again</button>
+            </p>
+          </div>
+        ) : (
+          <div className="panel" role="tabpanel">
+            <MoveList moves={review.moves} ply={ply} onPick={jump} />
+          </div>
+        )}
+
+        <nav className="steps" aria-label="Step through the game">
+          <button onClick={() => jump(0)} disabled={!ply} aria-label="First position"><ChevronFirst /></button>
+          <button onClick={() => jump(ply - 1)} disabled={!ply} aria-label="Previous move"><ChevronLeft /></button>
+          <button className="key" onClick={() => jump(key ?? review.keyMoments[0] ?? 0)} disabled={!review.keyMoments.length}>Next key moment</button>
+          <button onClick={() => jump(ply + 1)} disabled={ply >= n} aria-label="Next move"><ChevronRight /></button>
+          <button onClick={() => jump(n)} disabled={ply >= n} aria-label="Last position"><ChevronLast /></button>
+        </nav>
+      </div>
+      {film && <Film game={game} review={review} flipped={flipped} onClose={() => setFilm(false)} />}
+      {share && <ShareSheet game={game} review={review} ply={ply} onClose={() => setShare(false)} />}
+    </div>
+  );
+}

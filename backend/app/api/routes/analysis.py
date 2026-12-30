@@ -10,6 +10,7 @@ from app.models.schemas import (
     ExplanationResponse,
 )
 from app.chess_engine.analyzer import ChessAnalyzer
+from app.chess_engine.stockfish import EngineUnavailable
 from app.ai.explainer import MoveExplainer
 
 router = APIRouter()
@@ -29,9 +30,9 @@ async def analyze_position(request: PositionAnalysisRequest):
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        logger.error(f"Position analysis failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+    except EngineUnavailable as e:
+        logger.error(e)
+        raise HTTPException(status_code=503, detail="The chess engine is not available right now")
 
 
 @router.post("/explain", response_model=ExplanationResponse)
@@ -42,10 +43,12 @@ async def explain_move(request: ExplanationRequest):
             fen=request.fen,
             move_uci=request.move_uci,
             depth=request.depth,
+            previous_fen=request.previous_fen,
+            previous_move_uci=request.previous_move_uci,
         )
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        logger.error(f"Move explanation failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Explanation failed: {str(e)}")
+    except EngineUnavailable as e:
+        logger.error(e)
+        raise HTTPException(status_code=503, detail="The chess engine is not available right now")

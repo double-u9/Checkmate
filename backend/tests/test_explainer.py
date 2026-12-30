@@ -2,11 +2,13 @@
 
 import pytest
 import chess
+import chess.engine
 
 from app.ai.tactical_motifs import TacticalMotifDetector
 from app.ai.strategic import StrategicAnalyzer
 from app.ai.nlg import ChessNLG
 from app.ai.explainer import MoveExplainer
+from app.chess_engine.ratings import RATINGS
 
 
 class TestTacticalMotifDetector:
@@ -120,88 +122,57 @@ class TestChessNLG:
         text = self.nlg.generate_position_commentary(0.1, "White")
         assert "equal" in text.lower() or "balanced" in text.lower() or "both" in text.lower()
 
-    def test_move_explanation(self):
-        """Move explanation should be non-empty and contain the move."""
-        text = self.nlg.generate_move_explanation(
-            move_san="e4",
-            classification="good",
-            tactical_motifs=["center control"],
-            strategic_ideas=["Opens lines for the bishop"],
-            score_before=0.0,
-            score_after=0.3,
-        )
-        assert "e4" in text
-        assert len(text) > 20
+    def test_commentary_does_not_change(self):
+        """The same facts always get the same words."""
+        assert len({self.nlg.generate_position_commentary(1.0, "White") for _ in range(20)}) == 1
 
-    def test_tactical_commentary_empty(self):
-        """No motifs should generate a default message."""
-        text = self.nlg.generate_tactical_commentary([])
-        assert "no" in text.lower() or "threat" in text.lower()
-
-    def test_all_classifications_have_templates(self):
-        """Every move classification should have at least one template."""
-        for classification in ["brilliant", "excellent", "good", "inaccuracy", "mistake", "blunder"]:
-            assert classification in self.nlg.MOVE_QUALITY_PHRASES
-            assert len(self.nlg.MOVE_QUALITY_PHRASES[classification]) >= 1
+    def test_every_rating_has_a_phrase(self):
+        assert set(self.nlg.MOVE_QUALITY_PHRASES) == set(RATINGS)
 
 
-class FakeEngine:
+def line(moves, cp, turn):
+    return {"score": chess.engine.PovScore(chess.engine.Cp(cp), turn), "pv": [chess.Move.from_uci(m) for m in moves]}
+
+
+class ScriptedEngine:
+    """Answers with prepared lines, one set per call, and keeps what it was asked."""
+
+    def __init__(self, *answers):
+        self.answers, self.asked = list(answers), []
+
     async def analyze(self, board, depth, num_lines=1):
-        return [{}]
+        self.asked.append(board.fen())
+        return self.answers.pop(0)
 
 
-class FakeEvaluator:
-    def __init__(self):
-        self.scores = iter([(0.2, None), (0.7, None)])
-        self.classify_args = None
-
-    def extract_score(self, info):
-        return next(self.scores)
-
-    def classify_move(self, score_before, score_after, is_white):
-        self.classify_args = (score_before, score_after, is_white)
-        return "excellent"
-
-
-class FakeMotifDetector:
-    def detect_motifs(self, board, move):
-        return ["center control"]
-
-
-class FakeStrategicAnalyzer:
-    def analyze(self, board):
-        return {
-            "king_safety": {"white": {"score": 5}, "black": {"score": 5}},
-            "space": {"advantage": "white"},
-            "piece_activity": {"white": {"mobility": 10}, "black": {"mobility": 10}},
-            "themes": [],
-        }
-
-
-class FakeNLG:
-    def generate_move_explanation(self, **kwargs):
-        return f"{kwargs['move_san']} improves the position."
+def explain(monkeypatch, engine, *args, **kwargs):
+    monkeypatch.setattr("app.ai.explainer.get_shared_engine", lambda: engine)
+    return MoveExplainer().explain_move(*args, depth=1, **kwargs)
 
 
 class TestMoveExplainer:
+    # A rook ending where White is a rook up; Kd2 keeps it, Rh7 gives it to the king.
+    FEN = "8/6k1/8/8/8/8/8/3K3R w - - 0 60"
+
     @pytest.mark.asyncio
-    async def test_score_after_remains_white_perspective(self, monkeypatch):
-        """MoveExplainer should not negate evaluator scores that are already white-perspective."""
-        fake_evaluator = FakeEvaluator()
-        monkeypatch.setattr("app.ai.explainer.get_shared_engine", lambda: FakeEngine())
+    async def test_scores_stay_on_whites_side(self, monkeypatch):
+        engine = ScriptedEngine(
+            [line(["d1d2"], 600, chess.WHITE), line(["d1e2"], 590, chess.WHITE)], [line(["g7g6"], -600, chess.BLACK)],
+            [], [])
+        r = await explain(monkeypatch, engine, self.FEN, "d1d2")
+        assert (r.evaluation_before, r.evaluation_after) == (6.0, 6.0)
+        assert r.classification == "best"
 
-        explainer = MoveExplainer()
-        explainer.evaluator = fake_evaluator
-        explainer.motif_detector = FakeMotifDetector()
-        explainer.strategic = FakeStrategicAnalyzer()
-        explainer.nlg = FakeNLG()
+    @pytest.mark.asyncio
+    async def test_throwing_the_rook_away_is_a_blunder(self, monkeypatch):
+        engine = ScriptedEngine(
+            [line(["d1d2"], 600, chess.WHITE), line(["d1e2"], 590, chess.WHITE)], [line(["g7h7"], 0, chess.BLACK)],
+            [], [])
+        r = await explain(monkeypatch, engine, self.FEN, "h1h7")
+        assert r.classification == "blunder"
+        assert r.evaluation_after == 0
 
-        result = await explainer.explain_move(
-            "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-            "e2e4",
-            depth=1,
-        )
-
-        assert result.evaluation_before == 0.2
-        assert result.evaluation_after == 0.7
-        assert fake_evaluator.classify_args == (0.2, 0.7, True)
+    @pytest.mark.asyncio
+    async def test_illegal_move(self, monkeypatch):
+        with pytest.raises(ValueError):
+            await explain(monkeypatch, ScriptedEngine(), self.FEN, "h1a2")

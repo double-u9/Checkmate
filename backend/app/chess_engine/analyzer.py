@@ -1,8 +1,8 @@
 """Chess Analyzer — orchestrates Stockfish + evaluator + threats into full analysis."""
 
 import chess
-from loguru import logger
 
+from app.cv.fen_generator import FENGenerator
 from app.chess_engine.stockfish import get_shared_engine
 from app.chess_engine.evaluator import PositionEvaluator
 from app.chess_engine.threats import ThreatDetector
@@ -42,19 +42,19 @@ class ChessAnalyzer:
         try:
             board = chess.Board(fen)
         except ValueError as e:
-            raise ValueError(f"Invalid FEN: {fen} — {e}")
+            raise ValueError(f"Invalid FEN: {e}") from e
+        if problem := FENGenerator.problem(fen):
+            raise ValueError(problem)
+        if self.evaluator.final_score(board):
+            return self._finished(board)
 
-        # Run Stockfish analysis
         analysis_results = await self.engine.analyze(board, depth, num_lines)
-
-        # Extract main line evaluation
         main_info = analysis_results[0]
         score, mate_in = self.evaluator.extract_score(main_info)
-        pv_moves = self.evaluator.get_pv_moves(main_info, board)
         position_type = self.evaluator.classify_position(board)
 
         # Best move
-        best_move_obj = main_info.get("pv", [None])[0]
+        best_move_obj = (main_info.get("pv") or [None])[0]
         if best_move_obj:
             best_san = board.san(best_move_obj)
             best_move = MoveEvaluation(
@@ -88,7 +88,7 @@ class ChessAnalyzer:
                         mate_in=line_mate,
                     ))
                     temp_board.push(move)
-                except (ValueError, Exception):
+                except ValueError:
                     break
             if line_moves:
                 top_lines.append(line_moves)
@@ -129,6 +129,25 @@ class ChessAnalyzer:
             heatmap=heatmap,
         )
 
+    @staticmethod
+    def _moves(n: int) -> str:
+        return f"{abs(n)} move{'' if abs(n) == 1 else 's'}"
+
+    def _finished(self, board: chess.Board) -> AnalysisResponse:
+        """A finished game needs no engine, and an engine has no line to give for it."""
+        score, mate_in = self.evaluator.final_score(board)
+        if board.is_checkmate():
+            text = f"Checkmate. {'Black' if board.turn == chess.WHITE else 'White'} has won."
+        elif board.is_stalemate():
+            text = "Stalemate. The game is a draw."
+        else:
+            text = "Neither side has enough material to mate. The game is a draw."
+        return AnalysisResponse(
+            fen=board.fen(), evaluation=score, mate_in=mate_in, best_move=None, top_lines=[], threats=[],
+            explanation=text, strategic_themes=[], position_type=self.evaluator.classify_position(board),
+            heatmap=self._generate_heatmap(board),
+        )
+
     def _detect_strategic_themes(self, board: chess.Board) -> list[str]:
         """Identify strategic themes in the position."""
         themes = []
@@ -137,17 +156,10 @@ class ChessAnalyzer:
         white_pawns = board.pieces(chess.PAWN, chess.WHITE)
         black_pawns = board.pieces(chess.PAWN, chess.BLACK)
 
-        # Isolated pawns
-        for sq in white_pawns:
-            file = chess.square_file(sq)
-            adjacent_files = [f for f in [file - 1, file + 1] if 0 <= f <= 7]
-            has_adjacent = any(
-                chess.square(f, r) in white_pawns
-                for f in adjacent_files for r in range(8)
-            )
-            if not has_adjacent:
-                themes.append("isolated pawn")
-                break
+        for name, pawns in (("White", white_pawns), ("Black", black_pawns)):
+            files = {chess.square_file(sq) for sq in pawns}
+            if any(f - 1 not in files and f + 1 not in files for f in files):
+                themes.append(f"isolated pawn ({name})")
 
         # Open files
         for file in range(8):
@@ -157,15 +169,16 @@ class ChessAnalyzer:
                 themes.append("open file")
                 break
 
-        # King safety
-        for color in [chess.WHITE, chess.BLACK]:
+        for name, color in (("White", chess.WHITE), ("Black", chess.BLACK)):
             king_sq = board.king(color)
-            if king_sq:
-                king_file = chess.square_file(king_sq)
-                if king_file in [0, 1, 6, 7]:
-                    themes.append("castled king")
-                elif king_file in [3, 4]:
-                    themes.append("king in center")
+            if king_sq is None:  # a1 is square 0, so "not king_sq" would skip it
+                continue
+            file, home = chess.square_file(king_sq), 0 if color == chess.WHITE else 7
+            if chess.square_rank(king_sq) == home and board.queens:
+                if file in (1, 2, 6) and not board.has_castling_rights(color):
+                    themes.append(f"castled king ({name})")
+                elif file in (3, 4) and board.fullmove_number > 10:
+                    themes.append(f"king in the centre ({name})")
 
         # Material imbalance
         w_material = sum(
@@ -183,12 +196,12 @@ class ChessAnalyzer:
             themes.append("material imbalance")
 
         # Bishop pair
-        if len(board.pieces(chess.BISHOP, chess.WHITE)) >= 2:
-            themes.append("bishop pair advantage (White)")
-        if len(board.pieces(chess.BISHOP, chess.BLACK)) >= 2:
-            themes.append("bishop pair advantage (Black)")
+        if len(board.pieces(chess.BISHOP, chess.WHITE)) >= 2 > len(board.pieces(chess.BISHOP, chess.BLACK)):
+            themes.append("bishop pair (White)")
+        if len(board.pieces(chess.BISHOP, chess.BLACK)) >= 2 > len(board.pieces(chess.BISHOP, chess.WHITE)):
+            themes.append("bishop pair (Black)")
 
-        return list(set(themes))[:6]
+        return themes[:6]
 
     def _generate_explanation(
         self, board, score, mate_in, best_move, threats, themes, position_type
@@ -199,9 +212,9 @@ class ChessAnalyzer:
         # Overall assessment
         if mate_in is not None:
             if mate_in > 0:
-                parts.append(f"White has a forced checkmate in {mate_in} moves.")
+                parts.append(f"White has a forced checkmate in {self._moves(mate_in)}.")
             else:
-                parts.append(f"Black has a forced checkmate in {abs(mate_in)} moves.")
+                parts.append(f"Black has a forced checkmate in {self._moves(mate_in)}.")
         elif score > 2.0:
             parts.append("White has a decisive advantage.")
         elif score > 0.5:
@@ -227,7 +240,7 @@ class ChessAnalyzer:
             parts.append(f"Key threat: {critical[0].description}.")
 
         # Position type
-        parts.append(f"This is a {position_type} position.")
+        parts.append(f"This is {'a middlegame' if position_type == 'middlegame' else 'an ' + position_type}.")
 
         # Themes
         if themes:

@@ -2,7 +2,9 @@
 
 import pytest
 import chess
+import chess.engine
 
+from app.chess_engine.analyzer import ChessAnalyzer
 from app.chess_engine.evaluator import PositionEvaluator
 from app.chess_engine.threats import ThreatDetector
 
@@ -12,21 +14,6 @@ class TestPositionEvaluator:
 
     def setup_method(self):
         self.evaluator = PositionEvaluator()
-
-    def test_classify_move_brilliant(self):
-        """Large positive delta should be classified as brilliant."""
-        result = self.evaluator.classify_move(-1.0, 1.5, is_white=True)
-        assert result == "brilliant"
-
-    def test_classify_move_blunder(self):
-        """Large negative delta should be classified as blunder."""
-        result = self.evaluator.classify_move(1.0, -1.5, is_white=True)
-        assert result == "blunder"
-
-    def test_classify_move_good(self):
-        """Small delta should be classified as good."""
-        result = self.evaluator.classify_move(0.5, 0.5, is_white=True)
-        assert result == "good"
 
     def test_classify_position_opening(self):
         """Starting position should be classified as opening."""
@@ -38,11 +25,18 @@ class TestPositionEvaluator:
         board = chess.Board("4k3/8/8/8/8/8/8/4K2R w K - 0 50")
         assert self.evaluator.classify_position(board) == "endgame"
 
-    def test_get_pv_moves_empty(self):
-        """Empty info should return empty list."""
-        board = chess.Board()
-        result = self.evaluator.get_pv_moves({}, board)
-        assert result == []
+    def test_bare_middlegame(self):
+        """Many pieces left but nobody at home: not an opening, whatever the move number says."""
+        board = chess.Board("2rq1rk1/pb1nbppp/1p2pn2/3p4/3P4/1PNBPN2/PB2QPPP/2R2RK1 w - - 0 3")
+        assert self.evaluator.classify_position(board) == "middlegame"
+
+    def test_mate_scores_keep_their_side(self):
+        info = {"score": chess.engine.PovScore(chess.engine.Mate(2), chess.BLACK)}
+        assert self.evaluator.extract_score(info) == (-100.0, -2)
+
+    def test_scores_are_from_whites_side(self):
+        info = {"score": chess.engine.PovScore(chess.engine.Cp(150), chess.BLACK)}
+        assert self.evaluator.extract_score(info) == (-1.5, None)
 
 
 class TestThreatDetector:
@@ -58,7 +52,7 @@ class TestThreatDetector:
         threats = self.detector._detect_hanging_pieces(board)
         hanging = [t for t in threats if t["type"] == "hanging_piece"]
         # The knight on d5 is attacked by e4 pawn
-        assert len(hanging) >= 0  # Depends on attack resolution
+        assert [t["squares"] for t in hanging] == [["d5"]]
 
     def test_detect_mate_threat(self):
         """Scholar's mate position should detect mate threat."""
@@ -111,3 +105,36 @@ class TestChessUtils:
         fen = "r1bqkb1r/pppppppp/2n2n2/8/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
         board = chess.Board(fen)
         assert board.fen() == fen
+
+
+class TestFinishedGames:
+    """No engine is asked here: it has no move to give and used to be waited for."""
+
+    @pytest.mark.asyncio
+    async def test_checkmate(self):
+        r = await ChessAnalyzer().analyze_position("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3")
+        assert r.evaluation == -100 and r.best_move is None and "Black has won" in r.explanation
+
+    @pytest.mark.asyncio
+    async def test_stalemate(self):
+        r = await ChessAnalyzer().analyze_position("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")
+        assert r.evaluation == 0 and "Stalemate" in r.explanation
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("fen", ["nonsense", "8/8/8/8/8/8/8/K7 w - - 0 1", "k6P/8/8/8/8/8/8/K7 w - - 0 1"])
+    async def test_impossible_positions_are_refused(self, fen):
+        with pytest.raises(ValueError):
+            await ChessAnalyzer().analyze_position(fen)
+
+
+class TestThemes:
+    def test_isolated_pawns_of_both_sides(self):
+        themes = ChessAnalyzer()._detect_strategic_themes(chess.Board("4k3/3p4/8/8/8/8/PP6/4K3 w - - 0 1"))
+        assert "isolated pawn (Black)" in themes and "isolated pawn (White)" not in themes
+
+    def test_king_on_a1_is_seen(self):
+        """a1 is square number 0, which reads as "no king" in a careless test."""
+        ChessAnalyzer()._detect_strategic_themes(chess.Board("4k3/8/8/8/8/8/8/K7 w - - 0 1"))
+        from app.ai.strategic import StrategicAnalyzer
+        safety = StrategicAnalyzer()._analyze_king_safety(chess.Board("4k3/8/8/8/8/8/PP6/K7 w - - 0 1"))
+        assert safety["white"]

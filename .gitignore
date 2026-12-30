@@ -27,3 +27,4 @@ dump.rdb
 backend/logs/*.png
 
 node-*/
+*.tsbuildinfo

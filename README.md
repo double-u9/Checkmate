@@ -1,272 +1,158 @@
-<div align="center">
-  <h1> Checkmate (Aethelred)</h1>
-  
-  <p>
-    <b>The Ultimate Vision-Based Chess Strategy Analyzer & Opponent Profiler</b>
-  </p>
-  
-  <p>
-    <a href="#-quickstart"><img src="https://img.shields.io/badge/Quick_Start-blue?style=for-the-badge&logo=rocket" alt="Quick Start" /></a>
-    <a href="#-architecture"><img src="https://img.shields.io/badge/Architecture-orange?style=for-the-badge&logo=diagramsdotnet" alt="Architecture" /></a>
-    <a href="#-tech-stack"><img src="https://img.shields.io/badge/Tech_Stack-gray?style=for-the-badge&logo=codeigniter" alt="Tech Stack" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-yellow?style=for-the-badge" alt="License" /></a>
-  </p>
+<p align="center">
+  <img src="docs/screenshots/banner.png" alt="Checkmate. Every move, rated. A board with a queen sacrifice marked Brilliant, and the twelve rating badges." width="100%" />
+</p>
 
-  <p>
-    <sub>Built with <strong>Next.js 14</strong>, <strong>FastAPI</strong>, <strong>OpenCV</strong>, <strong>PyTorch</strong>, and <strong>Stockfish 16 (NNUE)</strong></sub>
-  </p>
-</div>
+<p align="center">
+  <a href="#the-twelve-ratings">Ratings</a> ·
+  <a href="#from-a-picture-to-a-position">Scan</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#tests">Tests</a>
+</p>
 
----
+Bring a chess game. Checkmate rates every move, shows you where it turned, says why in plain words, and lets you play your mistakes again.
 
-##  Premium Introduction
+**The engine runs in your browser.** There is no server to rent, no account, and your game is not uploaded. After the first visit it also works offline.
 
-**Checkmate** (internally known as *Aethelred*) is not just another chess engine. It is a full-stack, enterprise-grade chess intelligence platform designed to bridge the gap between silicon perfection and human understanding.
+<p align="center">
+  <img src="docs/screenshots/brilliant.gif" alt="Paul Morphy gives up his queen on b8. The move is rated Brilliant, Black's only reply is rated Forced, and the rook mates on d8." width="100%" />
+</p>
+<p align="center"><sub>The end of the Opera Game, Paris 1858. Six famous games come with the app, so you can try it without one of your own.</sub></p>
 
-By leveraging a custom **Computer Vision (CV)** pipeline, Checkmate can "see" a chessboard from a webcam feed or screenshot, accurately digitize the board state using deep learning, and feed it into a **Stockfish 16 NNUE** engine. But it doesn't stop there. Our **Explainable AI (XAI)** translates cold engine evaluations into natural language, coaching you exactly like a grandmaster would.
+## What you can do
 
----
+| | |
+| --- | --- |
+| **Review** | Paste a PGN or FEN, open a file, or look up games by chess.com or Lichess username. You get an evaluation bar and graph, accuracy for both players, the key moments, best-move arrows and a reason for each move. |
+| **Retry** | Go back to each mistake and find the better move on the board, with a hint if you want one. |
+| **Scan** | Turn a screenshot or a photo of a board diagram into a position you can analyse or play. |
+| **Play** | Six levels, from Pawn to King. One tap reviews the game afterwards. |
+| **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
+| **Film and poster** | Watch a game play itself with its best moments, or save a picture of the result. A share link carries the whole game inside it. |
 
-##  Project Philosophy
+<p align="center">
+  <img src="docs/screenshots/phones.png" alt="Four phone screens: a Brilliant move, a mistake to retry, a scanned board, and Film mode." width="100%" />
+</p>
 
-We believe that chess engines are incredible tools, but they speak the language of numbers (`+1.45`), not the language of humans. 
+It is built for a phone first and opens up on a computer:
 
-**Our core tenets:**
-1. **Frictionless Input:** Getting a board state into an engine shouldn't require manual FEN string construction. Just point a camera or paste a screenshot.
-2. **Transparent Analysis:** Don't just tell the user *what* the best move is; explain *why* it's the best move using strategic and tactical motifs.
-3. **Psychological Profiling:** Chess is played against humans. Analyze game histories to build psychological opponent profiles (Aggressive, Defensive, Positional).
+<p align="center">
+  <img src="docs/screenshots/report.png" alt="The report on a computer: board, evaluation graph, accuracy for both players and the count of each rating." width="100%" />
+</p>
 
----
+## The twelve ratings
 
-##  UI / UX Showcase
+Checkmate turns the engine's score into a chance of winning, from 0 to 100, and counts the points a move gives away. Then it looks at what the move does: does it give up a piece, was it the only move, did it set a trap?
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center">
-        <b>Main Dashboard</b><br>
-        <img src="docs/screenshots/Main%20Dashboard.png" alt="Dashboard" width="400" />
-      </td>
-      <td align="center">
-        <b>Deep Analysis</b><br>
-        <img src="docs/screenshots/Deep%20Analysis.png" alt="Analysis" width="400" />
-      </td>
-    </tr>
-    <tr>
-      <td align="center">
-        <b>Live Webcam Feed</b><br>
-        <img src="docs/screenshots/Live%20Webcam%20Feed.png" alt="Live Feed" width="400" />
-      </td>
-      <td align="center">
-        <b>Opponent Profiler</b><br>
-        <img src="docs/screenshots/Opponent%20Profiler.png" alt="Profiler" width="400" />
-      </td>
-    </tr>
-  </table>
-</div>
+| | Rating | When you get it |
+| --- | --- | --- |
+| <img src="docs/badges/brilliant.svg" width="34" alt="" /> | **Brilliant** | A sound sacrifice of a piece that is best or nearly best, while the game is still open |
+| <img src="docs/badges/great.svg" width="34" alt="" /> | **Great** | The only good move, and not an obvious one such as taking back |
+| <img src="docs/badges/best.svg" width="34" alt="" /> | **Best** | The engine's first choice |
+| <img src="docs/badges/excellent.svg" width="34" alt="" /> | **Excellent** | Gives away 2 points or less |
+| <img src="docs/badges/good.svg" width="34" alt="" /> | **Good** | Gives away 5 points or less |
+| <img src="docs/badges/book.svg" width="34" alt="" /> | **Book** | A known opening move |
+| <img src="docs/badges/forced.svg" width="34" alt="" /> | **Forced** | The only legal move, or a plain recapture or way out of check when nothing else holds |
+| <img src="docs/badges/tricky.svg" width="34" alt="" /> | **Tricky** | Not the best move, but it sets a real trap: the tempting reply is wrong |
+| <img src="docs/badges/inaccuracy.svg" width="34" alt="" /> | **Inaccuracy** | Gives away 5 to 10 points |
+| <img src="docs/badges/mistake.svg" width="34" alt="" /> | **Mistake** | Gives away 10 to 20 points |
+| <img src="docs/badges/miss.svg" width="34" alt="" /> | **Miss** | Lets go of a win the opponent has just offered |
+| <img src="docs/badges/blunder.svg" width="34" alt="" /> | **Blunder** | Gives away more than 20 points |
 
-### Beautifully Crafted Interface
-* **Glassmorphism Design:** Dark tactical theme with sleek, semi-transparent frosted glass panels and neon cyan accents.
-* **Framer Motion Animations:** Buttery smooth page transitions and micro-interactions.
-* **Live Heatmaps:** Visual square control mapping layered dynamically over the board.
+The names are the ones chess.com players know. chess.com publishes only part of its method, so expect some moves to be rated differently there. The rules for Forced and Tricky are our own. All of them are in [`classify.ts`](frontend/src/core/classify.ts), and each has a test.
 
----
+## From a picture to a position
 
-##  Enterprise Features
+Drop in a picture. Checkmate finds the board, even when it is tilted, straightens it, and names the piece on each square. Drag a corner if the grid is off. Squares it is unsure of are marked, and a tap fixes them. It never invents a missing king: it tells you what is wrong with the position instead.
 
-###  1. Computer Vision Pipeline
-Our vision system seamlessly extracts FEN strings from messy real-world images.
-* **YOLOv8 Object Detection:** Fast, accurate bounding boxes for the 64 squares.
-* **Perspective Warping:** Auto-rectifies skewed camera angles using OpenCV transformations.
-* **ResNet18 Piece Classification:** A deep convolutional neural network trained to recognize the 12 piece types (and empty squares) with high confidence.
+We measured it on 120 new pictures of positions from random games, drawn with two piece sets it had never been trained on: 60 as phone screenshots and 60 tilted, blurred and unevenly lit like photos. It read all 120 boards without a mistake. Those pictures were made by a computer. We have not measured it on photos from a real camera, so check the position before you trust it.
 
-###  2. Deep Engine Integration
-* **Stockfish 16 NNUE:** The undisputed world champion open-source engine, integrated as a highly efficient async singleton.
-* **Multi-PV (Principal Variation):** Evaluates the top 3 best continuations simultaneously.
-* **Tactical Threat Radar:** Instantly highlights forks, pins, skewers, and discovered attacks.
+**What it cannot do:** read wooden pieces on a real table. It learned from drawn boards, so use it for screenshots, books, and photos of a screen.
 
-###  3. Explainable AI & Natural Language
-* **Grandmaster Persona:** Translates variations into actionable English coaching.
-* **Motif Recognition:** Scans for structural themes like "isolated pawns" or "outposts."
-* **Move Categorization:** Beautiful visual badges for Brilliant ‼, Excellent, Good, Inaccuracy, Mistake, and Blunder ??.
+## Run it
 
-###  4. Opponent Profiler
-* **Playstyle Detection:** Categorizes opponents automatically.
-* **Risk Tolerance Metrics:** Analyzes how often an opponent gambits or sacrifices.
-* **Endgame Skill Scoring:** Tracks accuracy drops as pieces leave the board.
+You need [Node.js 22.18 or newer](https://nodejs.org).
 
----
-
-##  Architecture Overview
-
-Checkmate employs a highly decoupled, modular architecture modeled after elite FAANG monoliths.
-
-<details>
-<summary><strong>Click to expand Architecture Diagram</strong></summary>
-<br>
-
-```text
-                        ┌──────────────────┐
-                        │    Browser       │
-                        │   (Next.js 14)   │
-                        └────────┬─────────┘
-                                 │ REST / WebSocket
-                        ┌────────┴─────────┐
-                        │     Nginx        │
-                        │  (Reverse Proxy) │
-                        └────────┬─────────┘
-                                 │
-                        ┌────────┴─────────┐
-                        │   FastAPI        │
-                        │   Backend        │
-                        └──┬──┬──┬──┬──────┘
-                           │  │  │  │
-              ┌────────────┘  │  │  └────────────┐
-              │               │  │               │
-        ┌─────┴──────┐  ┌────┴──┴────┐  ┌───────┴───────┐
-        │ CV Engine  │  │ Stockfish  │  │  AI Modules   │
-        │  YOLOv8    │  │   (NNUE)   │  │  Explainer    │
-        │  ResNet18  │  │ Singleton  │  │  Profiler     │
-        │  OpenCV    │  │ Async Lock │  │  NLG Engine   │
-        └────────────┘  └─────┬──────┘  └───────────────┘
-                              │
-                        ┌─────┴──────┐
-                        │   SQLite   │
-                        │ PostgreSQL │
-                        └────────────┘
-```
-</details>
-
----
-
-##  Tech Stack
-
-| Layer | Technologies Used |
-| :--- | :--- |
-| **Frontend Framework** | Next.js 14 (App Router), React 18 |
-| **Styling & UI** | Tailwind CSS, Framer Motion, Lucide Icons |
-| **Chess Board** | `react-chessboard`, `chess.js` |
-| **Backend API** | Python 3.11, FastAPI, Uvicorn, Pydantic |
-| **AI / Machine Learning**| PyTorch, Ultralytics (YOLO), OpenCV, Scikit-Learn |
-| **Engine Core** | Stockfish 16 (AVX2), `python-chess` |
-| **Database** | SQLite (Local), SQLAlchemy (Async), Alembic |
-
----
-
-##  Folder Structure
-
-The repository is organized as a clean monorepo, keeping the backend and frontend tightly synchronized yet physically decoupled.
-
-```text
-Checkmate/
-├── backend/                  # Python FastAPI application
-│   ├── app/                  # Core application logic
-│   │   ├── ai/               # Explainability & NLG engines
-│   │   ├── api/              # REST and WebSocket routers
-│   │   ├── chess_engine/     # Stockfish async wrappers
-│   │   ├── cv/               # Computer Vision pipelines
-│   │   └── models/           # SQLAlchemy & Pydantic schemas
-│   ├── ml/                   # Model training scripts & datasets
-│   └── stockfish/            # Bundled engine binaries
-├── frontend/                 # Next.js 14 React application
-│   ├── src/app/              # Next.js App Router pages
-│   ├── src/components/       # Reusable UI, Chess, & Layout elements
-│   ├── src/features/         # Domain-specific feature modules
-│   └── src/lib/              # Utilities, hooks, and API clients
-├── nginx/                    # Production reverse proxy configs
-└── docker-compose.yml        # Full-stack container orchestration
-```
-
----
-
-##  Quickstart & Installation
-
-### 1. Prerequisites
-Ensure you have the following installed on your machine:
-- **Node.js 20+** (for frontend)
-- **Python 3.11+** (for backend)
-- **Git**
-
-### 2. Environment Setup
-Clone the repository and prepare your environment variables.
 ```bash
-git clone https://github.com/your-username/checkmate.git
-cd checkmate
-cp .env.example .env
-```
-*(No need to manually install Stockfish on Windows, the binary is already bundled in the repo!)*
-
-### 3. Start the Backend (FastAPI)
-```bash
-cd backend
-python -m venv venv
-
-# Activate Virtual Environment
-# Windows: .\venv\Scripts\Activate.ps1
-# Mac/Linux: source venv/bin/activate
-
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-*(The backend will run on `http://localhost:8000`)*
-
-### 4. Start the Frontend (Next.js)
-Open a new terminal window:
-```bash
-cd frontend
+git clone https://github.com/double-u9/Checkmate.git
+cd Checkmate/frontend
 npm install
 npm run dev
 ```
-*(The stunning UI will be available at `http://localhost:3000`)*
 
----
+Open <http://localhost:3000>. That is the whole app.
 
-##  Docker Deployment
-
-Checkmate is fully containerized and production-ready for deployment anywhere Docker runs.
+To put it online, build it and upload `frontend/out` to any host for plain files:
 
 ```bash
-# Build and spin up the entire stack (Postgres + FastAPI + Next.js + Nginx)
-docker-compose up --build -d
-
-# Check live logs
-docker-compose logs -f
+npm run build
+BASE_PATH=/Checkmate npm run build   # when it lives under a path, as on GitHub Pages
 ```
 
----
-
-##  Performance Optimizations
-
-1. **Stockfish Singleton Pattern**: Instead of spawning a new 750MB process per API request, the FastAPI backend manages a centralized, async-locked singleton instance of Stockfish.
-2. **WebSockets for Video**: The `/ws/live` endpoint processes webcam streams at 5 FPS via binary WebSockets, drastically reducing HTTP overhead compared to traditional polling.
-3. **Next.js Server Components**: Heavy rendering tasks are offloaded to the server to maintain peak client-side animation performance.
-
----
-
-##  Contributing
-
-We welcome contributions from the open-source community! 
-
-1. **Fork** the repository.
-2. **Create a branch**: `git checkout -b feature/your-feature`
-3. **Commit changes**: `git commit -m 'Add some feature'`
-4. **Push**: `git push origin feature/your-feature`
-5. **Open a Pull Request**.
-
-Ensure your code passes all linting (`npm run lint` / `python -m py_compile`) before submitting.
-
----
-
-##  License
-
-Checkmate is proudly open-source and released under the **GNU Affero General Public License v3.0**. See the [LICENSE](LICENSE) file for more information.
-
-Copyright (C) 2026 Mohammed Firas
-
-The bundled Stockfish files in `backend/stockfish/` keep their own licenses.
+<details>
+<summary><b>The optional API</b></summary>
 
 <br />
 
-<div align="center">
-  <sub>Built with ♔ by the Aethelred Team. Where silicon perfection meets human understanding.</sub>
-</div>
+The web app does not use it. It is there for your own programs: position analysis, move explanations, board reading, saved games and player profiles.
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate      # Windows: .\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --port 8000
+```
+
+It needs [Stockfish](https://stockfishchess.org/download/). If it is not on your PATH, set `STOCKFISH_PATH`; [`.env.example`](.env.example) lists every setting. The API describes itself at <http://localhost:8000/docs>.
+
+`docker compose up --build` starts the web app on port 8080 with the API behind it.
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["PGN, FEN or username"] --> G["Game"]
+  P["Picture"] --> F["Find the board"] --> S["Straighten it"] --> N["Name 64 squares"] --> G
+  G --> E["Stockfish 19<br/>in web workers"] --> W["Score to<br/>win chance"] --> R["One of<br/>twelve ratings"] --> X["Reason, accuracy,<br/>key moments"]
+```
+
+Every step in this picture runs on your device.
+
+| Part | Built with |
+| --- | --- |
+| Web app | Next.js 16 exported to plain files, React 19, TypeScript, chess.js |
+| Engine | Stockfish 19 lite, compiled to WebAssembly |
+| Board reader | A small neural network, 0.3 MB, run in plain TypeScript |
+| Optional API | Python, FastAPI, python-chess, OpenCV, SQLite |
+
+```text
+frontend/src/core    rules, ratings, explanations, board reader (no browser code)
+frontend/src/lib     engine workers, storage, sound, import
+frontend/src/ui      board, pieces, badges, graph
+frontend/src/views   the screens
+backend/app          the optional API
+backend/ml/training  the script that trains the board reader
+```
+
+## Tests
+
+```bash
+cd frontend && npm test && npm run typecheck && npm run lint
+cd backend  && pip install -r requirements-dev.txt && pytest
+```
+
+The frontend tests review famous games with the real engine: Morphy's queen sacrifice has to come out Brilliant, and a quiet game must not. The API rates the same moves as the web app, and a test fails if the two disagree.
+
+## Licence and thanks
+
+Checkmate is released under the [GNU Affero General Public License v3.0](LICENSE). Copyright (C) 2026 Mohammed Firas.
+
+- The engine is [Stockfish](https://stockfishchess.org), GNU GPL v3, in its browser build [stockfish.js](https://github.com/nmrugg/stockfish.js).
+- Opening names come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), in the public domain.
+- The typeface is Archivo, under the SIL Open Font License.
+- The pieces, badges and sounds were drawn and written for this project.
+
+Checkmate is not connected to chess.com or Lichess.

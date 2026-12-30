@@ -95,6 +95,28 @@ class TestOpponentProfiler:
         assert self.profiler._piece_value(chess.QUEEN) == 9
 
 
+    def test_names_match_whole(self):
+        """"Test" is part of "TestPlayer" and is somebody else."""
+        assert self.profiler._extract_game_features(SAMPLE_PGN, "Test") is None
+        assert self.profiler._extract_game_features(SAMPLE_PGN, " testplayer ") is not None
+
+    def test_ordinary_trades_are_not_sacrifices(self):
+        trades = '[White "A"]\n[Black "B"]\n\n1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 *'
+        assert self.profiler._extract_game_features(trades, "A")["piece_sacrifices"] == 0
+
+    def test_a_real_sacrifice_counts(self):
+        """The Greek gift: a bishop for a pawn."""
+        game = ('[White "A"]\n[Black "B"]\n[SetUp "1"]\n'
+                '[FEN "rnbq1rk1/ppp1bppp/4p3/3pP3/3P4/3B1N2/PPP2PPP/RNBQK2R w KQ - 0 1"]\n\n1. Bxh7+ Kxh7 *')
+        assert self.profiler._extract_game_features(game, "A")["piece_sacrifices"] == 1
+
+    def test_several_games_in_one_text(self):
+        assert self.profiler.analyze_games("TestPlayer", [SAMPLE_PGN + "\n\n" + SAMPLE_PGN])["total_games_analyzed"] == 2
+
+    def test_no_games_means_no_scores(self):
+        assert self.profiler.analyze_games("Nobody", [SAMPLE_PGN])["aggression_score"] is None
+
+
 class TestMovePredictor:
     """Tests for move prediction."""
 

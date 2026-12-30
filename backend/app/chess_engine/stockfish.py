@@ -1,156 +1,98 @@
-"""Stockfish engine wrapper — centralized singleton with proper lifecycle management.
+"""One shared Stockfish process: found by itself, restarted when it dies."""
 
-This module provides a thread-safe, singleton Stockfish engine manager that:
-- Maintains a single engine instance shared across all modules
-- Provides proper startup/shutdown lifecycle hooks for FastAPI lifespan
-- Uses asyncio.to_thread for non-blocking Stockfish calls
-- Serializes access via asyncio.Lock to prevent concurrent engine corruption
-"""
+import asyncio
+import os
+import shutil
+from pathlib import Path
 
 import chess
 import chess.engine
-import asyncio
-from pathlib import Path
-from typing import Optional
 from loguru import logger
 
 from app.config import get_settings
 
+USUAL_PLACES = ("/usr/games/stockfish", "/usr/local/bin/stockfish", "/opt/homebrew/bin/stockfish")
+
+
+class EngineUnavailable(RuntimeError):
+    """Stockfish is missing or will not start."""
+
 
 class StockfishEngine:
-    """Async wrapper around the Stockfish chess engine.
-    
-    Uses a single process with proper lifecycle management.
-    Access is serialized via asyncio.Lock since Stockfish processes
-    are not thread-safe for concurrent analysis.
-    """
-
-    def __init__(self):
+    def __init__(self, path: str | None = None):
         self.settings = get_settings()
-        self._engine: Optional[chess.engine.SimpleEngine] = None
+        self.path = path if path is not None else self.settings.stockfish_path
+        self._engine: chess.engine.SimpleEngine | None = None
         self._lock = asyncio.Lock()
-        self._initialized = False
 
-    def _get_engine(self) -> chess.engine.SimpleEngine:
-        """Get or create the Stockfish engine instance (synchronous)."""
+    def find(self) -> str | None:
+        """The engine file to run, or None. A path that was set by hand is the only one tried."""
+        if self.path:
+            return shutil.which(self.path)
+        bundled = Path(self.settings.base_dir) / "stockfish" / "stockfish"
+        windows = [str(p) for p in bundled.glob("stockfish-windows*.exe")] if os.name == "nt" else []
+        return next((hit for p in ("stockfish", *USUAL_PLACES, *windows) if (hit := shutil.which(p))), None)
+
+    def _start(self) -> chess.engine.SimpleEngine:
         if self._engine is None:
-            sf_path = self.settings.stockfish_path
-
-            # Try common paths
-            paths_to_try = [
-                sf_path,
-                "stockfish",
-                "/usr/games/stockfish",
-                "/usr/local/bin/stockfish",
-                r"C:\stockfish\stockfish.exe",
-                r"C:\Program Files\Stockfish\stockfish.exe",
-            ]
-
-            for path in paths_to_try:
-                try:
-                    self._engine = chess.engine.SimpleEngine.popen_uci(path)
-                    self._engine.configure({
-                        "Threads": self.settings.stockfish_threads,
-                        "Hash": self.settings.stockfish_hash_mb,
-                    })
-                    self._initialized = True
-                    logger.info(f"Stockfish initialized: {path}")
-                    return self._engine
-                except (FileNotFoundError, Exception) as e:
-                    logger.error(f"Error starting Stockfish at {path}: {type(e).__name__}: {e}")
-                    continue
-
-            raise RuntimeError(
-                f"Stockfish not found. Tried: {paths_to_try}. "
-                "Install Stockfish and set STOCKFISH_PATH in .env"
-            )
-
+            path = self.find()
+            if not path:
+                raise EngineUnavailable("Stockfish was not found. Install it, or set STOCKFISH_PATH.")
+            try:
+                engine = chess.engine.SimpleEngine.popen_uci(path, timeout=20)
+            except (OSError, TimeoutError, chess.engine.EngineError) as e:
+                raise EngineUnavailable(f"Stockfish at {path} did not start: {e}") from e
+            wanted = {"Threads": self.settings.stockfish_threads, "Hash": self.settings.stockfish_hash_mb}
+            # Some builds allow only one thread, so stay inside what this one offers.
+            engine.configure({
+                k: max(o.min or 0, min(v, o.max if o.max is not None else v))
+                for k, v in wanted.items() if (o := engine.options.get(k))
+            })
+            self._engine = engine
+            logger.info(f"Stockfish started: {path}")
         return self._engine
 
-    async def analyze(
-        self,
-        board: chess.Board,
-        depth: int = 20,
-        num_lines: int = 3,
-    ) -> list[chess.engine.InfoDict]:
-        """
-        Analyze a position with multi-PV.
-
-        Args:
-            board: python-chess Board object
-            depth: Search depth
-            num_lines: Number of principal variations
-
-        Returns:
-            List of analysis info dicts
-        """
+    async def analyze(self, board: chess.Board, depth: int = 18, num_lines: int = 3) -> list[chess.engine.InfoDict]:
+        """Best lines first. A finished game has no lines, so ask only when moves are left."""
+        if not any(board.legal_moves):
+            return []
         async with self._lock:
-            return await asyncio.to_thread(
-                self._analyze_sync, board, depth, num_lines
-            )
+            return await asyncio.to_thread(self._analyze, board.copy(), depth, num_lines)
 
-    def _analyze_sync(
-        self, board: chess.Board, depth: int, num_lines: int
-    ) -> list[chess.engine.InfoDict]:
-        """Synchronous analysis."""
-        engine = self._get_engine()
-        result = engine.analyse(
-            board,
-            chess.engine.Limit(depth=depth),
-            multipv=num_lines,
-        )
-        return result if isinstance(result, list) else [result]
-
-    async def get_best_move(self, board: chess.Board, depth: int = 20) -> chess.Move:
-        """Get the best move for the current position."""
-        async with self._lock:
-            return await asyncio.to_thread(self._best_move_sync, board, depth)
-
-    def _best_move_sync(self, board: chess.Board, depth: int) -> chess.Move:
-        """Synchronous best move."""
-        engine = self._get_engine()
-        result = engine.play(board, chess.engine.Limit(depth=depth))
-        return result.move
+    def _analyze(self, board, depth, num_lines):
+        limit = chess.engine.Limit(depth=depth, time=self.settings.stockfish_time_limit)
+        for attempt in (1, 2):
+            engine = self._start()
+            try:
+                return engine.analyse(board, limit, multipv=num_lines)
+            except (chess.engine.EngineError, TimeoutError) as e:
+                logger.warning(f"Stockfish stopped working ({e or type(e).__name__}), starting it again")
+                self.close()
+                if attempt == 2:
+                    raise EngineUnavailable("Stockfish keeps stopping") from e
 
     def close(self):
-        """Shutdown the engine process cleanly."""
-        if self._engine:
+        engine, self._engine = self._engine, None
+        if engine:
             try:
-                self._engine.quit()
-            except Exception as e:
-                logger.warning(f"Error closing Stockfish: {e}")
-            finally:
-                self._engine = None
-                self._initialized = False
-                logger.info("Stockfish engine closed")
-
-    @property
-    def is_initialized(self) -> bool:
-        return self._initialized
+                engine.close()
+            except Exception as e:  # it is going away either way
+                logger.debug(f"While closing Stockfish: {e}")
 
 
-# ─── Centralized Singleton ──────────────────────────────────────────
-
-_shared_engine: Optional[StockfishEngine] = None
+_shared: StockfishEngine | None = None
 
 
 def get_shared_engine() -> StockfishEngine:
-    """Get the shared Stockfish engine singleton.
-    
-    All modules (analysis routes, websocket, explainer, games) should use this
-    instead of creating their own StockfishEngine instances. This prevents
-    spawning multiple Stockfish processes and the associated memory waste.
-    """
-    global _shared_engine
-    if _shared_engine is None:
-        _shared_engine = StockfishEngine()
-    return _shared_engine
+    """The one engine every route uses, so that only one process runs."""
+    global _shared
+    if _shared is None:
+        _shared = StockfishEngine()
+    return _shared
 
 
 async def shutdown_engine():
-    """Shutdown the shared engine. Called during FastAPI lifespan shutdown."""
-    global _shared_engine
-    if _shared_engine is not None:
-        _shared_engine.close()
-        _shared_engine = None
-        logger.info("Shared Stockfish engine shut down")
+    global _shared
+    if _shared is not None:
+        await asyncio.to_thread(_shared.close)
+        _shared = None

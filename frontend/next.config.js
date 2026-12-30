@@ -1,10 +1,14 @@
+// The whole app is static: the engine, the opening book and the photo reader all run in the
+// visitor's browser. Set BASE_PATH when it is served from a sub-folder (e.g. GitHub Pages).
+const basePath = process.env.BASE_PATH || '';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
-  env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-    NEXT_PUBLIC_WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000',
-  },
+  output: 'export',
+  basePath,
+  images: { unoptimized: true },
+  devIndicators: false,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };
 
-module.exports = nextConfig;
+export default nextConfig;
