@@ -347,3 +347,15 @@ dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: non
 @media (prefers-reduced-motion: reduce) { main { animation: none !important; } }
 @media (max-width: 900px) { main:has(.steps) { padding-bottom: calc(148px + env(safe-area-inset-bottom)); } }
 @media (max-width: 380px) { .dock a { font-size: 11px; } }
+
+/* Life on the board */
+.streak { position: absolute; z-index: 1; height: 0; transform-origin: 0 0; pointer-events: none; } .streak b { position: absolute; left: 0; right: 0; top: -2.600cqi; height: 5.200cqi; background: linear-gradient(90deg, transparent, var(--red-hot) 70%, #fff); clip-path: polygon(0 50%, 100% 0, 100% 100%); transform-origin: 100% 50%; opacity: 0; animation: streak .5s cubic-bezier(.3, .6, .3, 1); } @keyframes streak { 0% { transform: scaleX(1); clip-path: polygon(0 50%, 0 50%, 0 50%); opacity: .95; } 40% { transform: scaleX(1); clip-path: polygon(0 50%, 100% 0, 100% 100%); opacity: .85; } 100% { transform: scale(0, .3); clip-path: polygon(0 50%, 100% 0, 100% 100%); opacity: 0; } }
+[data-theme='red'] .streak b { background: linear-gradient(90deg, transparent, var(--ink) 75%); }
+.alarm { position: absolute; z-index: 3; width: 12.5%; height: 12.5%; pointer-events: none; } .alarm::before, .alarm::after { content: ''; position: absolute; inset: 0; border: max(3px, .9cqi) solid var(--red-hot); outline: max(1px, .3cqi) solid #fff; opacity: 0; animation: alarm .62s .16s ease-out; } .alarm::after { animation-delay: .32s; } @keyframes alarm { from { transform: scale(.7); opacity: 1; } to { transform: scale(2.500) rotate(45deg); opacity: 0; } }
+.go::after { animation: dot .22s var(--ease) backwards; } @keyframes dot { from { transform: rotate(-45deg) scale(0); } } .take::after { animation: jaws .24s var(--ease) backwards; } @keyframes jaws { from { transform: scale(1.35); opacity: 0; } }
+.arrow { transform-box: fill-box; transform-origin: center; animation: aim .3s var(--ease) backwards; } @keyframes aim { from { opacity: 0; transform: scale(.82); } }
+.btn:active, .steps button:active { transform: scale(.955); }
+.stays { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; } .stays svg { color: var(--red-hot); flex: none; }
+.promise { display: grid; gap: 18px; padding: 0; margin: 4px 0 20px; list-style: none; } .promise li { display: flex; gap: 14px; line-height: 1.4; animation: arrive .4s var(--ease) backwards; } .promise li:nth-child(2) { animation-delay: .07s; } .promise li:nth-child(3) { animation-delay: .14s; } .promise svg { flex: none; color: var(--red-hot); } .promise b { display: block; font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .streak, .alarm { display: none; } }
+.sheet .promise, .sheet .promise + .row { margin-inline: 18px; } .sheet .promise + .row { margin-bottom: 18px; }

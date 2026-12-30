@@ -23,6 +23,9 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 <table><tr>
 <td width="38%"><img src="docs/screenshots/moments.gif" alt="On a phone: the app opens, a knight sacrifice lands as Brilliant, a Blunder cracks the board, and a checkmate brings the king down." width="100%" /></td>
 <td><b>Every move has its moment.</b><br /><br />A captured piece is cut in two. Each of the twelve ratings lands in its own way: a Brilliant move bursts, a Blunder cracks the board. At checkmate the king falls.<br /><br />Try all twelve on the home screen. If your device asks for reduced motion, the app keeps still.</td>
+</tr><tr>
+<td width="38%"><img src="docs/screenshots/endings.gif" alt="On a phone, the three endings: a shock wave throws the losing side off the board, the lights go out around a lost king, and a drawn board splits in two." width="100%" /></td>
+<td><b>Every game has its ending.</b><br /><br />Win, and a shock wave throws the other side off the board. Lose, and the lights go out until only your king is lit. Draw, and the board splits in two. Then you see your accuracy and where the game slipped, with the review one tap away.<br /><br />On a phone, slide a finger along the glass dock to move between sections. Every section stays as you left it, even after a reload.</td>
 </tr></table>
 
 ## What you can do
