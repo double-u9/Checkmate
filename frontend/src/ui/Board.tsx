@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Rating, Side } from '@/core/types';
 import { PIECE_NAME } from '@/core/board';
-import { useSettings } from '@/lib/settings';
+import { isCalm, useSettings } from '@/lib/settings';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
 
@@ -175,7 +175,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   useLayoutEffect(() => {
     const set = dropped.current;
     dropped.current = false;
-    if (!beat || !landed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!beat || !landed || isCalm()) return;
     const el = root.current?.querySelector<HTMLElement>(`[data-man="${landed}"]`);
     const code = el?.dataset.code?.toLowerCase();
     if (!el) return;

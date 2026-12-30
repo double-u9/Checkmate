@@ -37,6 +37,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Scan** | Turn a screenshot or a photo of a board diagram into a position you can analyse or play. |
 | **Play** | Six levels, from Pawn to King. One tap reviews the game afterwards. |
 | **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
+| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board look, motion, sound and review strength. Move explanations are in English for now. |
 | **Film and poster** | Watch a game play itself with its best moments, or save a picture of the result. A share link carries the whole game inside it. |
 
 <p align="center">

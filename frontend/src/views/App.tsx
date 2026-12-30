@@ -1,13 +1,14 @@
 'use client';
-import { ArrowLeft, Camera, Download, Home as HomeIcon, LayoutGrid, Search, Swords, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Camera, Download, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
 import { keep, recall } from '@/lib/keep';
 import { useRoute } from '@/lib/route';
 import { useJob } from '@/lib/useReview';
-import { updateSettings, useSettings, type BoardTheme } from '@/lib/settings';
+import { updateSettings, useSettings } from '@/lib/settings';
 import { PieceDefs } from '@/ui/Badge';
+import { SettingsSheet } from '@/ui/Settings';
 import { Dock } from '@/ui/Dock';
 import { BoardView } from './BoardView';
 import { Home } from './Home';
@@ -23,7 +24,6 @@ const TABS = [
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
 ];
-const THEMES: { id: BoardTheme; label: string }[] = [{ id: 'red', label: 'Red board' }, { id: 'ink', label: 'Ink board' }, { id: 'paper', label: 'Paper board' }];
 
 const tabOf = (view: string) => TABS.find((t) => t.on.includes(view))?.to ?? '';
 const place = (view: string) => TABS.findIndex((t) => t.on.includes(view));
@@ -56,7 +56,8 @@ function useInstall() {
 
 export function App() {
   const route = useRoute();
-  const { theme, sound } = useSettings();
+  const { sound, lang } = useSettings();
+  const [tuning, setTuning] = useState(false);
   const [view, ...rest] = (route ?? '').split('/');
   const arg = rest.join('/');
   const [trail, setTrail] = useState<Trail>({ at: {} });
@@ -76,6 +77,7 @@ export function App() {
   return (
     <>
       <PieceDefs />
+      {tuning && <SettingsSheet onClose={() => setTuning(false)} />}
       <div className="curtain" aria-hidden><i /><i /><svg viewBox="0 0 40 40"><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg></div>
       <div key={view} className="wipe" data-way={trail.way} aria-hidden />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
@@ -84,14 +86,13 @@ export function App() {
         <Dock sections={TABS.map((t) => ({ label: t.label, icon: t.icon, current: t.on.includes(view), href: `#/${t.on.includes(view) ? t.to : trail.at[t.to] ?? t.to}` }))} />
         <div className="prefs">
           {install && <button className="install" onClick={install}><Download size={16} />Install</button>}
-          <button className="swatch" data-theme={theme} aria-label={`${THEMES.find((t) => t.id === theme)!.label}. Change board`} title="Change board"
-            onClick={() => updateSettings({ theme: THEMES[(THEMES.findIndex((t) => t.id === theme) + 1) % 3].id })}><i /><i /><i /><i /></button>
           <button className="icon" onClick={() => updateSettings({ sound: !sound })} aria-pressed={sound} aria-label="Sound" title="Sound">{sound ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
+          <button className="icon" onClick={() => setTuning(true)} aria-label="Settings" title="Settings"><SlidersHorizontal size={20} /></button>
         </div>
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
-      <main id="main" tabIndex={-1} data-way={trail.way} key={view || 'home'} data-view={view || 'home'}>
+      <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang}`} data-view={view || 'home'}>
         {route === null ? null
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />

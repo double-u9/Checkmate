@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { GameMove, ReviewedMove } from '@/core/types';
 import { RATING_LABEL } from './art';
 import { Badge } from './Badge';
+import { isCalm } from '@/lib/settings';
 
 const LOUD = ['brilliant', 'great', 'tricky', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 export function MoveList({ moves, ply, onPick }: { moves: (GameMove | ReviewedMove)[]; ply: number; onPick: (ply: number) => void }) {
@@ -11,7 +12,7 @@ export function MoveList({ moves, ply, onPick }: { moves: (GameMove | ReviewedMo
     const el = box.current?.querySelector<HTMLElement>('[aria-current]');
     if (!el || !box.current) return;
     const b = box.current;
-    b.scrollTo({ top: el.offsetTop - b.clientHeight / 2, left: el.offsetLeft - b.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    b.scrollTo({ top: el.offsetTop - b.clientHeight / 2, left: el.offsetLeft - b.clientWidth / 2, behavior: isCalm() ? 'auto' : 'smooth' });
   }, [ply]);
   const pairs: (GameMove | undefined)[][] = [];
   moves.forEach((m) => {

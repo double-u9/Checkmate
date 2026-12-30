@@ -4,6 +4,7 @@ import { RATINGS } from '@/core/types';
 import type { Game } from '@/lib/games';
 import { RATING_LABEL } from './art';
 import { Badge } from './Badge';
+import { isCalm } from '@/lib/settings';
 
 /** Reviews whose report has already made its entrance. */
 const seen = new WeakSet<GameReview>();
@@ -27,7 +28,7 @@ function Count({ to, run }: { to: number; run: boolean }) {
 }
 
 export function Report({ game, review, onJump }: { game: Game; review: GameReview; onJump: (rating: string, side: 'w' | 'b') => void }) {
-  const [fresh] = useState(() => !seen.has(review) && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [fresh] = useState(() => !seen.has(review) && !isCalm());
   useEffect(() => { const t = setTimeout(() => seen.add(review), 1500); return () => clearTimeout(t); }, [review]);
   return (
     <section className="report" data-fresh={fresh || undefined} aria-label="Report">

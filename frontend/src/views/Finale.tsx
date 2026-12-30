@@ -2,8 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseBoard } from '@/core/board';
 import type { ReviewedMove, Side } from '@/core/types';
+import { isArabic, tr } from '@/i18n';
 import { playFinale } from '@/lib/sound';
-import { useSettings } from '@/lib/settings';
+import { isCalm, useSettings } from '@/lib/settings';
 import { RATING_LABEL } from '@/ui/art';
 import { Badge, Piece } from '@/ui/Badge';
 
@@ -30,7 +31,7 @@ const SHOW = ['brilliant', 'great', 'best', 'excellent', 'tricky', 'inaccuracy',
 export function Finale({ outcome, how, fen, side, flipped, rated, over, onReview, onAgain, onClose }: Props) {
   const { theme } = useSettings();
   const [box] = useState(() => { const r = over(); return r ? { left: r.left, top: r.top, width: r.width } : { left: 0, top: 60, width: Math.min(innerWidth, innerHeight) }; });
-  const calm = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const calm = useMemo(() => isCalm(), []);
   const [told, setTold] = useState(calm);
   const first = useRef<HTMLButtonElement>(null), dialog = useRef<HTMLDivElement>(null);
 
@@ -86,10 +87,10 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, onReview
       {told && (
         <div className="fin-card">
           <div className="fin-king" aria-hidden><Piece code={side === 'w' ? 'K' : 'k'} />{outcome === 'draw' && <Piece code={side === 'w' ? 'k' : 'K'} />}</div>
-          <h2>{TITLE[outcome].split('').map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
+          <h2>{(isArabic() ? [tr(TITLE[outcome])] : TITLE[outcome].split('')).map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
           <p className="fin-how">{how}</p>
           {rated.length > 0 && <div className="fin-stats"><b>{accuracy.toFixed(0)}<small>Your accuracy</small></b>{counts.map(([r, n]) => <span key={r} title={RATING_LABEL[r]}><Badge rating={r} size={26} label />{n}</span>)}</div>}
-          {story && <p className="fin-story"><Badge rating={story.rating} size={30} /><span><b>{outcome === 'win' ? 'Your finest move' : 'Where it slipped'}: {story.before.split(' ')[5]}{story.side === 'w' ? '.' : '…'} {story.san}</b>{story.explanation}</span></p>}
+          {story && <p className="fin-story"><Badge rating={story.rating} size={30} /><span><b>{`${outcome === 'win' ? 'Your finest move' : 'Where it slipped'}: ${story.before.split(' ')[5]}${story.side === 'w' ? '.' : '…'} ${story.san}`}</b>{story.explanation}</span></p>}
           <div className="fin-row"><button ref={first} className="btn red big" onClick={onReview}>Review this game</button><button className="btn big" onClick={onAgain}>Play again</button></div>
           <button className="link" onClick={onClose}>See the final position</button>
         </div>

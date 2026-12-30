@@ -5,6 +5,7 @@ import { playRating } from '@/lib/sound';
 import { Badge } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { RATING_LABEL } from '@/ui/art';
+import { isCalm } from '@/lib/settings';
 
 /** One small scene for each rating. They show how a rating lands, not a position to study. */
 const SCENE: Record<Rating, { from: string; to: string; a: string; b: string; says: string }> = {
@@ -32,7 +33,7 @@ export function Ratings() {
   // Plays through the twelve while it is on screen, until someone picks one.
   const touched = useRef(false);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isCalm()) return;
     const eye = new IntersectionObserver(([e]) => setAuto(e.isIntersecting && !touched.current), { threshold: 0.5 });
     eye.observe(box.current!);
     return () => eye.disconnect();

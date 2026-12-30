@@ -2,6 +2,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { go } from '@/lib/route';
+import { isCalm } from '@/lib/settings';
 
 export interface Section { label: string; href: string; icon: LucideIcon; current: boolean }
 
@@ -47,7 +48,7 @@ export function Dock({ sections }: { sections: Section[] }) {
   const aim = (i: number, jump = false) => {
     const a = links()[i], b = body.current; if (!a) return;
     b.tx = a.offsetLeft; b.tw = a.offsetWidth;
-    if (jump || !b.set || matchMedia('(prefers-reduced-motion: reduce)').matches) { b.x = b.tx; b.w = b.tw; b.vx = b.vw = 0; b.set = true; paint(); } else run();
+    if (jump || !b.set || isCalm()) { b.x = b.tx; b.w = b.tw; b.vx = b.vw = 0; b.set = true; paint(); } else run();
   };
 
   useEffect(() => {
