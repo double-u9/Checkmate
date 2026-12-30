@@ -170,8 +170,7 @@ Share|مشاركة
 Walk through the game|تصفّح اللعبة
 Watch the film|شاهد الفيلم
 Retry the mistakes (#)|أعد محاولة الأخطاء (#)
-Reviewed on this device at|تمت المراجعة على جهازك بقوة
-strength.|.
+Reviewed on this device. Strength:|تمت المراجعة على جهازك. القوة:
 Review strength|قوة المراجعة
 Quick|سريعة
 quick|سريعة
@@ -249,6 +248,7 @@ Checkmate.|كش مات.
 #% accuracy|الدقة #%
 # moves|# نقلة
 # games|# لعبة
+# games, # could not be read|# لعبة، و# لم نستطع قراءتها
 A queen given away for mate two moves later.|تضحية بالوزير من أجل مات بعد نقلتين.
 Both rooks, a bishop and the queen, all given up.|القلعتان وفيل والوزير، كلها تضحيات.
 A queen sacrifice that opens the king from the inside.|تضحية بالوزير تفتح الملك من الداخل.

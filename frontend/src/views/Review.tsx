@@ -209,7 +209,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
               <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
                 <header key={move.ply} className="arrive"><Badge rating={move.rating} size={44} />
                   <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
-                <p>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
+                <p lang="en">{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
                   {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
                   {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
@@ -238,7 +238,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
             <Report game={game} review={review} onJump={onReport} />
             {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
             <p className="foot">
-              Reviewed on this device at {depth} strength.{' '}
+              Reviewed on this device. Strength:{' '}
               <select aria-label="Review strength" value={depth} onChange={(e) => updateSettings({ depth: e.target.value as typeof depth })}>
                 <option value="quick">Quick</option><option value="standard">Standard</option><option value="deep">Deep</option>
               </select>{' '}

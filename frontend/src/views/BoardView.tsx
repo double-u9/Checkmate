@@ -115,7 +115,7 @@ export function BoardView({ start }: { start?: string }) {
           <button className="btn" onClick={() => setFlipped((v) => !v)}><FlipVertical2 size={16} />Turn</button>
         </div>
         {moves.length > 0 && <MoveList moves={moves} ply={at} onPick={step} />}
-        <div className="row">
+        <div className="row pager">
           <button className="btn" onClick={() => step(at - 1)} disabled={!at} aria-label="Previous move"><ChevronLeft size={18} /></button>
           <button className="btn" onClick={() => step(at + 1)} disabled={at >= moves.length} aria-label="Next move"><ChevronRight size={18} /></button>
           {moves.length > 1 && <button className="btn red" onClick={() => { const g = new Chess(root); line.forEach((s) => g.move(s)); open(fromPgn(g.pgn())); }}>Review these moves</button>}
