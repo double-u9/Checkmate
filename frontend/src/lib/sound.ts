@@ -70,3 +70,19 @@ export function playRating(r: Rating) {
   else if (r === 'blunder') { tone(a, t, 130, 0.5, 0.2, 'sawtooth', 52); }
   else if (r === 'mistake' || r === 'miss') tone(a, t, 165, 0.28, 0.12, 'triangle', 104);
 }
+/** The end of a game against the engine. */
+export function playFinale(how: 'win' | 'loss' | 'draw') {
+  buzz(how === 'win' ? [60, 60, 30, 60, 30, 60, 120] : how === 'loss' ? [40, 500, 40, 500, 160] : [50, 90, 50]);
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + 0.05;
+  if (how === 'win') {
+    knock(a, t, 70, 1); tone(a, t, 55, 1.1, 0.3, 'sine', 36);
+    for (let i = 0; i < 8; i++) knock(a, t + 0.55 + i * 0.075, 170 + i * 26, 0.4);
+    [392, 494, 587, 784, 988].forEach((f, i) => tone(a, t + 1.25 + i * 0.1, f, 1.1 - i * 0.1, 0.09, 'triangle'));
+    [392, 587, 784].forEach((f) => tone(a, t + 1.95, f, 1.4, 0.06, 'triangle'));
+  } else if (how === 'loss') {
+    for (let i = 0; i < 7; i++) knock(a, t + i * 0.2, 150 - i * 12, 0.42);
+    [294, 233, 175].forEach((f, i) => tone(a, t + 1.5 + i * 0.28, f, 0.9, 0.08, 'triangle', f * 0.97));
+    knock(a, t + 2.35, 60, 1); tone(a, t + 2.35, 49, 1.3, 0.25, 'sine', 40);
+  } else { knock(a, t + 0.2, 240, 0.6); knock(a, t + 0.45, 120, 0.7); [392, 392].forEach((f, i) => tone(a, t + 0.9 + i * 0.28, f, 0.7, 0.08, 'triangle')); }
+}

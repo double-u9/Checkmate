@@ -14,6 +14,7 @@ import { RATING_LABEL } from '@/ui/art';
 import { Badge } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MoveList } from '@/ui/MoveList';
+import { Finale, type Outcome } from './Finale';
 import { open } from './Home';
 
 const LEVELS = [
@@ -100,6 +101,23 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
   const now = rated[line.join(' ')], yours = now ?? rated[line.slice(0, -1).join(' ')];
   const shown = history.moves.map((m) => { const r = rated[line.slice(0, m.ply).join(' ')]; return r ? { ...r, ply: m.ply } : m; });
 
+  const text = resigned ? 'You resigned' : g.isCheckmate() ? (g.turn() === side ? 'Checkmate. The engine won' : 'Checkmate. You won') : g.isStalemate() ? 'Draw by stalemate' : g.isThreefoldRepetition() ? 'Draw by repetition'
+    : g.isInsufficientMaterial() ? 'Draw, not enough pieces to mate' : g.isDraw() ? 'Draw by the fifty-move rule' : mine ? (g.inCheck() ? 'You are in check' : 'Your move') : 'The engine is thinking…';
+  // The ending plays once, when the game ends in front of you, and not when you come back to a finished game.
+  const stage = useRef<HTMLDivElement>(null);
+  const [ending, setEnding] = useState(false);
+  const wasOver = useRef(over);
+  useEffect(() => {
+    if (over === wasOver.current) return;
+    wasOver.current = over;
+    if (!over) return;
+    const t = setTimeout(() => setEnding(true), g.isCheckmate() ? 1500 : 500);
+    return () => { clearTimeout(t); };
+  }, [over, g]);
+  const outcome: Outcome = resigned ? 'loss' : g.isCheckmate() ? (g.turn() === side ? 'loss' : 'win') : 'draw';
+  const count = Math.ceil(history.moves.length / 2), played = `${count} ${count === 1 ? 'move' : 'moves'}`;
+  const how = resigned ? `You resigned after ${played}.` : g.isCheckmate() ? `Checkmate after ${played} against ${L.name}.` : `${text.replace('Draw by', 'By').replace('Draw, not', 'Not')}, after ${played} against ${L.name}.`;
+
   const move = (a: string, b: string, promotion?: string) => {
     const { san } = new Chess(fen).move({ from: a, to: b, promotion });
     play(cueFor(san)); setHint(null); setLine((l) => [...l, san]);
@@ -116,16 +134,15 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
     if (resigned) g.setHeader('Result', side === 'w' ? '0-1' : '1-0');
     open(fromPgn(g.pgn()));
   };
-  const text = resigned ? 'You resigned' : g.isCheckmate() ? (g.turn() === side ? 'Checkmate. The engine won' : 'Checkmate. You won') : g.isStalemate() ? 'Draw by stalemate' : g.isThreefoldRepetition() ? 'Draw by repetition'
-    : g.isInsufficientMaterial() ? 'Draw, not enough pieces to mate' : g.isDraw() ? 'Draw by the fifty-move rule' : mine ? (g.inCheck() ? 'You are in check' : 'Your move') : 'The engine is thinking…';
+
 
   return (
     <div className="walk">
-      <div className="stage">
+      <div className="stage" ref={stage}>
         <Board fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={`Game against the engine, ${L.name}`} />
       </div>
       <div className="side">
-        <h1 className="status" role="status">{text}</h1>
+        <h1 className="status" role="status" data-out={over ? outcome : undefined}>{text}</h1>
         {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { setError(''); setTry((v) => v + 1); }}>Try again</button></p>}
         {live && history.moves.length > 0 && (
           <section className="coach live" data-tone={yours?.rating === 'brilliant' ? 'win' : undefined} aria-live="polite" key={yours ? `${yours.san}${yours.after}` : 'none'}>
@@ -142,6 +159,7 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
         </div>
         {history.moves.length > 0 && <MoveList moves={shown} ply={history.moves.length} onPick={() => undefined} />}
       </div>
+      {ending && over && <Finale outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={shown.filter((m): m is ReviewedMove => 'rating' in m)} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}
     </div>
   );
 }
