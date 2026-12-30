@@ -53,9 +53,11 @@ class Wire {
   }
   get up() { return this.lines.filter((l) => l.ws?.readyState === 1).length; }
   watch(f: () => void) { this.watchers.add(f); return () => this.watchers.delete(f); }
+  stop() { this.lines.forEach((l) => { clearTimeout(l.timer); if (l.ws) { l.ws.onclose = l.ws.onmessage = l.ws.onopen = null; l.ws.close(); } }); this.lines = []; this.subs.clear(); this.watchers.clear(); }
   private tell() { this.watchers.forEach((f) => f()); }
 
   private dial(l: Line) {
+    if (!this.lines.includes(l)) return;
     clearTimeout(l.timer);
     if (l.ws) { l.ws.onclose = l.ws.onmessage = l.ws.onopen = null; try { l.ws.close(); } catch { /* gone */ } }
     let ws: WebSocket;

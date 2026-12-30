@@ -9,12 +9,13 @@ import { hex, Lock, myId, shared, wire, type Note } from './nostr';
 import type { Driver, Table } from './table';
 
 export const TIMES = ['1+0', '3+2', '5+0', '10+0', '15+10'];
+const FOES = 'checkmate.online.foes';
 const LOBBY = 'checkmate-lobby-1', BEAT = 20_000;
 export interface Person { id: string; name: string; tc?: string; busy?: boolean; at: number }
 export interface Score { name: string; w: number; l: number; d: number; at: number }
 export interface Ask { from: Person; tc: string; ch: string; dare?: li.Dare }
 export interface Online {
-  open: boolean; up: number; name: string; people: Person[]; seek: string | null; since: number;
+  open: boolean; elsewhere: boolean; up: number; name: string; people: Person[]; seek: string | null; since: number;
   invite: { code: string; tc: string } | null; joining: { code: string; at: number } | null;
   out: { to: string; name: string; tc: string; ch: string } | null; inbox: Ask | null; note: string;
   table: Table | null; foes: Record<string, Score>;
@@ -23,7 +24,7 @@ export interface Online {
 const NAMES = ['Red Knight', 'Black Rook', 'White Bishop', 'Iron Pawn', 'Paper King', 'Night Queen'];
 const clean = (s: string) => s.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 18);
 const secs = (tc: string) => { const [m, i] = tc.split('+').map(Number); return { base: m * 60, inc: i }; };
-const START: Online = { open: false, up: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
+const START: Online = { open: false, elsewhere: false, up: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
 
 let state = START;
 const subs = new Set<() => void>();
@@ -46,7 +47,7 @@ function refresh() {
       const id = (driver as Friend).peer, foe = t.names[t.me === 'w' ? 'b' : 'w'].name, old = state.foes[id] ?? { w: 0, l: 0, d: 0 };
       const k = t.over.won === null ? 'd' : t.over.won === t.me ? 'w' : 'l';
       const foes = { ...state.foes, [id]: { ...old, name: foe, at: Date.now(), [k]: old[k] + 1 } };
-      keep('online:foes', foes); set({ foes });
+      try { localStorage.setItem(FOES, JSON.stringify(foes)); } catch { /* this visit only */ } set({ foes });
     }
   }
   set({ table: t });
@@ -75,7 +76,8 @@ class Friend implements Driver {
   private begin(terms: Terms, seat: Colour, from?: DuelState, peer?: string) {
     this.terms = terms; this.seat = seat;
     this.duel = new Duel({ terms, seat, from, peer, name: state.name, out: (s) => void this.tell({ to: this.peer, t: terms, seat, s }), changed: () => { this.save(); refresh(); } });
-    driver = this; set({ invite: null, joining: null, out: null, seek: null, inbox: null, note: '' });
+    if (driver && driver !== this) driver.leave();
+    driver = this; keep('online:invite', null); set({ invite: null, joining: null, out: null, seek: null, inbox: null, note: '' });
     this.save(); this.duel.send(); refresh(); presence(); if (!from) { play('castle'); buzz(60); if (location.hash !== '#/online') location.hash = '#/online'; }
   }
   private save() { if (this.duel) keep('online:seat', { room: this.room, peer: this.peer, host: this.host, terms: this.terms, seat: this.seat, duel: this.duel.s } satisfies Partial<Saved>); }
@@ -96,7 +98,7 @@ class Friend implements Driver {
   table(): Table {
     const d = this.duel!, s = d.s, foe: Colour = d.me === 'w' ? 'b' : 'w';
     return {
-      key: `${this.tag}:${s.g}`, via: 'checkmate', me: d.me, names: { [d.me]: { name: state.name }, [foe]: { name: s.peer } } as Table['names'], line: s.line,
+      key: `${this.tag}:${s.g}`, rival: this.peer, via: 'checkmate', me: d.me, names: { [d.me]: { name: state.name }, [foe]: { name: s.peer } } as Table['names'], line: s.line,
       clock: { w: s.clock[0], b: s.clock[1] }, since: d.ticking ? s.since : null, base: this.terms!.base, inc: this.terms!.inc, over: s.over, offer: d.offered,
       again: s.again ? 'mine' : s.theirAgain ? 'theirs' : null, away: d.quiet > AWAY, claim: !s.over && s.line.length > 1 && d.quiet > GONE, connected: wire.up > 0,
       fault: s.fault ? 'A move that breaks the rules was refused.' : '', said: { [d.me]: s.said, [foe]: s.heard },
@@ -128,10 +130,12 @@ export function leaveTable() {
   keep('online:seat', null); keep('online:invite', null); set({ table: null, note: '' }); presence(true);
 }
 
+const playing = () => !!state.table && !state.table.over;
+
 /* The lobby */
 function presence(hi = false, bye = false) {
   if (!state.open) return;
-  const busy = !!state.table && !state.table.over;
+  const busy = playing();
   wire.send([['t', LOBBY]], JSON.stringify({ n: state.name, ...(state.seek && !busy && { tc: state.seek }), ...(busy && { b: 1 }), ...(hi && { hi: 1 }), ...(bye && { bye: 1 }) }));
 }
 const locks = new Map<string, Lock>();
@@ -149,16 +153,17 @@ function lobby(n: Note) {
 }
 /** Two people searching for the same clock meet at once. The lower id asks, so that they never ask each other. */
 function pair() {
-  if (!state.seek || state.out || state.table) return;
+  if (!state.seek || state.out || playing()) return;
   const foe = state.people.find((p) => p.tc === state.seek && !p.busy && myId() < p.id && !passed.has(p.id));
   if (foe) ask(foe, state.seek, true);
 }
 const passed = new Set<string>();
+const skip = (id: string) => { passed.add(id); setTimeout(() => passed.delete(id), 30_000); };
 export function ask(p: Pick<Person, 'id' | 'name'>, tc: string, auto = false) {
   const ch = newCode(); set({ out: { to: p.id, name: p.name, tc, ch }, note: '' }); void mail(p.id, { k: 'ask', ch, tc, ...(auto && { auto: 1 }) });
   setTimeout(() => {
     if (state.out?.ch !== ch) return;
-    passed.add(p.id); setTimeout(() => passed.delete(p.id), 30_000);
+    if (auto) skip(p.id);
     void mail(p.id, { k: 'stop', ch }); set({ out: null, note: auto ? '' : `${p.name} did not answer.` }); if (auto) pair();
   }, auto ? 7_000 : 45_000);
 }
@@ -171,11 +176,11 @@ async function post(n: Note) {
   if (n.pubkey === myId()) return;
   const m = await lockOf(n.pubkey).open<Mail>(n.content); if (!m) return;
   const name = clean(String(m.n ?? '')) || 'Someone';
-  if (m.k === 'yes' && state.out?.ch === m.ch && state.out.to === n.pubkey) { if (!state.table) meet(n.pubkey, name, m.ch, state.out.tc, true); }
-  else if (m.k === 'no' && state.out?.ch === m.ch) { const auto = !!state.seek; passed.add(n.pubkey); set({ out: null, note: auto ? '' : `${name} said not now.` }); if (auto) pair(); }
+  if (m.k === 'yes' && state.out?.ch === m.ch && state.out.to === n.pubkey) { if (!playing()) meet(n.pubkey, name, m.ch, state.out.tc, true); }
+  else if (m.k === 'no' && state.out?.ch === m.ch) { const auto = !!state.seek; if (auto) skip(n.pubkey); set({ out: null, note: auto ? '' : `${name} said not now.` }); if (auto) pair(); }
   else if (m.k === 'stop' && state.inbox?.ch === m.ch) set({ inbox: null });
   else if (m.k === 'ask' && TIMES.includes(m.tc ?? '')) {
-    const free = !state.table && !(state.out && state.out.to < n.pubkey && !m.auto);
+    const free = !playing() && !(state.out && state.out.to < n.pubkey && !m.auto);
     if (m.auto ? free && state.seek === m.tc : false) { void mail(n.pubkey, { k: 'yes', ch: m.ch }); meet(n.pubkey, name, m.ch, m.tc!, false); }
     else if (m.auto || !free || state.inbox || blocked.has(n.pubkey)) void mail(n.pubkey, { k: 'no', ch: m.ch });
     else { set({ inbox: { from: { id: n.pubkey, name, at: Date.now() }, tc: m.tc!, ch: m.ch } }); play('check'); buzz(90); }
@@ -217,7 +222,13 @@ export async function lichessOn() {
 export function lichessOff() { hush?.(); hush = null; void li.signOut(); set({ lichess: { in: false, me: null, busy: false } }); }
 export async function lichessAsk(user: string, tc: string, rated: boolean) {
   const { base, inc } = secs(tc);
-  try { const ch = await li.dare(user, base, inc, rated); set({ out: { to: '', name: user, tc, ch }, note: '' }); }
+  try {
+    let ended = false;
+    const ch = await li.dare(user, base, inc, rated, (how) => { ended = true; if (state.out?.name === user && !state.out.to) set({ out: null, note: how === 'accepted' ? '' : how === 'declined' ? `${user} said not now.` : `${user} did not answer.` }); });
+    if (ended || !ch || (state.table?.via === 'lichess' && playing())) return;
+    set({ out: { to: '', name: user, tc, ch }, note: '' });
+    setTimeout(() => { if (state.out?.ch === ch) { void li.undare(ch).catch(() => undefined); set({ out: null, note: `${user} did not answer.` }); } }, 60_000);
+  }
   catch (e) { set({ note: (e as Error).message }); }
 }
 
@@ -225,22 +236,35 @@ export function rename(name: string) { const n = name.slice(0, 18); try { localS
 export function settleName() { const n = clean(state.name) || `${NAMES[Math.floor(Math.random() * 6)]} ${10 + Math.floor(Math.random() * 90)}`; rename(n); presence(); }
 
 /** Opens the line. Called when the online section opens, or at once when a game is waiting to go on. */
-export function enter() {
-  if (state.open) return;
+export function enter(steal = false) {
+  if (state.open || (state.elsewhere && !steal)) return;
+  set({ open: true, elsewhere: false });
+  if (!navigator.locks) { begin(); return; }
+  // One tab at a time: two tabs would answer the same challenge twice.
+  void navigator.locks.request('checkmate-online', steal ? { steal } : { ifAvailable: true }, (lock) => {
+    if (!lock) { set({ open: false, elsewhere: true }); return; }
+    begin(); return new Promise<void>(() => undefined);
+  }).catch(() => { shut(); driver?.leave(); driver = null; clearInterval(beat); wire.stop(); hush?.(); hush = null; set({ ...START, elsewhere: true }); });
+}
+let beat: ReturnType<typeof setInterval>;
+const bye = () => presence(false, true);
+function begin() {
   let name = ''; try { name = localStorage.getItem('checkmate.online.name') ?? ''; } catch { /* asks again */ }
-  set({ open: true, name, foes: recall<Online['foes']>('online:foes') ?? {}, lichess: { ...state.lichess, in: !!li.token() } });
+  let foes: Online['foes'] = {}; try { foes = JSON.parse(localStorage.getItem(FOES) ?? '{}'); } catch { /* starts empty */ }
+  set({ name, foes, lichess: { ...state.lichess, in: !!li.token() } });
   if (!clean(name)) settleName();
   wire.start(); wire.watch(() => { const was = state.up; set({ up: wire.up }); if (!was && wire.up) presence(true); });
   wire.listen('lobby', { '#t': [LOBBY] }, lobby); wire.listen('mail', { '#p': [myId()] }, (n) => void post(n));
-  setInterval(() => { presence(); const people = state.people.filter((p) => Date.now() - p.at < BEAT * 2.6); if (people.length !== state.people.length) set({ people }); pair(); }, BEAT);
-  addEventListener('pagehide', () => presence(false, true));
+  beat = setInterval(() => { presence(); const people = state.people.filter((p) => Date.now() - p.at < BEAT * 2.6); if (people.length !== state.people.length) set({ people }); pair(); }, BEAT);
+  addEventListener('pagehide', bye);
   const s = recall<Saved>('online:seat'), i = recall<{ code: string; tc: string; seat: Colour; at: number }>('online:invite');
-  if (s?.duel) { if (s.duel.over) { told.add(''); } waiting = new Friend({ ...s, from: s.duel }); }
+  if (s?.duel && s.duel.over) keep('online:seat', null);
+  if (s?.duel && !s.duel.over) { waiting = new Friend({ ...s, from: s.duel }); }
   else if (i && Date.now() - i.at < 3_600_000) { waiting = new Friend({ room: i.code, host: true, terms: { ...secs(i.tc), first: 'w' }, seat: i.seat }); set({ invite: { code: i.code, tc: i.tc } }); }
   void lichessOn();
 }
 /** On every page load: finish a Lichess sign-in, and pick up a game that a reload interrupted. */
 export function wakeUp() {
   if (li.returning()) void li.finishSignIn().then((ok) => { enter(); if (ok) void lichessOn(); else set({ note: 'Lichess did not sign you in. Try again.' }); }).catch(() => { enter(); set({ note: 'Lichess could not be reached. Try again.' }); });
-  else if (recall<Saved>('online:seat')?.duel) enter();
+  else { const d = recall<Saved>('online:seat')?.duel; if (d && !d.over) enter(); }
 }

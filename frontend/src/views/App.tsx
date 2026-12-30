@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, Camera, Download, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Camera, Download, Globe, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
@@ -12,6 +12,8 @@ import { SettingsSheet } from '@/ui/Settings';
 import { Dock } from '@/ui/Dock';
 import { BoardView } from './BoardView';
 import { Home } from './Home';
+import { useOnline, wakeUp } from '@/lib/online/online';
+import { Closed, OnlineLayer, OnlineView } from './Online';
 import { PlayView } from './Play';
 import { ReviewView } from './Review';
 import { ScanView } from './Scan';
@@ -20,6 +22,7 @@ import { ScoutView } from './Scout';
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g'] },
   { to: 'play', label: 'Play', icon: Swords, on: ['play'] },
+  { to: 'online', label: 'Online', icon: Globe, on: ['online'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
@@ -65,6 +68,8 @@ export function App() {
   if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
   useEffect(() => { if (seen !== null) keep('trail', trail); }, [trail, seen]);
   const job = useJob();
+  const { table } = useOnline(), shut = !!table && !table.over && view !== 'online' && view !== '';
+  useEffect(wakeUp, []);
   const install = useInstall();
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
 
@@ -92,8 +97,10 @@ export function App() {
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
+      <OnlineLayer here={view === 'online'} />
       <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang}`} data-view={view || 'home'}>
-        {route === null ? null
+        {route === null ? null : shut ? <Closed />
+          : view === 'online' ? <OnlineView code={arg || undefined} />
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />

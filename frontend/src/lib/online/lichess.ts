@@ -46,7 +46,10 @@ async function call(path: string, body?: Record<string, string>, signal?: AbortS
 }
 const post = (path: string, body: Record<string, string> = {}) => call(path, body, undefined, 'POST');
 async function lines(path: string, on: (v: Record<string, never>) => void, signal: AbortSignal) {
-  const r = await call(path, undefined, signal), reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
+  await rows(await call(path, undefined, signal), on);
+}
+async function rows(r: Response, on: (v: Record<string, never>) => void) {
+  const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   for (let rest = ''; ;) {
     const { done, value } = await reader.read(); if (done) return;
     const parts = (rest + value).split('\n'); rest = parts.pop()!;
@@ -89,11 +92,17 @@ export function events(h: { game: (id: string) => void; dare: (d: Dare) => void;
   }, h.link, () => !token());
 }
 export const answer = (id: string, yes: boolean) => post(`/api/challenge/${id}/${yes ? 'accept' : 'decline'}`);
-export async function dare(user: string, base: number, inc: number, rated: boolean): Promise<string> {
-  const c = await (await post(`/api/challenge/${encodeURIComponent(user)}`, { 'clock.limit': String(base), 'clock.increment': String(inc), rated: String(rated), color: 'random', variant: 'standard' })).json() as { id?: string; challenge?: { id: string } };
-  return c.id ?? c.challenge?.id ?? '';
+let open: AbortController | null = null;
+/** The challenge lives as long as this request stays open. `done` tells how it ended. */
+export async function dare(user: string, base: number, inc: number, rated: boolean, done: (how: string) => void): Promise<string> {
+  open?.abort(); const stop = open = new AbortController();
+  const r = await call(`/api/challenge/${encodeURIComponent(user)}`, { 'clock.limit': String(base), 'clock.increment': String(inc), rated: String(rated), color: 'random', variant: 'standard', keepAliveStream: 'true' }, stop.signal);
+  return new Promise((yes) => {
+    let how = '';
+    void rows(r, (v) => { const c = v as { id?: string; challenge?: { id: string }; done?: string }; if (c.done) how = c.done; else yes(c.id ?? c.challenge?.id ?? ''); }).catch(() => undefined).finally(() => { if (!stop.signal.aborted) { yes(''); done(how); } });
+  });
 }
-export const undare = (id: string) => post(`/api/challenge/${id}/cancel`);
+export const undare = (id: string) => { open?.abort(); return post(`/api/challenge/${id}/cancel`); };
 /** The search lasts as long as this request stays open. */
 export async function seek(base: number, inc: number, rated: boolean, signal: AbortSignal) {
   const r = await call('/api/board/seek', { time: String(base / 60), increment: String(inc), rated: String(rated), variant: 'standard' }, signal);
@@ -103,6 +112,13 @@ export async function seek(base: number, inc: number, rated: boolean, signal: Ab
 interface Play { moves: string; wtime: number; btime: number; status: string; winner?: 'white' | 'black'; wdraw?: boolean; bdraw?: boolean }
 interface Seat { id?: string; name?: string; rating?: number; aiLevel?: number }
 type Row = { type: string; white?: Seat; black?: Seat; state?: Play; clock?: { initial: number; increment: number }; gone?: boolean; claimWinInSeconds?: number } & Partial<Play>;
+/** Castling can arrive as "king takes rook". The board here speaks of the king's own two steps. */
+function plain(line: string[]): string[] {
+  const at = line.findIndex((m) => /^(e1[ah]1|e8[ah]8)$/.test(m)); if (at < 0) return line;
+  const c = replay(line.slice(0, at)), m = line[at], a = c.get(m.slice(0, 2) as 'e1'), b = c.get(m.slice(2, 4) as 'h1');
+  const fixed = a?.type === 'k' && b?.type === 'r' && a.color === b.color ? m.slice(0, 2) + (m[2] === 'h' ? 'g' : 'c') + m[3] : m;
+  return [...line.slice(0, at), fixed, ...(fixed === m ? line.slice(at + 1) : plain([...line.slice(0, at), fixed, ...line.slice(at + 1)]).slice(at + 1))];
+}
 const END: Record<string, Ending> = { mate: 'mate', resign: 'resign', stalemate: 'stalemate', timeout: 'left', outoftime: 'time', draw: 'agreed', aborted: 'aborted', noStart: 'left', insufficientMaterialClaim: 'material' };
 
 export class LichessGame implements Driver {
@@ -127,7 +143,7 @@ export class LichessGame implements Driver {
     else if (r.type === 'opponentGone') this.set({ away: !!r.gone, claim: !!r.gone && r.claimWinInSeconds === 0 });
   }
   private play(s: Play) {
-    const line = s.moves ? s.moves.split(' ') : [], me = this.t.me, live = s.status === 'started' || s.status === 'created';
+    const line = plain(s.moves ? s.moves.split(' ') : []), me = this.t.me, live = s.status === 'started' || s.status === 'created';
     // A move sent a moment ago may not be in this note yet.
     const mine = this.t.line.length === line.length + 1 && line.every((m, i) => m === this.t.line[i]) && this.t.since !== null && Date.now() - this.t.since < 2_000;
     const won: Colour | null = s.winner ? (s.winner === 'white' ? 'w' : 'b') : null;
