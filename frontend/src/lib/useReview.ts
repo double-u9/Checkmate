@@ -39,7 +39,7 @@ function startJob(game: Game, moves: GameMove[], depth: Settings['depth']) {
   void (async () => {
     try {
       const review = await reviewGame(moves, pool, {
-        nodes: NODES[depth], book: await loadBook(), signal: stop.signal,
+        nodes: NODES[depth], book: await loadBook(), signal: stop.signal, result: game.result,
         onProgress: (done, total) => set({ status: 'working', done, total }),
       });
       if (stop.signal.aborted) return;

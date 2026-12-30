@@ -90,7 +90,8 @@ export function Dock({ sections }: { sections: Section[] }) {
         const d = drag.current, b = body.current; if (!d.on || e.pointerId !== d.id) return;
         if (!d.moved) { if (Math.abs(e.clientX - d.from) < 7) return; d.moved = true; nav.current!.setPointerCapture(d.id); }
         const all = links(), x = e.clientX - nav.current!.getBoundingClientRect().left, i = at(x);
-        const lo = all[0].offsetLeft, last = all[all.length - 1], hi = last.offsetLeft + last.offsetWidth - all[i].offsetWidth, raw = x - all[i].offsetWidth / 2;
+        // The first section is on the right in Arabic.
+        const lo = Math.min(...all.map((a) => a.offsetLeft)), hi = Math.max(...all.map((a) => a.offsetLeft + a.offsetWidth)) - all[i].offsetWidth, raw = x - all[i].offsetWidth / 2;
         b.tw = all[i].offsetWidth; b.tx = raw < lo ? lo + (raw - lo) * 0.12 : raw > hi ? hi + (raw - hi) * 0.12 : raw;
         if (i !== d.pick) { d.pick = i; try { navigator.vibrate?.(8); } catch { /* not allowed here */ } }
         run();

@@ -17,6 +17,8 @@ export interface SearchOptions {
 }
 
 export class EngineError extends Error {}
+const CLOSED = 'The engine is closed.';
+const aborted = () => new DOMException('Aborted', 'AbortError');
 
 export function parseInfo(line: string): (EngineLine & { index: number }) | null {
   if (!line.startsWith('info ') || !line.includes(' pv ')) return null;
@@ -50,6 +52,7 @@ export class Uci {
 
   private ask(cmd: string, until: string, timeout: number): Promise<void> {
     return new Promise((resolve, reject) => {
+      if (this.closed) return reject(new EngineError(CLOSED));
       const t = setTimeout(() => { this.listener = null; reject(new EngineError('The engine did not start.')); }, timeout);
       this.fail = (e) => { clearTimeout(t); reject(e); };
       this.listener = (l) => { if (l.startsWith(until)) { clearTimeout(t); this.listener = null; this.fail = null; resolve(); } };
@@ -65,7 +68,7 @@ export class Uci {
   /** Queue a search. Aborting `signal` stops it (or skips it if it has not begun). */
   analyse(fen: string, opts: SearchOptions, signal?: AbortSignal): Promise<Analysis & { bestmove: string }> {
     const run = this.queue.catch(() => undefined).then(async () => {
-      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      if (signal?.aborted) throw aborted();
       await this.ready;
       return this.search(fen, opts, signal);
     });
@@ -75,17 +78,19 @@ export class Uci {
 
   private search(fen: string, opts: SearchOptions, signal?: AbortSignal) {
     return new Promise<Analysis & { bestmove: string }>((resolve, reject) => {
-      if (this.closed) return reject(new EngineError('The engine is closed.'));
+      if (this.closed) return reject(new EngineError(CLOSED));
+      // It may have been cancelled while the engine was starting. A listener added now would never hear of it.
+      if (signal?.aborted) return reject(aborted());
       const lines: EngineLine[] = [];
       let last = 0;
       const stop = () => this.transport.send('stop');
       signal?.addEventListener('abort', stop, { once: true });
-      this.fail = reject;
+      this.fail = (e) => { signal?.removeEventListener('abort', stop); reject(e); };
       this.listener = (l) => {
         if (l.startsWith('bestmove')) {
           this.listener = null; this.fail = null;
           signal?.removeEventListener('abort', stop);
-          if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+          if (signal?.aborted) return reject(aborted());
           return resolve({ fen, lines: lines.filter(Boolean), bestmove: l.split(' ')[1] });
         }
         const info = parseInfo(l);
@@ -114,7 +119,12 @@ export class Uci {
   }
 
   /** Called when the transport dies, so that nothing waits for ever. */
-  crash(message: string) { this.closed = true; this.fail?.(new EngineError(message)); this.fail = null; }
+  crash(message: string) {
+    const { fail } = this;
+    this.closed = true; this.listener = null; this.fail = null;
+    fail?.(new EngineError(message));
+  }
 
-  close() { this.closed = true; this.transport.close(); }
+  /** Ends the engine and everything that waits for it. */
+  close() { this.crash(CLOSED); this.transport.close(); }
 }

@@ -26,7 +26,7 @@ export function BoardView({ start }: { start?: string }) {
   const [kept, setKept] = useKept(`board:${start ?? ''}`, { root: valid ?? START, line: [] as string[], at: 0 });
   const { root, line, at } = kept;
   const [flipped, setFlipped] = useKept(`board:${start ?? ''}:flip`, false);
-  const [edit, setEdit] = useState<{ squares: string[]; turn: 'w' | 'b' } | null>(null);
+  const [edit, setEdit] = useState<{ squares: string[]; turn: 'w' | 'b'; castling: string } | null>(null);
   const [radar, setRadar] = useState(false);
   const [heat, setHeat] = useState(false);
   const [on, setOn] = useState(true);
@@ -38,7 +38,8 @@ export function BoardView({ start }: { start?: string }) {
   const moves = useMemo(() => { const g = new Chess(root); line.forEach((s) => g.move(s)); return toMoves(g); }, [root, line]);
   const fen = at ? moves[at - 1].after : root;
   const here = useMemo(() => new Chess(fen), [fen]);
-  const over = here.isGameOver();
+  // Fifty quiet moves only allow a claim, so the board goes on.
+  const over = here.isCheckmate() || here.isStalemate() || here.isInsufficientMaterial();
 
   useEffect(() => {
     if (!on || over || edit) return;
@@ -82,11 +83,16 @@ export function BoardView({ start }: { start?: string }) {
   if (edit) {
     const problem = problemWith(edit.squares, edit.turn);
     return (
-      <div className="walk"><div className="stage"><Editor squares={edit.squares} turn={edit.turn} flipped={flipped} onChange={(squares) => setEdit({ ...edit, squares })} onTurn={(turn) => setEdit({ ...edit, turn })} /></div>
+      <div className="walk"><div className="stage"><Editor squares={edit.squares} turn={edit.turn} castling={edit.castling} onCastling={(castling) => setEdit({ ...edit, castling })} flipped={flipped} onChange={(squares) => setEdit({ ...edit, squares })} onTurn={(turn) => setEdit({ ...edit, turn })} /></div>
         <div className="side"><h1 className="status">Set up a position</h1><p className="dim">Choose a piece, then tap the squares it belongs on. Tap again to clear a square.</p>
-          <div className="row"><button className="btn red" disabled={!!problem} onClick={() => { setKept({ root: fenOf(edit.squares, edit.turn), line: [], at: 0 }); setEdit(null); }}>Use this position</button>
-            <button className="btn" onClick={() => setEdit({ squares: EMPTY, turn: 'w' })}><Trash2 size={16} />Clear</button>
-            <button className="btn" onClick={() => setEdit({ squares: parseBoard(START), turn: 'w' })}>Start position</button>
+          <div className="row"><button className="btn red" disabled={!!problem} onClick={() => { 
+            // A position that was not changed keeps its move counters and its en passant square.
+            const next = fenOf(edit.squares, edit.turn, edit.castling), same = next === fenOf(parseBoard(fen), here.turn(), fen.split(' ')[2]);
+            if (!same) setKept({ root: next, line: [], at: 0 });
+            setEdit(null);
+           }}>Use this position</button>
+            <button className="btn" onClick={() => setEdit({ squares: EMPTY, turn: 'w', castling: '' })}><Trash2 size={16} />Clear</button>
+            <button className="btn" onClick={() => setEdit({ squares: parseBoard(START), turn: 'w', castling: 'KQkq' })}>Start position</button>
             <button className="btn" onClick={() => setFlipped((v) => !v)}><FlipVertical2 size={16} />Turn</button>
             <button className="btn" onClick={() => setEdit(null)}>Cancel</button></div></div></div>
     );
@@ -115,13 +121,13 @@ export function BoardView({ start }: { start?: string }) {
           <button className="btn" onClick={() => setFlipped((v) => !v)}><FlipVertical2 size={16} />Turn</button>
         </div>
         {moves.length > 0 && <MoveList moves={moves} ply={at} onPick={step} />}
-        <div className="row">
+        <div className="row pager">
           <button className="btn" onClick={() => step(at - 1)} disabled={!at} aria-label="Previous move"><ChevronLeft size={18} /></button>
           <button className="btn" onClick={() => step(at + 1)} disabled={at >= moves.length} aria-label="Next move"><ChevronRight size={18} /></button>
           {moves.length > 1 && <button className="btn red" onClick={() => { const g = new Chess(root); line.forEach((s) => g.move(s)); open(fromPgn(g.pgn())); }}>Review these moves</button>}
         </div>
         <div className="row">
-          <button className="btn" onClick={() => { setEdit({ squares: parseBoard(fen), turn: here.turn() }); }}><Pencil size={16} />Set up</button>
+          <button className="btn" onClick={() => { setEdit({ squares: parseBoard(fen), turn: here.turn(), castling: fen.split(' ')[2] }); }}><Pencil size={16} />Set up</button>
           {(line.length > 0 || root !== (valid ?? START)) && <button className="btn" onClick={() => setKept({ root: valid ?? START, line: [], at: 0 })}><RotateCcw size={16} />Start again</button>}
           <button className="btn" onClick={() => go(`play/${encodeURIComponent(fen)}`)}><Swords size={16} />Play from here</button>
           <button className="btn" onClick={() => navigator.clipboard.writeText(fen).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => setError('This browser blocked copying.'))}><Copy size={16} />{copied ? 'Copied' : 'Copy FEN'}</button>

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
 import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Game, type Site } from '@/lib/games';
+import { tr } from '@/i18n';
 import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
@@ -129,7 +130,7 @@ function GameRow({ game }: { game: Game }) {
   return (
     <button className="game" onClick={() => open(game)}>
       <b>{game.white}</b><span className="score">{game.result.replace('1/2-1/2', '½–½').replace('-', '–')}</span><b>{game.black}</b>
-      <small>{[game.event, game.date, `${Math.ceil(game.plies / 2)} moves`].filter(Boolean).join(', ')}</small>
+      <small>{[game.event, game.date, tr(`${Math.ceil(game.plies / 2)} moves`)].filter(Boolean).join(', ')}</small>
       {game.review && <small className="done">{game.review.white.accuracy.toFixed(0)} : {game.review.black.accuracy.toFixed(0)}</small>}
     </button>
   );

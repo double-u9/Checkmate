@@ -44,7 +44,7 @@ test('marks what it is unsure of', () => {
 });
 test('castling, and what is wrong with a position', () => {
   const b = squaresOf(START);
-  assert.equal(fenOf(b, 'w'), START);
+  assert.equal(fenOf(b, 'w', 'KQkq'), START);
   b[63] = ''; assert.equal(castlingOf(b), 'Qkq');
   b[4] = ''; assert.equal(problemWith(b, 'w'), 'The black king is missing.');
   assert.match(problemWith(squaresOf('k7/8/8/8/8/8/8/K6r w - - 0 1'), 'b')!, /White is in check/);

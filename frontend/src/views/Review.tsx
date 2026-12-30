@@ -47,8 +47,8 @@ function Working({ game, fens, done, total }: { game: Game; fens: string[]; done
       <div className="working-board"><Board fen={fens[at]} label="The game being read" /><i className="scan" /></div>
       <div className="working-text">
         <h1>{game.white}<br /><span>against</span><br />{game.black}</h1>
-        <div className="bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><i style={{ width: `${(done / total) * 100}%` }} /></div>
-        <p>{done === 0 ? 'Starting the engine…' : `Position ${done} of ${total}`}</p>
+        <div className="bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.round(done)}><i style={{ width: `${(done / total) * 100}%` }} /></div>
+        <p>{done === 0 ? 'Starting the engine…' : done < fens.length ? `Position ${done} of ${fens.length}` : 'A second look at the sharpest moves…'}</p>
         <p className="dim">The engine runs on this device. Your game is not uploaded.</p>
       </div>
     </div>
@@ -209,7 +209,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
               <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
                 <header key={move.ply} className="arrive"><Badge rating={move.rating} size={44} />
                   <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
-                <p>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
+                <p lang="en">{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
                   {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
                   {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
@@ -238,7 +238,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
             <Report game={game} review={review} onJump={onReport} />
             {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
             <p className="foot">
-              Reviewed on this device at {depth} strength.{' '}
+              Reviewed on this device. Strength:{' '}
               <select aria-label="Review strength" value={depth} onChange={(e) => updateSettings({ depth: e.target.value as typeof depth })}>
                 <option value="quick">Quick</option><option value="standard">Standard</option><option value="deep">Deep</option>
               </select>{' '}

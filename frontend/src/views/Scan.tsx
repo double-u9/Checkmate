@@ -1,7 +1,7 @@
 'use client';
 import { Camera, Eye, FlipVertical2, HardDrive, ImageUp, RotateCcw, Search, Swords, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fenOf, problemWith } from '@/core/position';
+import { fenOf, placementOf, problemWith } from '@/core/position';
 import { homography, type Corners } from '@/core/vision';
 import { BASE_PATH } from '@/lib/engine';
 import { keep, recall, useKept } from '@/lib/keep';
@@ -10,6 +10,7 @@ import { loadPicture, Scanner, type Picture } from '@/lib/scan';
 import { Dialog } from '@/ui/Dialog';
 import { Editor, EMPTY } from '@/ui/Editor';
 
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 const CORNER = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
 
 export function ScanView() {
@@ -19,7 +20,7 @@ export function ScanView() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
-  const [board, setBoard] = useKept('scan:board', { squares: EMPTY, doubt: [] as number[], turn: 'w' as 'w' | 'b', flipped: false });
+  const [board, setBoard] = useKept('scan:board', { squares: EMPTY, doubt: [] as number[], turn: 'w' as 'w' | 'b', castling: '', flipped: false });
   const scanner = useRef<Scanner | null>(null);
   const latest = useRef(0);
   useEffect(() => () => scanner.current?.close(), []);
@@ -32,7 +33,7 @@ export function ScanView() {
       const r = await scanner.current.read(p, at);
       if (me !== latest.current) return;
       setCorners(r.corners); if (!at) setSure(r.score > 0.8);
-      setBoard((b) => ({ squares: r.reading.squares, doubt: r.reading.doubt, turn: b.turn, flipped: r.reading.flipped }));
+      setBoard((b) => ({ squares: r.reading.squares, doubt: r.reading.doubt, turn: b.turn, castling: placementOf(r.reading.squares) === START ? 'KQkq' : '', flipped: r.reading.flipped }));
     } catch (e) { if (me === latest.current) setError((e as Error).message); }
     if (me === latest.current) setBusy(false);
   }, [setBoard, setCorners]);
@@ -42,7 +43,7 @@ export function ScanView() {
   const take = useCallback(async (file?: Blob | null) => {
     if (!file) return;
     setError('');
-    try { const p = await loadPicture(file); setPic({ url: p.url, w: p.w, h: p.h }); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', flipped: false }); await read(p); }
+    try { const p = await loadPicture(file); setPic({ url: p.url, w: p.w, h: p.h }); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', castling: '', flipped: false }); await read(p); }
     catch (e) { setError((e as Error).message); }
   }, [read, setBoard, setCorners, setPic]);
   useEffect(() => {
@@ -93,7 +94,7 @@ export function ScanView() {
     </div>
   );
   const problem = problemWith(board.squares, board.turn);
-  const fen = () => encodeURIComponent(fenOf(board.squares, board.turn));
+  const fen = () => encodeURIComponent(fenOf(board.squares, board.turn, board.castling ?? ''));
   return (
     <div className="reader" {...drop}>
       <div className="scan-pic">
@@ -104,12 +105,12 @@ export function ScanView() {
       </div>
       <div className="scan-board" aria-busy={busy}>
         <h1 className="status" role="status">{busy ? 'Reading…' : board.doubt.length ? `Check ${board.doubt.length === 1 ? 'the marked square' : `the ${board.doubt.length} marked squares`}` : 'Here is your position'}</h1>
-        <Editor squares={board.squares} turn={board.turn} flipped={board.flipped} doubt={board.doubt}
+        <Editor squares={board.squares} turn={board.turn} castling={board.castling ?? ''} onCastling={(castling) => setBoard((b) => ({ ...b, castling }))} flipped={board.flipped} doubt={board.doubt}
           onChange={(squares) => setBoard((b) => ({ ...b, squares, doubt: b.doubt.filter((i) => squares[i] === b.squares[i]) }))} onTurn={(turn) => setBoard((b) => ({ ...b, turn }))} />
         <div className="row">
           <button className="btn red" disabled={busy || !!problem} onClick={() => go(`board/${fen()}`)}><Search size={16} />Analyse</button>
           <button className="btn" disabled={busy || !!problem} onClick={() => go(`play/${fen()}`)}><Swords size={16} />Play from here</button>
-          <button className="btn" onClick={() => setBoard((b) => ({ ...b, squares: b.squares.slice().reverse(), doubt: b.doubt.map((i) => 63 - i), flipped: !b.flipped }))}><FlipVertical2 size={16} />Wrong way round</button>
+          <button className="btn" onClick={() => setBoard((b) => ({ ...b, squares: b.squares.slice().reverse(), doubt: b.doubt.map((i) => 63 - i), castling: '', flipped: !b.flipped }))}><FlipVertical2 size={16} />Wrong way round</button>
         </div>
       </div>
     </div>

@@ -170,8 +170,7 @@ Share|مشاركة
 Walk through the game|تصفّح اللعبة
 Watch the film|شاهد الفيلم
 Retry the mistakes (#)|أعد محاولة الأخطاء (#)
-Reviewed on this device at|تمت المراجعة على جهازك بقوة
-strength.|.
+Reviewed on this device. Strength:|تمت المراجعة على جهازك. القوة:
 Review strength|قوة المراجعة
 Quick|سريعة
 quick|سريعة
@@ -233,6 +232,13 @@ Copy the PGN|انسخ PGN
 The link holds the game itself. Whoever opens it can review it, with no account.|الرابط يحمل اللعبة نفسها، ومن يفتحه يراجعها بلا حساب.
 Close|إغلاق
 Side to move|صاحب النقلة
+A second look at the sharpest moves…|نظرة ثانية على أدق النقلات…
+Which castling is still allowed?|أي تبييت ما زال مسموحاً؟
+The squares alone cannot show it. A king or rook may have moved and come back.|شكل الرقعة وحده لا يبيّن ذلك. ربما تحرك الملك أو القلعة ثم عاد.
+White, short side|الأبيض، التبييت القصير
+White, long side|الأبيض، التبييت الطويل
+Black, short side|الأسود، التبييت القصير
+Black, long side|الأسود، التبييت الطويل
 Eraser|ممحاة
 White pieces|القطع البيضاء
 Black pieces|القطع السوداء
@@ -249,6 +255,7 @@ Checkmate.|كش مات.
 #% accuracy|الدقة #%
 # moves|# نقلة
 # games|# لعبة
+# games, # could not be read|# لعبة، و# لم نستطع قراءتها
 A queen given away for mate two moves later.|تضحية بالوزير من أجل مات بعد نقلتين.
 Both rooks, a bishop and the queen, all given up.|القلعتان وفيل والوزير، كلها تضحيات.
 A queen sacrifice that opens the king from the inside.|تضحية بالوزير تفتح الملك من الداخل.
