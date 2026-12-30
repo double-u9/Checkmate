@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://double-u9.github.io/Checkmate/"><b>Open the app</b></a> ·
   <a href="#the-twelve-ratings">Ratings</a> ·
   <a href="#from-a-picture-to-a-position">Scan</a> ·
   <a href="#run-it">Run it</a> ·
@@ -12,7 +13,7 @@
 
 Bring a chess game. Checkmate rates every move, shows you where it turned, says why in plain words, and lets you play your mistakes again.
 
-**The engine runs in your browser.** There is no server to rent, no account, and your game is not uploaded. After the first visit it also works offline.
+**The engine runs in your browser.** There is no server to rent, no account, and your game is not uploaded. After the first visit it also works offline, and on a phone you can install it from the browser menu.
 
 <p align="center">
   <img src="docs/screenshots/brilliant.gif" alt="Paul Morphy gives up his queen on b8. The move is rated Brilliant, Black's only reply is rated Forced, and the rook mates on d8." width="100%" />
@@ -71,7 +72,7 @@ We measured it on 120 new pictures of positions from random games, drawn with tw
 
 ## Run it
 
-You need [Node.js 22.18 or newer](https://nodejs.org).
+The app is online at [double-u9.github.io/Checkmate](https://double-u9.github.io/Checkmate/). To run it on your own computer, you need [Node.js 22.18 or newer](https://nodejs.org).
 
 ```bash
 git clone https://github.com/double-u9/Checkmate.git
