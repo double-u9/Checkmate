@@ -9,6 +9,7 @@ import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
 import { Ratings } from './Ratings';
+import { isCalm } from '@/lib/settings';
 
 /** The end of the Opera Game, on a loop: the whole product in four seconds. */
 const REEL: { at: number; rating: Rating }[] = [{ at: 28, rating: 'good' }, { at: 29, rating: 'best' }, { at: 30, rating: 'forced' }, { at: 31, rating: 'brilliant' }, { at: 32, rating: 'forced' }, { at: 33, rating: 'best' }];
@@ -16,7 +17,7 @@ function Reel() {
   const moves = useMemo(() => { const g = new Chess(); g.loadPgn(CLASSICS[0].pgn); return g.history({ verbose: true }); }, []);
   const [i, setI] = useState(3);
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isCalm()) return;
     const t = setTimeout(() => setI((v) => (v + 1) % REEL.length), i === 3 ? 3600 : i === 5 ? 2800 : 1300);
     return () => clearTimeout(t);
   }, [i]);

@@ -1,12 +1,13 @@
 'use client';
-import { Camera, FlipVertical2, ImageUp, RotateCcw, Search, Swords, Trash2 } from 'lucide-react';
+import { Camera, Eye, FlipVertical2, HardDrive, ImageUp, RotateCcw, Search, Swords, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fenOf, problemWith } from '@/core/position';
 import { homography, type Corners } from '@/core/vision';
 import { BASE_PATH } from '@/lib/engine';
-import { useKept } from '@/lib/keep';
+import { keep, recall, useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { loadPicture, Scanner, type Picture } from '@/lib/scan';
+import { Dialog } from '@/ui/Dialog';
 import { Editor, EMPTY } from '@/ui/Editor';
 
 const CORNER = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
@@ -53,10 +54,24 @@ export function ScanView() {
     onDragOver: (e: React.DragEvent) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false),
     onDrop: (e: React.DragEvent) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); },
   };
+  // Before the first picture, the app says what happens to it. The choice opens the camera or the pictures from there.
+  const [asked, setAsked] = useState<'photo' | 'file' | null>(null);
+  const camera = useRef<HTMLInputElement>(null), album = useRef<HTMLInputElement>(null);
+  const ask = (which: 'photo' | 'file') => (e: React.MouseEvent) => { if (!recall<boolean>('scan:told')) { e.preventDefault(); setAsked(which); } };
   const pickers = (
     <>
-      <label className="btn red file"><Camera size={18} />Take a photo<input type="file" accept="image/*" capture="environment" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label>
-      <label className="btn file"><ImageUp size={18} />Choose a picture<input type="file" accept="image/*" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label>
+      {asked && (
+        <Dialog title="Your picture stays here" onClose={() => setAsked(null)}>
+          <ul className="promise">
+            <li><Eye size={26} /><span><b>Read on this device</b>Checkmate finds the board in your browser. The picture is not uploaded.</span></li>
+            <li><HardDrive size={26} /><span><b>Kept in this browser</b>It stays, so that you can come back to it. Checkmate sends it nowhere.</span></li>
+            <li><Trash2 size={26} /><span><b>Gone when you say so</b>Press Remove and it is deleted from this browser.</span></li>
+          </ul>
+          <div className="row"><button className="btn red" onClick={() => { keep('scan:told', true); const which = asked; setAsked(null); (which === 'photo' ? camera : album).current?.click(); }}>{asked === 'photo' ? 'Open the camera' : 'Choose a picture'}</button><button className="btn" onClick={() => setAsked(null)}>Not now</button></div>
+        </Dialog>
+      )}
+      <label className="btn red file"><Camera size={18} />Take a photo<input ref={camera} onClick={ask('photo')} type="file" accept="image/*" capture="environment" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label>
+      <label className="btn file"><ImageUp size={18} />Choose a picture<input ref={album} onClick={ask('file')} type="file" accept="image/*" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label>
     </>
   );
 
@@ -67,7 +82,8 @@ export function ScanView() {
         <p className="lead">Show a board. Get it back ready to analyse.</p>
         <div className="row">{pickers}</div>
         {error && <p className="error" role="alert">{error}</p>}
-        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot read wooden pieces on a table yet. The picture stays on your device.</p>
+        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot read wooden pieces on a table yet.</p>
+        <p className="stays"><HardDrive size={18} />Read on this device. Your picture is not uploaded.</p>
       </div>
       <button className="example" onClick={() => fetch(`${BASE_PATH}/data/example.jpg`).then((r) => r.blob()).then(take).catch(() => setError('The example did not load.'))}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Rating, Side } from '@/core/types';
 import { PIECE_NAME } from '@/core/board';
-import { useSettings } from '@/lib/settings';
+import { isCalm, useSettings } from '@/lib/settings';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
 
@@ -171,11 +171,11 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
 
   // The piece that just moved: knights jump, a Brilliant one rises, a dropped one settles.
   const dropped = useRef(false);
-  const landed = last?.to, hero = badge?.rating === 'brilliant';
+  const landed = last?.to, struck = !!taken, king = checked, hero = badge?.rating === 'brilliant';
   useLayoutEffect(() => {
     const set = dropped.current;
     dropped.current = false;
-    if (!beat || !landed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!beat || !landed || isCalm()) return;
     const el = root.current?.querySelector<HTMLElement>(`[data-man="${landed}"]`);
     const code = el?.dataset.code?.toLowerCase();
     if (!el) return;
@@ -184,6 +184,15 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     else if (code === 'n') art.animate([{ transform: 'none' }, { transform: 'translateY(-46%) scale(1.22) rotate(-7deg)', offset: 0.45 }, { transform: 'translateY(4%) scale(1.08, .9)', offset: 0.8 }, { transform: 'none' }], { duration: 340, easing: 'ease-in-out' });
     else art.animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'scale(1.06, .95)', offset: 0.75 }, { transform: 'none' }], { duration: 290, easing: 'ease-out' });
     if (hero) art.animate([{ transform: 'none' }, { transform: 'translateY(-10%) scale(1.42)', offset: 0.35 }, { transform: 'none' }], { duration: 760, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // A capture shoves the pieces around it, and a check makes the king flinch.
+    const push = (sq: string, frames: Keyframe[], options: KeyframeAnimationOptions) => root.current?.querySelector(`[data-man="${sq}"]`)?.firstElementChild?.animate(frames, options);
+    if (struck) for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) {
+      if (!dx && !dy) continue;
+      const sq = String.fromCharCode(landed.charCodeAt(0) + dx) + (Number(landed[1]) + dy), way = flipped ? -1 : 1;
+      push(sq, [{ transform: 'none' }, { transform: `translate(${dx * way * 13}%, ${-dy * way * 13}%) rotate(${dx * way * 9}deg)`, offset: 0.3 }, { transform: `translate(${-dx * way * 3}%, 0)`, offset: 0.7 }, { transform: 'none' }], { duration: 360, delay: 150, easing: 'ease-out' });
+    }
+    if (king && !mated) push(king, [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}%) rotate(${x * 0.8}deg)` })), { duration: 420, delay: 200, easing: 'ease-out' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat, landed, hero]);
   // The board holds the pointer while a piece is dragged, so clicks are read here, not on the squares.
   const onClick = (e: React.MouseEvent) => {
@@ -245,6 +254,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         </div>
       ))}
 
+      {beat > 0 && last && last.from !== last.to && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
+      {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={spot(checked)} aria-hidden />}
       <div className="men" aria-hidden>
         {taken && (() => { const { x, y } = at(taken.sq); return (
           <div key={`cut${beat}`} className="cut" style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }}>
@@ -282,6 +293,12 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       {children}
     </div>
   );
+}
+
+/** The path of the last move, which burns out behind the piece. */
+function Streak({ a, b }: { a: { x: number; y: number }; b: { x: number; y: number } }) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  return <i className="streak" aria-hidden style={{ left: `${a.x * 12.5 + 6.25}%`, top: `${a.y * 12.5 + 6.25}%`, width: `${Math.hypot(dx, dy) * 12.5}%`, rotate: `${Math.atan2(dy, dx)}rad` }}><b /></i>;
 }
 
 /** A Blunder breaks the board, from the square where it happened to the edges. */
