@@ -152,8 +152,9 @@ export function explain(i: ExplainInput): string {
   const punish = payoff(move.after, reply, other(move.side), move.captured);
   if (move.san.endsWith('#')) return judged.rating === 'forced' ? 'The only legal move, and it is checkmate.' : 'Checkmate.';
 
-  const better = bestSan && bestSan !== move.san
-    ? sentence(`${bestSan} was stronger${bestPay ? `: it ${bestPay}` : bestIdea ? `: ${bestIdea}` : ''}`) : '';
+  // The same reason for both moves, or a bare check, would explain nothing.
+  const why = bestPay ? `it ${bestPay}` : bestIdea === own || bestIdea === 'it gives check' ? '' : bestIdea;
+  const better = bestSan && bestSan !== move.san ? sentence(`${bestSan} was stronger${why ? `: ${why}` : ''}`) : '';
   const problem = replySan
     ? punish ? sentence(`${them} has ${replySan}, which ${punish}`)
       : judged.loss > 5 ? sentence(`After ${replySan} ${me} is left with ${standing(judged.winAfter)}`) : ''

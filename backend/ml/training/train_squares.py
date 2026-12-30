@@ -5,7 +5,7 @@ boards drawn by this script: many piece sets, colours, blur, noise, glare and ba
 It knows flat boards (screenshots, books, photos of a screen). It has never seen a photo
 of wooden pieces on a real table, so it cannot be expected to read one.
 
-    python train_squares.py SETS_DIR OUT_DIR [minutes]
+    python train_squares.py SETS_DIR OUT_DIR [minutes] [squares.pt to go on from]
 
 SETS_DIR holds one PNG strip per piece set, 1536x128 with alpha, in the order
 wP wN wB wR wQ wK bP bN bB bR bQ bK. Sets named in HELD_OUT are never trained on;
@@ -60,14 +60,30 @@ def board(rng, pieces, plain=False):
     n = int(S * scale)
     # Redraw the set: outlines of white pieces may fade, inner lines of black ones may vanish.
     wlo, whi = (rng.uniform(0, .7) if rng.random() < .6 else rng.uniform(0, .15)), rng.uniform(.85, 1)
-    blo, bhi = rng.uniform(0, .36), (rng.uniform(.38, .7) if rng.random() < .5 else rng.uniform(.8, 1))
+    blo, bhi = rng.uniform(0, .5), (rng.uniform(.5, .75) if rng.random() < .5 else rng.uniform(.8, 1))
+    # Modern sets are shaded, softer or slimmer than the old ones: bend and shade the drawings a little.
+    bend = np.float32([[1 + rng.normal(0, .07), rng.normal(0, .04), 0], [rng.normal(0, .03), 1 + rng.normal(0, .07), 0]]) if rng.random() < .7 else None
+    fat = int(rng.integers(-2, 3)) if rng.random() < .4 else 0
+    ramp = 1 - rng.uniform(0, .35) * np.linspace(0, 1, 128, dtype=np.float32)[(None, slice(None)) if rng.random() < .5 else (slice(None), None)]
+    if rng.random() < .5: ramp = ramp[::-1, ::-1]
+    shade = rng.random() < .5
+    # Many modern sets draw black as the white piece in dark grey, with an outline darker still.
+    recolour = rng.random() < .45; edge = rng.uniform(0, .2); fill = edge + rng.uniform(.12, .38)
     shadow = rng.random() < .25
     cache = {}
     for k in np.flatnonzero(lab):
         p = int(lab[k]) - 1
         if p not in cache:
             g, a = pieces[p]
-            g = g * (whi - wlo) + wlo if p < 6 else g * (bhi - blo) + blo
+            if recolour and p > 5: g, a = pieces[p - 6]; g = g * (fill - edge) + edge
+            else: g = g * (whi - wlo) + wlo if p < 6 else g * (bhi - blo) + blo
+            if fat:
+                ker = np.ones((abs(fat) + 1,) * 2, np.uint8); grown = cv2.dilate(a, ker) if fat > 0 else cv2.erode(a, ker)
+                g = np.where(a > .5, g, (wlo if p < 6 else blo)) if fat > 0 else g; a = grown
+            if shade: g = g * ramp
+            if bend is not None:
+                b = bend.copy(); b[:, 2] = 64 - b[:, :2] @ np.float32([64, 64])
+                g = cv2.warpAffine(g, b, (128, 128), borderMode=cv2.BORDER_REPLICATE); a = cv2.warpAffine(a, b, (128, 128))
             cache[p] = cv2.resize(g, (n, n), interpolation=cv2.INTER_AREA), cv2.resize(a, (n, n), interpolation=cv2.INTER_AREA)
         g, a = cache[p]
         cy, cx = (k // 8 + .5 + dy) * S, (k % 8 + .5) * S
@@ -161,10 +177,12 @@ if __name__ == "__main__":
     folder, out, minutes = sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 25
     every = load(folder); test = {k: v for k, v in every.items() if k in HELD_OUT}; train = {k: v for k, v in every.items() if k not in HELD_OUT + SKIP}
     torch.set_num_threads(4); torch.manual_seed(1); m = net()
+    if len(sys.argv) > 4: m.load_state_dict(torch.load(sys.argv[4]))
+    top = 3e-3 if len(sys.argv) < 5 else 1.5e-3
     dl = iter(torch.utils.data.DataLoader(Boards(train), batch_size=8, num_workers=3, prefetch_factor=8))
     opt = torch.optim.AdamW(m.parameters(), 3e-3, weight_decay=1e-3); start = time.time(); step = 0; tot = 0
     while (t := (time.time() - start) / 60 / minutes) < 1:
-        for g in opt.param_groups: g["lr"] = 3e-3 * min(1, step / 200 + .01) * (.5 + .5 * np.cos(np.pi * t)) + 1e-5
+        for g in opt.param_groups: g["lr"] = top * min(1, step / 200 + .01) * (.5 + .5 * np.cos(np.pi * t)) + 1e-5
         x, y = next(dl); loss = nn.functional.cross_entropy(m(x.flatten(0, 1)), y.flatten(), label_smoothing=.03)
         opt.zero_grad(); loss.backward(); opt.step(); step += 1; tot += loss.item()
         if step % 250 == 0: print(step, round(t, 3), round(tot / 250, 4), {k: v["squares"] for k, v in measure(m, test, 15).items()}, flush=True); tot = 0

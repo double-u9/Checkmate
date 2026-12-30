@@ -205,7 +205,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
                   <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
                 <p>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
-                  {move.best && move.best.san !== move.san && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
+                  {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
                   {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
                   {RETRY.includes(move.rating) && move.best && <button className="btn" onClick={() => startRetry(move.ply)}><RotateCcw size={16} />Retry</button>}
                   <button className="btn" onClick={() => go(`board/${encodeURIComponent(fen)}`)}><Swords size={16} />Explore</button>
