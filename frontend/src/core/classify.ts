@@ -4,7 +4,7 @@
  * The expected-points limits (0.02 / 0.05 / 0.10 / 0.20) and the ideas behind
  * Brilliant, Great, Miss and Tricky follow the definitions chess.com publishes.
  * "Forced" has no published definition, so its rule is our own. All concrete
- * thresholds below are ours too, and are covered by tests/review.test.ts.
+ * thresholds below are ours too, and are covered by tests/ratings.test.ts.
  */
 import { Chess } from 'chess.js';
 import type { Analysis, EngineLine, GameMove, Rating } from './types.ts';

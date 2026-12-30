@@ -100,6 +100,8 @@ export class Uci {
       };
       const mpv = opts.multipv ?? 1;
       if (mpv !== this.multipv) { this.transport.send(`setoption name MultiPV value ${mpv}`); this.multipv = mpv; }
+      // A search counted in nodes starts from a clean table, so the same game always gets the same review.
+      if (opts.nodes) this.transport.send('ucinewgame');
       this.transport.send(`position fen ${fen}`);
       const limit = [
         opts.depth ? `depth ${opts.depth}` : '',

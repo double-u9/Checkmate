@@ -1,6 +1,6 @@
 """Pydantic schemas for API request/response validation."""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 from datetime import datetime
 from uuid import UUID
@@ -14,11 +14,15 @@ class BoardDetectionResponse(BaseModel):
     confidence: float
     board_detected: bool
     squares: Optional[list[dict]] = None
+    flipped: bool = False  # the picture showed Black at the bottom
+    problem: Optional[str] = None  # why the position cannot be played on
+    corners: Optional[list[list[float]]] = None
     processing_time_ms: float
 
 
 class Base64ImageRequest(BaseModel):
     """Request containing a base64-encoded image."""
+    turn: str = Field(default="w", pattern="^[wb]$")
     image: str = Field(..., max_length=15_000_000, description="Base64-encoded image data (max ~10MB)")
 
 
@@ -39,7 +43,7 @@ class MoveEvaluation(BaseModel):
     score: float
     mate_in: Optional[int] = None
     is_best: bool = False
-    classification: str = "good"  # blunder, mistake, inaccuracy, good, excellent, brilliant
+    classification: Optional[str] = None
 
 
 class ThreatInfo(BaseModel):
@@ -55,7 +59,7 @@ class AnalysisResponse(BaseModel):
     fen: str
     evaluation: float
     mate_in: Optional[int] = None
-    best_move: MoveEvaluation
+    best_move: Optional[MoveEvaluation] = None  # none once the game is over
     top_lines: list[list[MoveEvaluation]]
     threats: list[ThreatInfo]
     explanation: str
@@ -69,6 +73,8 @@ class ExplanationRequest(BaseModel):
     fen: str
     move_uci: str
     depth: int = Field(default=20, ge=1, le=30)
+    previous_fen: Optional[str] = None  # the position before the opponent's last move
+    previous_move_uci: Optional[str] = None  # with it, Miss and recaptures can be told apart
 
 
 class ExplanationResponse(BaseModel):
@@ -79,16 +85,19 @@ class ExplanationResponse(BaseModel):
     explanation: str
     tactical_motifs: list[str]
     strategic_ideas: list[str]
-    classification: str
+    classification: str  # one of the twelve in chess_engine/ratings.py
+    win_chance_lost: float
+    accuracy: float
+    best_move_san: Optional[str] = None
 
 
 # ─── Game Schemas ─────────────────────────────────────────────────
 
 class GameCreate(BaseModel):
     """Create a new game."""
-    white_name: str = "White"
-    black_name: str = "Black"
-    source: str = "manual"
+    white_name: str = Field(default="White", max_length=255)
+    black_name: str = Field(default="Black", max_length=255)
+    source: str = Field(default="manual", max_length=50)
 
 
 class GameResponse(BaseModel):
@@ -104,13 +113,11 @@ class GameResponse(BaseModel):
     created_at: datetime
     move_count: int = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AddMoveRequest(BaseModel):
-    """Add a move to a game."""
-    fen: str
+    """The next move of a game, in UCI or SAN. The position comes from the game itself."""
     move_uci: Optional[str] = None
     move_san: Optional[str] = None
 
@@ -119,8 +126,8 @@ class AddMoveRequest(BaseModel):
 
 class ProfileAnalysisRequest(BaseModel):
     """Request to analyze an opponent's profile from move history."""
-    player_name: str
-    pgn_games: list[str]  # List of PGN strings
+    player_name: str = Field(min_length=1, max_length=255)
+    pgn_games: list[str] = Field(min_length=1, max_length=500)
 
 
 class ProfileResponse(BaseModel):
@@ -128,36 +135,14 @@ class ProfileResponse(BaseModel):
     id: UUID
     player_name: str
     style: Optional[str] = None
-    aggression_score: float
-    risk_tolerance: float
-    tactical_preference: float
-    positional_preference: float
-    endgame_skill: float
+    aggression_score: Optional[float] = None
+    risk_tolerance: Optional[float] = None
+    tactical_preference: Optional[float] = None
+    positional_preference: Optional[float] = None
+    endgame_skill: Optional[float] = None
     opening_stats: Optional[dict] = None
     psychological_profile: Optional[dict] = None
     total_games_analyzed: int
     avg_centipawn_loss: Optional[float] = None
 
-    class Config:
-        from_attributes = True
-
-
-# ─── WebSocket Schemas ────────────────────────────────────────────
-
-class WSFrameMessage(BaseModel):
-    """WebSocket message containing a video frame."""
-    type: str = "frame"
-    data: str  # base64 encoded image
-
-
-class WSAnalysisMessage(BaseModel):
-    """WebSocket analysis result message."""
-    type: str = "analysis"
-    fen: str
-    evaluation: float
-    mate_in: Optional[int] = None
-    best_move: Optional[str] = None
-    explanation: Optional[str] = None
-    threats: list[dict] = []
-    heatmap: Optional[list[list[float]]] = None
-    processing_time_ms: float
+    model_config = ConfigDict(from_attributes=True)

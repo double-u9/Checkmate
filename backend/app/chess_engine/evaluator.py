@@ -1,91 +1,52 @@
-"""Position evaluator — extracts scores, mate threats, and move quality."""
+"""Reads scores out of engine results. Move ratings live in ratings.py."""
 
 import chess
 import chess.engine
-from loguru import logger
+
+from app.chess_engine.ratings import Line
 
 
 class PositionEvaluator:
-    """Extracts and normalizes evaluation data from Stockfish analysis."""
-
     @staticmethod
     def extract_score(info: chess.engine.InfoDict) -> tuple[float, int | None]:
-        """
-        Extract centipawn score and mate-in from analysis info.
-
-        Returns:
-            (score_in_pawns, mate_in_moves_or_None)
-        """
+        """(pawns, mate in), both from White's side. A mate counts as 100 pawns."""
         score = info.get("score")
         if score is None:
             return 0.0, None
-
-        pov_score = score.white()  # Always from White's perspective
-
-        if pov_score.is_mate():
-            mate_in = pov_score.mate()
-            # Convert mate to a large score for consistency
-            score_val = 100.0 if mate_in > 0 else -100.0
-            return score_val, mate_in
-        else:
-            cp = pov_score.score()
-            return cp / 100.0 if cp is not None else 0.0, None
+        white = score.white()
+        if white.is_mate():
+            return (100.0 if white > chess.engine.Cp(0) else -100.0), white.mate()
+        return white.score() / 100, None
 
     @staticmethod
-    def classify_move(
-        score_before: float, score_after: float, is_white: bool
-    ) -> str:
-        """
-        Classify move quality based on evaluation change.
+    def lines(infos: list[chess.engine.InfoDict]) -> list[Line]:
+        """Engine lines the way ratings.py wants them: scored for the side to move."""
+        out = []
+        for info in infos:
+            if "score" in info and info.get("pv"):
+                s = info["score"].relative
+                out.append(Line([m.uci() for m in info["pv"]], cp=s.score() or 0, mate=s.mate()))
+        return out
 
-        The evaluation change is from the perspective of the player making the move.
-        """
-        if is_white:
-            delta = score_after - score_before
-        else:
-            delta = score_before - score_after  # Inverted for black
-
-        if delta > 1.5:
-            return "brilliant"
-        elif delta > 0.5:
-            return "excellent"
-        elif delta > -0.1:
-            return "good"
-        elif delta > -0.5:
-            return "inaccuracy"
-        elif delta > -1.5:
-            return "mistake"
-        else:
-            return "blunder"
+    @staticmethod
+    def final_score(board: chess.Board) -> tuple[float, int | None] | None:
+        """The score of a finished game, or None while moves are left."""
+        if board.is_checkmate():
+            return (-100.0 if board.turn == chess.WHITE else 100.0), 0
+        if board.is_stalemate() or board.is_insufficient_material():
+            return 0.0, None
+        return None
 
     @staticmethod
     def classify_position(board: chess.Board) -> str:
-        """Classify the game phase: opening, middlegame, or endgame."""
-        piece_count = len(board.piece_map())
-
-        # Check for queens
-        has_queens = bool(board.queens)
-
-        if board.fullmove_number <= 10:
-            return "opening"
-        elif piece_count <= 12 or (piece_count <= 16 and not has_queens):
+        """Opening, middlegame or endgame, by what is on the board and not by the move number."""
+        count = lambda *types: sum(chess.popcount(board.pieces_mask(t, c)) for t in types for c in chess.COLORS)
+        majors_minors = count(chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
+        if majors_minors <= 6:
             return "endgame"
-        else:
-            return "middlegame"
-
-    @staticmethod
-    def get_pv_moves(info: chess.engine.InfoDict, board: chess.Board) -> list[str]:
-        """Extract the principal variation as SAN moves."""
-        pv = info.get("pv", [])
-        san_moves = []
-        temp_board = board.copy()
-
-        for move in pv[:10]:  # Limit to 10 moves
-            try:
-                san = temp_board.san(move)
-                san_moves.append(san)
-                temp_board.push(move)
-            except (ValueError, Exception):
-                break
-
-        return san_moves
+        home = sum(
+            1 for color, rank in ((chess.WHITE, 0), (chess.BLACK, 7)) for file, piece in
+            ((1, chess.KNIGHT), (6, chess.KNIGHT), (2, chess.BISHOP), (5, chess.BISHOP), (4, chess.KING))
+            if board.piece_at(chess.square(file, rank)) == chess.Piece(piece, color)
+        )
+        return "opening" if majors_minors >= 12 and home >= 4 else "middlegame"

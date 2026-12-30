@@ -1,4 +1,7 @@
-# Test/development tooling. Install after the application environment is present.
+-r requirements.txt
 pytest==8.3.4
 pytest-asyncio==0.25.0
 httpx==0.28.1
+
+# Only to train the square reader again (ml/training/train_squares.py):
+# torch>=2.5.1

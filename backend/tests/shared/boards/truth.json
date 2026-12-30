@@ -1,0 +1,18 @@
+[
+ {
+  "file": "phone-screenshot.jpg",
+  "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R"
+ },
+ {
+  "file": "black-at-bottom.jpg",
+  "fen": "2rq1rk1/pb1n1ppN/4p3/1pb5/3P1Pn1/P1N5/1PQ1B1PP/R1B2RK1"
+ },
+ {
+  "file": "tilted-photo.jpg",
+  "fen": "8/5pk1/6p1/3Q3p/7P/5qP1/5P1K/8"
+ },
+ {
+  "file": "photo-at-an-angle.jpg",
+  "fen": "r4rk1/1bp1qppp/p1np1n2/1p2p3/4P3/PBNP1N2/1PP2PPP/R2QR1K1"
+ }
+]

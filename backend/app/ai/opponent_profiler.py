@@ -1,53 +1,48 @@
-"""Opponent Profiler — analyzes play style, aggression, risk, and psychology."""
+"""Describes a playing style from a set of games.
 
+These are simple counts (captures, checks, sacrifices, castling) turned into scores from 0
+to 1. They describe what happened in the games given, and nothing about the person.
+"""
+
+import asyncio
 import chess
 import chess.pgn
 import io
 import numpy as np
-from loguru import logger
 from typing import Optional
+
+from app.chess_engine.ratings import Played, find_sacrifice
 
 
 class OpponentProfiler:
-    """
-    Profiles an opponent's playing style from their game history.
-    Detects: aggression, risk tolerance, tactical vs positional preference,
-    opening habits, and generates a psychological profile.
-    """
-
-    # Opening classification by ECO code prefix
-    OPENING_STYLES = {
-        "aggressive": ["B", "C"],   # Sicilian, King's Pawn openings
-        "positional": ["D", "E"],    # Queen's Pawn, Indian systems
-        "solid": ["A"],              # Flank openings
-    }
-
     async def analyze(self, player_name: str, pgn_games: list[str]) -> dict:
+        return await asyncio.to_thread(self.analyze_games, player_name, pgn_games)
+
+    def analyze_games(self, player_name: str, pgn_games: list[str]) -> dict:
         """
         Analyze multiple games to build an opponent profile.
 
         Args:
             player_name: Name of the player to profile
-            pgn_games: List of PGN game strings
+            pgn_games: PGN texts. One text may hold several games.
 
         Returns:
             Profile data dict
         """
         all_features = []
 
-        for pgn_str in pgn_games:
-            try:
-                features = self._extract_game_features(pgn_str, player_name)
-                if features:
+        for text in pgn_games:
+            source = io.StringIO(text)
+            while (game := chess.pgn.read_game(source)) is not None:
+                if features := self._features(game, player_name):
                     all_features.append(features)
-            except Exception as e:
-                logger.warning(f"Failed to parse game: {e}")
 
         if not all_features:
             return self._default_profile()
 
         # Aggregate features
         profile = self._aggregate_features(all_features)
+        profile["total_games_analyzed"] = len(all_features)
 
         # Classify style
         profile["style"] = self._classify_style(profile)
@@ -61,22 +56,18 @@ class OpponentProfiler:
         return profile
 
     def _extract_game_features(self, pgn_str: str, player_name: str) -> Optional[dict]:
-        """Extract behavioral features from a single game."""
-        pgn_io = io.StringIO(pgn_str)
-        game = chess.pgn.read_game(pgn_io)
-        if game is None:
-            return None
+        game = chess.pgn.read_game(io.StringIO(pgn_str))
+        return self._features(game, player_name) if game else None
 
-        # Determine if player is White or Black
-        white = game.headers.get("White", "")
-        black = game.headers.get("Black", "")
-
-        if player_name.lower() in white.lower():
-            player_color = chess.WHITE
-        elif player_name.lower() in black.lower():
-            player_color = chess.BLACK
-        else:
+    def _features(self, game: chess.pgn.Game, player_name: str) -> Optional[dict]:
+        """Counts for one game, or None when the player is not in it."""
+        # The whole name has to match: "Li" must not pick up "Oliver".
+        wanted = player_name.strip().casefold()
+        seats = {game.headers.get("White", "").strip().casefold(): chess.WHITE,
+                 game.headers.get("Black", "").strip().casefold(): chess.BLACK}
+        if wanted not in seats or not game.next():
             return None
+        player_color = seats[wanted]
 
         board = game.board()
         features = {
@@ -96,7 +87,6 @@ class OpponentProfiler:
         }
 
         move_num = 0
-        material_balance = 0
         prev_material = self._count_material(board)
 
         for node in game.mainline():
@@ -111,12 +101,9 @@ class OpponentProfiler:
                 if board.is_capture(move):
                     features["captures"] += 1
 
-                    # Check for sacrifice
-                    moving_piece = board.piece_at(move.from_square)
-                    captured_piece = board.piece_at(move.to_square)
-                    if moving_piece and captured_piece:
-                        if self._piece_value(moving_piece.piece_type) > self._piece_value(captured_piece.piece_type):
-                            features["piece_sacrifices"] += 1
+                # A sacrifice leaves a piece to be taken for less than it is worth.
+                if find_sacrifice(Played(board.fen(), move.uci())):
+                    features["piece_sacrifices"] += 1
 
                 # Checks
                 board.push(move)
@@ -225,25 +212,26 @@ class OpponentProfiler:
         tac = profile["tactical_preference"]
         pos = profile["positional_preference"]
 
+        games = profile.get("total_games_analyzed", 0)
         traits = []
         if agg > 0.7:
-            traits.append("Highly aggressive — prefers sharp, tactical positions")
+            traits.append("Highly aggressive: prefers sharp, tactical positions")
         elif agg > 0.4:
-            traits.append("Balanced approach — adapts between tactical and quiet play")
+            traits.append("Balanced approach: adapts between tactical and quiet play")
         else:
-            traits.append("Conservative — prefers solid, low-risk positions")
+            traits.append("Conservative: prefers solid, low-risk positions")
 
         if risk > 0.6:
-            traits.append("Risk-taker — willing to sacrifice material for initiative")
+            traits.append("Risk-taker: willing to sacrifice material for initiative")
         else:
-            traits.append("Risk-averse — prioritizes safety and material balance")
+            traits.append("Risk-averse: prioritizes safety and material balance")
 
         if tac > pos + 0.2:
-            traits.append("Tactical player — looks for combinations and forcing moves")
+            traits.append("Tactical player: looks for combinations and forcing moves")
         elif pos > tac + 0.2:
-            traits.append("Positional player — values pawn structure and piece placement")
+            traits.append("Positional player: values pawn structure and piece placement")
         else:
-            traits.append("Versatile — comfortable in both tactical and positional play")
+            traits.append("Versatile: comfortable in both tactical and positional play")
 
         # Weaknesses
         weaknesses = []
@@ -257,17 +245,17 @@ class OpponentProfiler:
         # Recommendations
         recommendations = []
         if agg > 0.6:
-            recommendations.append("Play solidly — deny tactical opportunities")
+            recommendations.append("Play solidly: deny tactical opportunities")
             recommendations.append("Trade queens early to neutralize attacking ambitions")
         else:
-            recommendations.append("Create complications — force tactical decisions")
+            recommendations.append("Create complications: force tactical decisions")
             recommendations.append("Avoid simplified positions where patience is rewarded")
 
         return {
             "traits": traits,
             "weaknesses": weaknesses,
             "recommendations": recommendations,
-            "confidence": "high" if len(traits) >= 3 else "moderate",
+            "confidence": "high" if games >= 30 else "moderate" if games >= 10 else "low",
         }
 
     def _aggregate_opening_stats(self, all_features: list[dict]) -> dict:
@@ -287,19 +275,20 @@ class OpponentProfiler:
         }
 
     def _default_profile(self) -> dict:
-        """Return a default profile when no games are available."""
+        """No games, so no scores: a made-up 0.5 would look like a finding."""
         return {
             "style": "unknown",
-            "aggression_score": 0.5,
-            "risk_tolerance": 0.5,
-            "tactical_preference": 0.5,
-            "positional_preference": 0.5,
-            "endgame_skill": 0.5,
+            "total_games_analyzed": 0,
+            "aggression_score": None,
+            "risk_tolerance": None,
+            "tactical_preference": None,
+            "positional_preference": None,
+            "endgame_skill": None,
             "opening_stats": {},
             "psychological_profile": {
-                "traits": ["Insufficient data for analysis"],
+                "traits": [],
                 "weaknesses": [],
-                "recommendations": ["Gather more game data for accurate profiling"],
+                "recommendations": ["Add games this player took part in"],
                 "confidence": "low",
             },
         }

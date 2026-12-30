@@ -24,6 +24,7 @@ export function ShareSheet({ game, review, ply, onClose }: { game: Game; review:
   return (
     <Dialog title="Share this game" onClose={onClose}>
       <div className="share">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <div className="card-frame">{img ? <img src={img.url} alt={`Poster of ${game.white} against ${game.black} with both accuracies and the best moment`} /> : <p>{failed ? 'The picture could not be drawn in this browser.' : 'Drawing the poster…'}</p>}</div>
         <div className="stack">
           {canShare && <button className="btn red" onClick={() => navigator.share({ files: [file!], title: 'Checkmate' }).catch(() => undefined)}><Share2 size={18} />Send the poster</button>}
@@ -31,7 +32,7 @@ export function ShareSheet({ game, review, ply, onClose }: { game: Game; review:
           <button className="btn" onClick={() => copy('link', gameToLink(game))}>{copied === 'link' ? <Check size={18} /> : <Copy size={18} />}{copied === 'link' ? 'Link copied' : 'Copy a link to this game'}</button>
           <button className="btn" onClick={() => copy('pgn', game.pgn)}>{copied === 'pgn' ? <Check size={18} /> : <Copy size={18} />}{copied === 'pgn' ? 'PGN copied' : 'Copy the PGN'}</button>
           {copied === 'failed' && <p role="alert">This browser blocked copying.</p>}
-          <p className="dim">The link holds the game itself. Whoever opens it gets the same review.</p>
+          <p className="dim">The link holds the game itself. Whoever opens it can review it, with no account.</p>
         </div>
       </div>
     </Dialog>

@@ -1,48 +1,43 @@
-"""Application configuration via environment variables."""
+"""Application configuration, from environment variables or a .env file."""
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
-    """Central configuration loaded from .env file."""
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-    )
+    # Off unless asked for: debug logs every SQL statement.
+    debug: bool = False
 
-    # Server
-    backend_host: str = "0.0.0.0"
-    backend_port: int = 8000
-    debug: bool = True
-    secret_key: str = "change-me-in-production"
-
-    # Stockfish
-    stockfish_path: str = str(Path(__file__).resolve().parent.parent / "stockfish" / "stockfish" / "stockfish-windows-x86-64-avx2.exe")
-    stockfish_depth: int = 20
+    # Empty means: look for `stockfish` on the PATH and in the usual places.
+    stockfish_path: str = ""
     stockfish_threads: int = 2
-    stockfish_hash_mb: int = 256
+    stockfish_hash_mb: int = 128
+    # Longest search for one position, in seconds, whatever depth was asked for.
+    stockfish_time_limit: float = 20.0
 
-    # Database (SQLite fallback for local dev without PostgreSQL)
-    database_url: str = "sqlite+aiosqlite:///./aethelred.db"
-    database_url_sync: str = "sqlite:///./aethelred.db"
+    database_url: str = "sqlite+aiosqlite:///./checkmate.db"
 
-    # CV Models
-    cv_model_path: str = "ml/weights/board_detector.pt"
-    piece_model_path: str = "ml/weights/piece_classifier.pth"
-    cv_confidence_threshold: float = 0.5
+    # How board-like a picture must be before it is read (0 to 1).
+    cv_confidence_threshold: float = 0.75
 
-    # Rate Limiting
+    # Web pages that may call this API, separated by commas.
+    allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # Set to true only behind a proxy you run, which sets X-Forwarded-For itself.
+    trust_proxy: bool = False
     rate_limit_requests: int = 60
     rate_limit_window: int = 60
 
-    # Paths
     base_dir: Path = Path(__file__).resolve().parent.parent
+
+    @property
+    def origins(self) -> list[str]:
+        return [o.strip() for o in self.allowed_origins.split(",") if o.strip()]
 
 
 @lru_cache()
 def get_settings() -> Settings:
-    """Return cached settings singleton."""
     return Settings()

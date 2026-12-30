@@ -105,7 +105,7 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
       opening: judged.rating === 'book' ? opening : undefined,
       explanation: explain({
         move, judged, best, second: analyses[i].lines[1], reply: analyses[i + 1].lines[0],
-        probe: ctx.probe, opening, drawn: ctx.drawn,
+        probe: ctx.probe, opening, drawn: ctx.drawn, previous: previous?.move,
       }),
     });
     previous = { move, loss: judged.loss };

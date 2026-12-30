@@ -65,17 +65,20 @@ function swingWords(swing: number): string {
   return '';
 }
 
-/** What a line achieves for `side`, or '' when it is only positional. */
-export function payoff(fen: string, line: EngineLine | undefined, side: Side): string {
+/**
+ * What a line achieves for `side`, or '' when it is only positional.
+ * `taken` is the piece the last move captured: taking back wins nothing.
+ */
+export function payoff(fen: string, line: EngineLine | undefined, side: Side, taken?: string): string {
   if (!line) return '';
   const turn = fen.split(' ')[1] as Side;
   const mate = line.mate === undefined ? undefined : turn === side ? line.mate : -line.mate;
   if (mate !== undefined && mate > 0) return mate === 1 ? 'is mate' : `forces mate in ${mate}`;
-  return swingWords(materialSwing(fen, sanLine(fen, line.pv, 7), side));
+  return swingWords(materialSwing(fen, sanLine(fen, line.pv, 7), side) - (taken ? VALUE[taken] : 0));
 }
 
 /** The concrete idea behind a move, read off the board. */
-export function idea(m: { before: string; after: string; from: string; to: string; san: string; side: Side; piece: string; captured?: string; promotion?: string }): string {
+export function idea(m: { before: string; after: string; from: string; to: string; san: string; side: Side; piece: string; captured?: string; promotion?: string }, previous?: { to: string; captured?: string }): string {
   if (m.san.endsWith('#')) return 'it is checkmate';
   const b0 = parseBoard(m.before), b = parseBoard(m.after);
   const them = other(m.side), to = idx(m.to);
@@ -86,6 +89,7 @@ export function idea(m: { before: string; after: string; from: string; to: strin
   const mate = threatensMate(m.after, m.side);
   const already = threatensMate(m.before.replace(/ [wb] /, ` ${them} `), m.side);
   if (mate && !already) return `it threatens ${mate}`;
+  if (m.captured && previous?.captured && previous.to === m.to && VALUE[previous.captured] >= VALUE[m.captured]) return 'it takes back';
   if (m.captured && exchange(b0, to, m.side) >= VALUE[m.captured]) return `it wins ${article(m.captured)}`;
   if (m.promotion) return `the pawn becomes a ${PIECE_NAME[m.promotion]}`;
   const was = new Set(pins(b0, them).map((p) => `${p.pinned}-${p.king}`));
@@ -124,7 +128,8 @@ export interface ExplainInput {
   probe?: Probe;
   opening?: { name: string };
   drawn?: boolean;
-  previousWasSlip?: boolean;
+  /** The move before this one, to tell taking back from winning something. */
+  previous?: GameMove;
 }
 
 /** Capital and full stop. A move name such as "c6" keeps its small letter. */
@@ -135,16 +140,16 @@ const sentence = (s: string) => {
 };
 
 export function explain(i: ExplainInput): string {
-  const { move, judged, best, second, reply, probe } = i;
+  const { move, judged, best, second, reply, probe, previous } = i;
   const me = COLOR[move.side], them = COLOR[other(move.side)];
   const bestMoves = best ? sanLine(move.before, best.pv) : [];
   const bestSan = bestMoves[0]?.san;
   const replyMoves = reply ? sanLine(move.after, reply.pv) : [];
   const replySan = replyMoves[0]?.san;
-  const own = idea(move);
-  const bestIdea = bestMoves[0] ? idea({ ...bestMoves[0], side: move.side }) : '';
-  const bestPay = payoff(move.before, best, move.side);
-  const punish = payoff(move.after, reply, other(move.side));
+  const own = idea(move, previous);
+  const bestIdea = bestMoves[0] ? idea({ ...bestMoves[0], side: move.side }, previous) : '';
+  const bestPay = payoff(move.before, best, move.side, previous?.captured);
+  const punish = payoff(move.after, reply, other(move.side), move.captured);
   if (move.san.endsWith('#')) return judged.rating === 'forced' ? 'The only legal move, and it is checkmate.' : 'Checkmate.';
 
   const better = bestSan && bestSan !== move.san
@@ -160,7 +165,7 @@ export function explain(i: ExplainInput): string {
       const piece = PIECE_NAME[o.piece];
       const take = sanLine(move.after, [o.accept])[0]?.san;
       const follow = probe && probe.reply === o.accept ? sanLine(new Chess(move.after).move({ from: o.accept.slice(0, 2), to: o.accept.slice(2, 4), promotion: 'q' }).after, probe.line.pv) : [];
-      const gains = follow[0] ? payoff(follow[0].before, probe!.line, move.side) : '';
+      const gains = follow[0] ? payoff(follow[0].before, probe!.line, move.side, o.piece) : '';
       const lead = `${me} gives up the ${piece}${o.square === move.to ? '' : ` on ${o.square}`}, and it works.`;
       const tail = take && follow[0]
         ? ` If ${take}, then ${follow[0].san}${gains ? ` ${gains}` : ` keeps ${standing(probe!.win)}`}.`
@@ -187,7 +192,7 @@ export function explain(i: ExplainInput): string {
       if (probe) {
         const m = sanLine(move.after, [probe.reply])[0];
         const then = m ? sanLine(m.after, probe.line.pv)[0]?.san : undefined;
-        const pay = m ? payoff(m.after, probe.line, move.side) : '';
+        const pay = m ? payoff(m.after, probe.line, move.side, m.captured) : '';
         if (m && then) return `${line} The natural ${m.san} runs into ${then}${pay ? `, which ${pay}` : ''}. ${replySan && replySan !== m.san ? `${them} should play ${replySan}.` : ''}`.trim();
       }
       return `${line} ${own ? `${sentence(own)} ` : ''}${replySan ? `${replySan} is the answer.` : ''}`.trim();

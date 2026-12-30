@@ -1,66 +1,26 @@
-version: "3.9"
-
+# The web app needs no server: it runs the engine in the browser. The API is an extra for
+# people who want analysis, board reading and profiles from their own programs.
 services:
-  backend:
-    build: ./backend
-    container_name: aethelred-backend
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
-      - "8000:8000"
-    env_file:
-      - .env.example
-    volumes:
-      - ./backend:/app
-      - backend-logs:/app/logs
+      - "8080:80"
     depends_on:
-      db:
-        condition: service_healthy
+      - api
     restart: unless-stopped
 
-  frontend:
-    build: ./frontend
-    container_name: aethelred-frontend
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env.example
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-      - /app/.next
-    depends_on:
-      - backend
-    restart: unless-stopped
-
-  db:
-    image: postgres:16-alpine
-    container_name: aethelred-db
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
-      POSTGRES_USER: aethelred
-      POSTGRES_PASSWORD: aethelred_secret
-      POSTGRES_DB: aethelred
-    ports:
-      - "5432:5432"
+      TRUST_PROXY: "true" # only nginx can reach it, and nginx sets X-Forwarded-For
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aethelred"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  nginx:
-    image: nginx:alpine
-    container_name: aethelred-nginx
-    ports:
-      - "80:80"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      - backend
-      - frontend
+      - data:/data
     restart: unless-stopped
 
 volumes:
-  pgdata:
-  backend-logs:
+  data:

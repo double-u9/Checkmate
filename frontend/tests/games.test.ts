@@ -59,3 +59,8 @@ test('A quiet game has no Brilliant moves', async () => {
   assert.equal(r.white.counts.brilliant + r.black.counts.brilliant, 0);
   assert.equal(r.white.counts.blunder + r.black.counts.blunder, 0);
 });
+
+test('the same game gets the same review every time', async () => {
+  const a = await review(classic('opera')), b = await review(classic('opera'));
+  assert.deepEqual(a.r.moves.map((m) => [m.rating, m.loss]), b.r.moves.map((m) => [m.rating, m.loss]));
+});

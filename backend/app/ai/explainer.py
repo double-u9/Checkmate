@@ -5,6 +5,9 @@ from loguru import logger
 
 from app.chess_engine.stockfish import get_shared_engine
 from app.chess_engine.evaluator import PositionEvaluator
+from app.chess_engine.openings import opening_of
+from app.chess_engine.ratings import Context, Played, judge, move_accuracy
+from app.cv.fen_generator import FENGenerator
 from app.ai.tactical_motifs import TacticalMotifDetector
 from app.ai.strategic import StrategicAnalyzer
 from app.ai.nlg import ChessNLG
@@ -32,74 +35,80 @@ class MoveExplainer:
         return get_shared_engine()
 
     async def explain_move(
-        self, fen: str, move_uci: str, depth: int = 20
+        self, fen: str, move_uci: str, depth: int = 18,
+        previous_fen: str | None = None, previous_move_uci: str | None = None,
     ) -> ExplanationResponse:
-        """
-        Generate a complete explanation for a specific move.
+        """Rates a move and says why. Scores are in pawns, from White's side.
 
-        Args:
-            fen: Position FEN before the move
-            move_uci: The move in UCI notation
-            depth: Analysis depth
-
-        Returns:
-            ExplanationResponse with human-readable explanation
+        With the opponent's last move as well, a missed punishment ("miss") and a forced
+        recapture can be told apart from an ordinary mistake or best move.
         """
+        if problem := FENGenerator.problem(fen):
+            raise ValueError(problem)
+        board = chess.Board(fen)
         try:
-            board = chess.Board(fen)
-            move = chess.Move.from_uci(move_uci)
-        except (ValueError, Exception) as e:
-            raise ValueError(f"Invalid FEN or move: {e}")
-
-        if move not in board.legal_moves:
-            raise ValueError(f"Illegal move {move_uci} in position {fen}")
-
-        move_san = board.san(move)
-        is_white = board.turn == chess.WHITE
-
-        # 1. Evaluate position BEFORE the move
-        info_before = await self.engine.analyze(board, depth, num_lines=1)
-        score_before, _ = self.evaluator.extract_score(info_before[0])
-
-        # 2. Detect tactical motifs
-        tactical_motifs = self.motif_detector.detect_motifs(board, move)
-
-        # 3. Strategic analysis before and after
-        strategy_before = self.strategic.analyze(board)
-
-        # 4. Apply the move and evaluate AFTER
+            played = Played(fen, move_uci)
+        except chess.InvalidMoveError as e:
+            raise ValueError(f"{move_uci} is not a move") from e
+        move = chess.Move.from_uci(move_uci)
         board_after = board.copy()
         board_after.push(move)
-        info_after = await self.engine.analyze(board_after, depth, num_lines=1)
-        score_after, mate_after = self.evaluator.extract_score(info_after[0])
 
-        strategy_after = self.strategic.analyze(board_after)
+        info_before = await self.engine.analyze(board, depth, num_lines=3)
+        info_after = await self.engine.analyze(board_after, depth, num_lines=3)
+        score_before, _ = self.evaluator.extract_score(info_before[0])
+        score_after, _ = self.evaluator.final_score(board_after) or self.evaluator.extract_score(info_after[0])
 
-        # 5. Classify the move
-        classification = self.evaluator.classify_move(score_before, score_after, is_white)
-
-        # 6. Determine strategic ideas
-        strategic_ideas = self._compare_strategies(strategy_before, strategy_after)
-
-        # 7. Generate natural language explanation
-        explanation = self.nlg.generate_move_explanation(
-            move_san=move_san,
-            classification=classification,
-            tactical_motifs=tactical_motifs,
-            strategic_ideas=strategic_ideas,
-            score_before=score_before,
-            score_after=score_after,
+        ctx = Context(
+            played, self.evaluator.lines(info_before), self.evaluator.lines(info_after),
+            is_book=opening_of(played.after) is not None,
         )
+        if previous_fen and previous_move_uci:
+            await self._add_previous(ctx, previous_fen, previous_move_uci, depth)
+        judged = judge(ctx)
+        if judged.wants_probe:
+            ctx.probe_win = await self._after_reply(board_after, judged.wants_probe, depth)
+            judged = judge(ctx)
 
+        motifs = self.motif_detector.detect_motifs(board, move)
+        ideas = self._compare_strategies(self.strategic.analyze(board), self.strategic.analyze(board_after))
+        best = info_before[0].get("pv")
+        best_san = board.san(best[0]) if best else None
         return ExplanationResponse(
-            move_san=move_san,
+            move_san=played.san,
             evaluation_before=round(score_before, 2),
             evaluation_after=round(score_after, 2),
-            explanation=explanation,
-            tactical_motifs=tactical_motifs,
-            strategic_ideas=strategic_ideas,
-            classification=classification,
+            explanation=self.nlg.generate_move_explanation(
+                move_san=played.san,
+                classification=judged.rating,
+                tactical_motifs=motifs,
+                strategic_ideas=ideas,
+                score_before=score_before,
+                score_after=score_after,
+                best_move=best_san if best and best[0] != move else None,
+            ),
+            tactical_motifs=motifs,
+            strategic_ideas=ideas,
+            classification=judged.rating,
+            win_chance_lost=round(judged.loss, 1),
+            accuracy=round(move_accuracy(judged.loss), 1),
+            best_move_san=best_san,
         )
+
+    async def _add_previous(self, ctx: Context, fen: str, uci: str, depth: int):
+        ctx.previous = Played(fen, uci)
+        if ctx.previous.after.split(" ")[:4] != ctx.move.before.split(" ")[:4]:
+            raise ValueError("The previous move does not lead to this position")
+        before = self.evaluator.lines(await self.engine.analyze(chess.Board(fen), depth, num_lines=1))
+        if before and before[0].pv[0] != uci and ctx.before:
+            ctx.previous_loss = max(0.0, before[0].win - (100 - ctx.before[0].win))
+
+    async def _after_reply(self, board: chess.Board, reply: str, depth: int) -> float | None:
+        """The mover's win chance once the opponent has taken the bait."""
+        taken = board.copy()
+        taken.push(chess.Move.from_uci(reply))
+        lines = self.evaluator.lines(await self.engine.analyze(taken, depth, num_lines=1))
+        return lines[0].win if lines else None
 
     def _compare_strategies(self, before: dict, after: dict) -> list[str]:
         """Compare strategic factors before and after a move to identify changes."""

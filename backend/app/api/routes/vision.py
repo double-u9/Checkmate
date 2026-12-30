@@ -1,79 +1,50 @@
-"""Vision API — Board detection from images and video."""
+"""Vision API: reads a chess position from a picture."""
 
-import time
 import base64
-import numpy as np
-from fastapi import APIRouter, UploadFile, File, HTTPException
-from loguru import logger
+import binascii
+import time
 
-from app.models.schemas import BoardDetectionResponse, Base64ImageRequest
+import numpy as np
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+
 from app.cv.pipeline import CVPipeline
+from app.models.schemas import Base64ImageRequest, BoardDetectionResponse
 
 router = APIRouter()
 cv_pipeline = CVPipeline()
 
-# Maximum upload size: 10MB
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
+TOO_LARGE = f"Image too large. Maximum size: {MAX_UPLOAD_SIZE // (1024 * 1024)} MB"
+
+
+async def _read(data: bytes, turn: str) -> BoardDetectionResponse:
+    if not data:
+        raise HTTPException(400, "The image is empty")
+    if len(data) > MAX_UPLOAD_SIZE:
+        raise HTTPException(413, TOO_LARGE)
+    start = time.perf_counter()
+    result = await cv_pipeline.process_image(np.frombuffer(data, np.uint8), turn)
+    return BoardDetectionResponse(**result, processing_time_ms=round((time.perf_counter() - start) * 1000, 1))
 
 
 @router.post("/detect", response_model=BoardDetectionResponse)
-async def detect_board(file: UploadFile = File(...)):
-    """Detect a chessboard from an uploaded image and return FEN."""
-    start = time.time()
-
-    # Validate file type
-    if file.content_type not in ["image/png", "image/jpeg", "image/webp", "image/bmp"]:
-        raise HTTPException(status_code=400, detail="Unsupported image format. Use PNG, JPEG, WebP, or BMP.")
-
-    try:
-        contents = await file.read()
-
-        # Validate file size
-        if len(contents) > MAX_UPLOAD_SIZE:
-            raise HTTPException(
-                status_code=413,
-                detail=f"Image too large. Maximum size: {MAX_UPLOAD_SIZE // (1024*1024)}MB"
-            )
-
-        nparr = np.frombuffer(contents, np.uint8)
-
-        result = await cv_pipeline.process_image(nparr)
-        elapsed = (time.time() - start) * 1000
-
-        return BoardDetectionResponse(
-            fen=result["fen"],
-            confidence=result["confidence"],
-            board_detected=result["board_detected"],
-            squares=result.get("squares"),
-            processing_time_ms=round(elapsed, 2),
-        )
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"Board detection failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Detection failed: {str(e)}")
+async def detect_board(file: UploadFile = File(...), turn: str = Query("w", pattern="^[wb]$")):
+    """Reads the board in an uploaded picture."""
+    if file.content_type not in ("image/png", "image/jpeg", "image/webp", "image/bmp"):
+        raise HTTPException(400, "Unsupported image format. Use PNG, JPEG, WebP or BMP.")
+    if file.size and file.size > MAX_UPLOAD_SIZE:
+        raise HTTPException(413, TOO_LARGE)
+    return await _read(await file.read(), turn)
 
 
 @router.post("/detect-base64", response_model=BoardDetectionResponse)
 async def detect_board_base64(request: Base64ImageRequest):
-    """Detect board from a base64-encoded image (used by webcam)."""
-    start = time.time()
+    """The same, for a picture sent as base64 (a data: URL works too)."""
+    return await _read(decode_image(request.image), request.turn)
 
+
+def decode_image(text: str) -> bytes:
     try:
-        image_data = base64.b64decode(request.image)
-        nparr = np.frombuffer(image_data, np.uint8)
-
-        result = await cv_pipeline.process_image(nparr)
-        elapsed = (time.time() - start) * 1000
-
-        return BoardDetectionResponse(
-            fen=result["fen"],
-            confidence=result["confidence"],
-            board_detected=result["board_detected"],
-            squares=result.get("squares"),
-            processing_time_ms=round(elapsed, 2),
-        )
-    except Exception as e:
-        logger.error(f"Base64 board detection failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Detection failed: {str(e)}")
-
+        return base64.b64decode(text.split(",", 1)[-1], validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(400, "The image is not valid base64")
