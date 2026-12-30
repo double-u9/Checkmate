@@ -18,7 +18,12 @@ export interface ReviewOptions {
   signal?: AbortSignal;
   /** Position key to opening, see openings.ts. */
   book?: (fen: string) => { eco: string; name: string } | undefined;
+  /** Never goes back, and reaches the total only when nothing is left to work out. */
   onProgress?: (done: number, total: number) => void;
+  /** How the game ended, as in PGN. A repetition or fifty quiet moves at the very end are a draw unless someone won. */
+  result?: string;
+  /** Moves played before the ones under review, so that a repetition is counted from the start of the game. */
+  earlier?: GameMove[];
 }
 
 export function toMoves(game: Chess): GameMove[] {
@@ -31,17 +36,22 @@ export function toMoves(game: Chess): GameMove[] {
 /** Position without clocks, so that transpositions and repetitions compare equal. */
 export const positionKey = (fen: string) => fen.split(' ').slice(0, 4).join(' ');
 
-/** Plies after which the game is drawn by rule (repetition, fifty moves, dead position). */
-function drawnPlies(moves: GameMove[]): Set<number> {
+/** Plies after which the game is drawn. Stalemate, a dead position, a fifth repetition and seventy-five quiet moves end
+ *  a game by themselves (FIDE 5.2, 9.6). A third repetition and fifty quiet moves only allow a claim (9.2, 9.3), so they
+ *  count where the game stopped, and not where it went on. A mate comes before any of them. */
+function drawnPlies(moves: GameMove[], earlier: GameMove[], result?: string): Set<number> {
   const seen = new Map<string, number>();
   const out = new Set<number>();
-  if (moves[0]) seen.set(positionKey(moves[0].before), 1);
-  for (const m of moves) {
+  const all = [...earlier, ...moves], last = all.length - 1, won = result === '1-0' || result === '0-1';
+  if (all[0]) seen.set(positionKey(all[0].before), 1);
+  for (const [i, m] of all.entries()) {
     const k = positionKey(m.after);
     const n = (seen.get(k) ?? 0) + 1;
     seen.set(k, n);
-    const g = new Chess(m.after);
-    if (n >= 3 || Number(m.after.split(' ')[4]) >= 100 || g.isStalemate() || g.isInsufficientMaterial()) out.add(m.ply);
+    if (i < earlier.length || m.san.endsWith('#')) continue;
+    const g = new Chess(m.after), quiet = Number(m.after.split(' ')[4]);
+    const claimed = i === last && !won && (n >= 3 || quiet >= 100);
+    if (n >= 5 || quiet >= 150 || claimed || g.isStalemate() || g.isInsufficientMaterial()) out.add(m.ply);
   }
   return out;
 }
@@ -57,7 +67,9 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
   const nodes = opts.nodes ?? 200_000;
   const fens = [moves[0].before, ...moves.map((m) => m.after)];
   const analyses: Analysis[] = new Array(fens.length);
-  const drawn = drawnPlies(moves);
+  const drawn = drawnPlies(moves, opts.earlier ?? [], opts.result);
+  // The second look at the end takes about a tenth of the time, and nobody knows its length before it starts.
+  const total = fens.length + Math.ceil(fens.length / 9);
   let next = 0, done = 0;
 
   const worker = async () => {
@@ -66,12 +78,13 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
       opts.signal?.throwIfAborted();
       const over = new Chess(fens[i]).moves().length === 0;
       analyses[i] = over ? { fen: fens[i], lines: [] } : await engine.analyse(fens[i], { nodes, multipv: 3 }, opts.signal);
-      opts.onProgress?.(++done, fens.length);
+      opts.onProgress?.(++done, total);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, engine.size) }, worker));
 
-  await settle(moves, analyses, engine, nodes, opts.signal);
+  const second = (i: number) => opts.onProgress?.(fens.length + ((total - fens.length) * i) / (2 * moves.length + 1), total);
+  await settle(moves, analyses, engine, nodes, opts.signal, (i) => second(moves.length - i));
 
   const reviewed: ReviewedMove[] = [];
   let opening: { eco: string; name: string } | undefined;
@@ -79,6 +92,7 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
   let previous: MoveContext['previous'];
 
   for (const [i, move] of moves.entries()) {
+    second(moves.length + i);
     const found = inBook ? opts.book?.(move.after) : undefined;
     if (found) opening = found;
     // Theory may pass through an unnamed position; it ends when nothing named follows.
@@ -113,6 +127,7 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
     previous = { move, loss: judged.loss };
   }
 
+  opts.onProgress?.(total, total);
   return {
     moves: reviewed,
     white: summarise(reviewed, 'w'),
@@ -131,14 +146,14 @@ function evalAfter(move: GameMove, after: Analysis, drawn: boolean) {
 
 /** A short search can overlook what the next position makes plain, such as a mate behind a sacrifice.
  *  Where two neighbours disagree about the move between them, the earlier one gets a longer look. */
-async function settle(moves: GameMove[], analyses: Analysis[], engine: Analyser, nodes: number, signal?: AbortSignal) {
+async function settle(moves: GameMove[], analyses: Analysis[], engine: Analyser, nodes: number, signal?: AbortSignal, look?: (ply: number) => void) {
   let left = 10;
   for (let i = moves.length - 1; i >= 0 && left > 0; i--) {
     const { lines } = analyses[i], next = analyses[i + 1].lines[0];
     if (!lines.length || !next) continue;
     const real = 100 - winOf(next), listed = lines.find((l) => l.pv[0] === moves[i].uci);
     if (listed ? Math.abs(winOf(listed) - real) < LIMITS.inaccuracy : real - winOf(lines[0]) < LIMITS.inaccuracy) continue;
-    left--;
+    left--; look?.(i + 1);
     analyses[i] = await engine.analyse(analyses[i].fen, { nodes: nodes * 4, multipv: 3 }, signal);
   }
 }

@@ -47,8 +47,8 @@ function Working({ game, fens, done, total }: { game: Game; fens: string[]; done
       <div className="working-board"><Board fen={fens[at]} label="The game being read" /><i className="scan" /></div>
       <div className="working-text">
         <h1>{game.white}<br /><span>against</span><br />{game.black}</h1>
-        <div className="bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><i style={{ width: `${(done / total) * 100}%` }} /></div>
-        <p>{done === 0 ? 'Starting the engine…' : `Position ${done} of ${total}`}</p>
+        <div className="bar" role="progressbar" aria-label="Review progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.round(done)}><i style={{ width: `${(done / total) * 100}%` }} /></div>
+        <p>{done === 0 ? 'Starting the engine…' : done < fens.length ? `Position ${done} of ${fens.length}` : 'A second look at the sharpest moves…'}</p>
         <p className="dim">The engine runs on this device. Your game is not uploaded.</p>
       </div>
     </div>

@@ -8,12 +8,15 @@ export const squaresOf = (fen: string): Squares64 => parseBoard(fen);
 export function placementOf(b: Squares64): string {
   return Array.from({ length: 8 }, (_, r) => b.slice(r * 8, r * 8 + 8).map((p) => p || '1').join('').replace(/1+/g, (m) => String(m.length))).join('/');
 }
-/** Only the castling rights the pieces on their home squares still allow. */
+/** The castling rights the pieces on their home squares could still have. Whether they do, only the game knows:
+ *  a king or a rook may have moved and come back. */
 export function castlingOf(b: Squares64): string {
   return [['K', 60, 63, 'K', 'R'], ['Q', 60, 56, 'K', 'R'], ['k', 4, 7, 'k', 'r'], ['q', 4, 0, 'k', 'r']]
     .filter(([, k, r, kp, rp]) => b[k as number] === kp && b[r as number] === rp).map(([c]) => c).join('') || '-';
 }
-export function fenOf(b: Squares64, turn: 'w' | 'b', castling = castlingOf(b)): string {
+/** No right to castle is assumed. A right that the pieces no longer allow is left out. */
+export function fenOf(b: Squares64, turn: 'w' | 'b', castling = ''): string {
+  castling = [...castlingOf(b)].filter((c) => castling.includes(c)).join('') || '-';
   return `${placementOf(b)} ${turn} ${castling} - 0 1`;
 }
 /** What is wrong with a position, in words, or null when it can be played. Nothing is added or guessed. */

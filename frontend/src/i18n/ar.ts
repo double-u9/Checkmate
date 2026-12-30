@@ -232,6 +232,13 @@ Copy the PGN|انسخ PGN
 The link holds the game itself. Whoever opens it can review it, with no account.|الرابط يحمل اللعبة نفسها، ومن يفتحه يراجعها بلا حساب.
 Close|إغلاق
 Side to move|صاحب النقلة
+A second look at the sharpest moves…|نظرة ثانية على أدق النقلات…
+Which castling is still allowed?|أي تبييت ما زال مسموحاً؟
+The squares alone cannot show it. A king or rook may have moved and come back.|شكل الرقعة وحده لا يبيّن ذلك. ربما تحرك الملك أو القلعة ثم عاد.
+White, short side|الأبيض، التبييت القصير
+White, long side|الأبيض، التبييت الطويل
+Black, short side|الأسود، التبييت القصير
+Black, long side|الأسود، التبييت الطويل
 Eraser|ممحاة
 White pieces|القطع البيضاء
 Black pieces|القطع السوداء

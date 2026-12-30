@@ -77,7 +77,7 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
         if (live && you && you.side === side && !known.current[line.join(' ')]) {
           const book = await loadBook();
           if (stop.signal.aborted) return;
-          const { moves } = await reviewGame(history.moves.slice(-2), JUDGE, { nodes: 70_000, book, signal: stop.signal });
+          const { moves } = await reviewGame(history.moves.slice(-2), JUDGE, { earlier: history.moves.slice(0, -2), nodes: 70_000, book, signal: stop.signal });
           if (stop.signal.aborted) return;
           const got = moves[moves.length - 1];
           known.current = { ...known.current, [line.join(' ')]: got };
