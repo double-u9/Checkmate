@@ -1,0 +1,295 @@
+'use client';
+import { Chess, type Square } from 'chess.js';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { Rating, Side } from '@/core/types';
+import { PIECE_NAME } from '@/core/board';
+import { useSettings } from '@/lib/settings';
+import { Badge, Piece } from './Badge';
+import { RATING_LABEL } from './art';
+
+export interface Arrow { from: string; to: string; kind: 'best' | 'threat' | 'play' }
+interface Props {
+  fen: string;
+  flipped?: boolean;
+  /** Which side's pieces may be moved. */
+  movable?: Side | 'both' | null;
+  onMove?: (from: string, to: string, promotion?: string) => void;
+  last?: { from: string; to: string } | null;
+  badge?: { square: string; rating: Rating } | null;
+  arrows?: Arrow[];
+  marks?: Record<string, string>;
+  /** Replaces normal play: a tap on any square is reported as is (used by the editor). */
+  onSquare?: (square: string) => void;
+  label?: string;
+  children?: React.ReactNode;
+}
+
+interface Man { id: number; code: string; sq: string }
+const FILES = 'abcdefgh';
+let nextId = 1;
+
+function placement(fen: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  fen.split(' ')[0].split('/').forEach((row, r) => {
+    let f = 0;
+    for (const c of row) {
+      if (/\d/.test(c)) f += Number(c);
+      else { out[FILES[f] + (8 - r)] = c; f++; }
+    }
+  });
+  return out;
+}
+
+/** Keeps each piece's identity from one position to the next, so that it slides instead of jumping. */
+function follow(prev: Man[], fen: string): Man[] {
+  const now = placement(fen);
+  const left = { ...now };
+  const kept: Man[] = [], loose: Man[] = [];
+  for (const m of prev) {
+    if (left[m.sq] === m.code) { kept.push(m); delete left[m.sq]; } else loose.push(m);
+  }
+  const far = (a: string, b: string) => Math.abs(a.charCodeAt(0) - b.charCodeAt(0)) + Math.abs(Number(a[1]) - Number(b[1]));
+  for (const [sq, code] of Object.entries(left)) {
+    const from = loose.filter((m) => m.code === code).sort((a, b) => far(a.sq, sq) - far(b.sq, sq))[0]
+      ?? (/[18]/.test(sq[1]) || /[18]/.test(loose[0]?.sq[1] ?? '') ? loose.find((m) => m.code.toLowerCase() === 'p' && (m.code === 'P') === (code < 'a')) : undefined);
+    if (from) { loose.splice(loose.indexOf(from), 1); kept.push({ id: from.id, code, sq }); }
+    else kept.push({ id: nextId++, code, sq });
+  }
+  return kept.sort((a, b) => a.id - b.id);
+}
+
+export function describeSquare(sq: string, code?: string) {
+  return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
+}
+
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', children }: Props) {
+  const { theme, coords } = useSettings();
+  const root = useRef<HTMLDivElement>(null);
+  const [men, setMen] = useState<Man[]>(() => follow([], fen));
+  const [shown, setShown] = useState(fen);
+  if (shown !== fen) { setShown(fen); setMen(follow(men, fen)); }
+
+  const [picked, setPicked] = useState<string | null>(null);
+  const [focus, setFocus] = useState('e2');
+  const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  const [drag, setDrag] = useState<{ sq: string; over: string | null } | null>(null);
+  const [pickedAt, setPickedAt] = useState(fen);
+  if (pickedAt !== fen) { setPickedAt(fen); setPicked(null); setPromo(null); setDrag(null); }
+
+  const pieces = useMemo(() => placement(fen), [fen]);
+  const turn = fen.split(' ')[1] as Side;
+  const game = useMemo(() => { try { return new Chess(fen); } catch { return null; } }, [fen]);
+  const canMove = (sq: string) => {
+    const p = pieces[sq];
+    if (!p || !movable || !onMove || !game) return false;
+    const side = p < 'a' ? 'w' : 'b';
+    return side === turn && (movable === 'both' || movable === side);
+  };
+  const targets = useMemo(() => {
+    if (!picked || !game) return new Map<string, boolean>();
+    return new Map(game.moves({ square: picked as Square, verbose: true }).map((m) => [m.to as string, !!m.captured]));
+  }, [picked, game]);
+  const checked = game?.inCheck() ? Object.keys(pieces).find((s) => pieces[s] === (turn === 'w' ? 'K' : 'k')) : undefined;
+
+  const at = (sq: string) => {
+    const f = FILES.indexOf(sq[0]), r = 8 - Number(sq[1]);
+    return flipped ? { x: 7 - f, y: 7 - r } : { x: f, y: r };
+  };
+  const squareAt = (x: number, y: number) => {
+    const b = root.current!.getBoundingClientRect();
+    let f = Math.floor(((x - b.left) / b.width) * 8), r = Math.floor(((y - b.top) / b.height) * 8);
+    if (f < 0 || f > 7 || r < 0 || r > 7) return null;
+    if (flipped) { f = 7 - f; r = 7 - r; }
+    return FILES[f] + (8 - r);
+  };
+
+  const attempt = (from: string, to: string) => {
+    if (!targets.has(to) && !game?.moves({ square: from as Square, verbose: true }).some((m) => m.to === to)) return false;
+    if (pieces[from]?.toLowerCase() === 'p' && /[18]/.test(to[1])) { setPromo({ from, to }); return true; }
+    setPicked(null);
+    onMove?.(from, to);
+    return true;
+  };
+
+  const activate = (sq: string) => {
+    if (onSquare) return onSquare(sq);
+    if (picked && picked !== sq && attempt(picked, sq)) return;
+    setPicked(picked === sq || !canMove(sq) ? null : sq);
+  };
+
+  // One pointer handler serves tap-tap and drag, on touch and with a mouse.
+  const press = useRef<{ sq: string; x: number; y: number; moved: boolean; was: string | null } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    swallow.current = false;
+    if (e.button !== 0 || promo || onSquare) return;
+    const sq = squareAt(e.clientX, e.clientY);
+    if (!sq || !canMove(sq)) return;
+    press.current = { sq, x: e.clientX, y: e.clientY, moved: false, was: picked };
+    root.current!.setPointerCapture(e.pointerId);
+    setPicked(sq);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const p = press.current;
+    if (!p) return;
+    if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
+    p.moved = true;
+    const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
+    const b = root.current!.getBoundingClientRect();
+    if (man) {
+      const lift = e.pointerType === 'touch' ? b.width / 14 : 0;
+      man.style.transform = `translate(${((e.clientX - b.left) / b.width) * 800 - 50}%, ${((e.clientY - b.top - lift) / b.height) * 800 - 50}%) scale(1.18)`;
+    }
+    const over = squareAt(e.clientX, e.clientY);
+    if (!drag || drag.over !== over) setDrag({ sq: p.sq, over });
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const p = press.current;
+    press.current = null;
+    if (!p) return;
+    const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
+    if (man) { const { x, y } = at(p.sq); man.style.transform = `translate(${x * 100}%, ${y * 100}%)`; }
+    setDrag(null);
+    if (e.type === 'pointercancel') return setPicked(null);
+    if (p.moved) {
+      const to = squareAt(e.clientX, e.clientY);
+      if (to && to !== p.sq) attempt(p.sq, to);
+    } else if (p.was === p.sq) setPicked(null);
+    swallow.current = true;
+  };
+  const swallow = useRef(false);
+  // The board holds the pointer while a piece is dragged, so clicks are read here, not on the squares.
+  const onClick = (e: React.MouseEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('.promo') || promo) return;
+    if (swallow.current) { swallow.current = false; return; }
+    const sq = e.detail === 0 ? el.closest<HTMLElement>('[data-sq]')?.dataset.sq : squareAt(e.clientX, e.clientY);
+    if (sq) activate(sq);
+  };
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const step: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    if (e.key === 'Escape') { setPicked(null); setPromo(null); return; }
+    const d = step[e.key];
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const s = flipped ? -1 : 1;
+    const f = Math.max(0, Math.min(7, FILES.indexOf(focus[0]) + d[0] * s)), r = Math.max(1, Math.min(8, Number(focus[1]) + d[1] * s));
+    const sq = FILES[f] + r;
+    setFocus(sq);
+    root.current!.querySelector<HTMLElement>(`[data-sq="${sq}"]`)?.focus();
+  };
+
+  const interactive = !!onSquare || (!!movable && !!onMove);
+  const rows = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+  const cols = flipped ? [...FILES].reverse() : [...FILES];
+  const spot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
+  const flash = badge && ['brilliant', 'great', 'blunder'].includes(badge.rating) ? badge.rating : undefined;
+
+  return (
+    <div className="board" data-theme={theme} data-drag={!!drag || undefined} ref={root} role={interactive ? 'grid' : 'img'}
+      aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
+      data-live={interactive || undefined}>
+      {rows.map((r, y) => (
+        <div role={interactive ? 'row' : undefined} className="rank" key={r}>
+          {cols.map((f, x) => {
+            const sq = f + r;
+            const cls = ['sq', (FILES.indexOf(f) + r) % 2 ? 'dark' : 'light'];
+            if (last && (last.from === sq || last.to === sq)) cls.push('last');
+            if (picked === sq) cls.push('picked');
+            if (checked === sq) cls.push('checked');
+            if (drag?.over === sq && targets.has(sq)) cls.push('over');
+            if (targets.has(sq)) cls.push(targets.get(sq) ? 'take' : 'go');
+            const inner = (
+              <>
+                {marks[sq] && <i className="mark" style={{ background: marks[sq] }} />}
+                {coords && x === 0 && <b className="rk">{r}</b>}
+                {coords && y === 7 && <b className="fl">{f}</b>}
+              </>
+            );
+            return interactive ? (
+              <button key={sq} type="button" role="gridcell" data-sq={sq} className={cls.join(' ')} tabIndex={focus === sq ? 0 : -1}
+                aria-label={describeSquare(sq, pieces[sq]) + (targets.has(sq) ? ', can move here' : '')} aria-selected={picked === sq}
+                onFocus={() => setFocus(sq)}>
+                {inner}
+              </button>
+            ) : <span key={sq} className={cls.join(' ')}>{inner}</span>;
+          })}
+        </div>
+      ))}
+
+      <div className="men" aria-hidden>
+        {men.map((m) => {
+          const { x, y } = at(m.sq);
+          return (
+            <div key={m.id} data-man={m.sq} className={`man${drag?.sq === m.sq ? ' held' : ''}`} style={{ transform: `translate(${x * 100}%, ${y * 100}%)` }}>
+              <Piece code={m.code} />
+            </div>
+          );
+        })}
+      </div>
+
+      {arrows.length > 0 && (
+        <svg className="arrows" viewBox="0 0 800 800" aria-hidden>
+          {arrows.map((a) => <ArrowPath key={`${a.from}${a.to}${a.kind}`} a={at(a.from)} b={at(a.to)} kind={a.kind} />)}
+        </svg>
+      )}
+
+      {badge && (
+        <div key={`${badge.square}${badge.rating}${fen}`} className="stamp" data-flash={flash} style={spot(badge.square)}>
+          {flash && <span className="burst" />}
+          <Badge rating={badge.rating} size={100} />
+          <span className="sr" role="status">{RATING_LABEL[badge.rating]}</span>
+        </div>
+      )}
+      {promo && <Promotion white={turn === 'w'} style={{ left: `${at(promo.to).x * 12.5}%`, [at(promo.to).y === 0 ? 'top' : 'bottom']: 0 }}
+        up={at(promo.to).y !== 0} onPick={(p) => { setPromo(null); setPicked(null); onMove?.(promo.from, promo.to, p); }} onClose={() => { setPromo(null); setPicked(null); }} />}
+      {children}
+    </div>
+  );
+}
+
+function ArrowPath({ a, b, kind }: { a: { x: number; y: number }; b: { x: number; y: number }; kind: Arrow['kind'] }) {
+  const x1 = a.x * 100 + 50, y1 = a.y * 100 + 50, x2 = b.x * 100 + 50, y2 = b.y * 100 + 50;
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+  const knight = Math.abs(dx * dy) === 20000;
+  const w = 12, head = 46;
+  if (knight) {
+    // Knights turn a corner: long leg first.
+    const cx = Math.abs(dx) > Math.abs(dy) ? x2 : x1, cy = Math.abs(dx) > Math.abs(dy) ? y1 : y2;
+    const ux = Math.sign(x2 - cx), uy = Math.sign(y2 - cy), sx = Math.sign(cx - x1), sy = Math.sign(cy - y1);
+    const ex = x2 - ux * 30, ey = y2 - uy * 30;
+    return (
+      <g className={`arrow ${kind}`}>
+        <path d={`M${x1 + sx * 24} ${y1 + sy * 24}L${cx} ${cy}L${ex} ${ey}`} fill="none" strokeWidth={w * 2} strokeLinejoin="miter" />
+        <path className="tip" d={`M${x2 + ux * 14} ${y2 + uy * 14}L${ex + uy * 32} ${ey + ux * 32}L${ex - uy * 32} ${ey - ux * 32}z`} />
+      </g>
+    );
+  }
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const s = [x1 + ux * 28, y1 + uy * 28], e = [x2 + ux * 6, y2 + uy * 6], n = [e[0] - ux * head, e[1] - uy * head];
+  const p = (o: number[], k: number) => `${o[0] + nx * k} ${o[1] + ny * k}`;
+  return (
+    <g className={`arrow ${kind}`}>
+      <path className="tip" d={`M${p(s, w)}L${p(n, w)}L${p(n, 32)}L${e[0]} ${e[1]}L${p(n, -32)}L${p(n, -w)}L${p(s, -w)}z`} />
+    </g>
+  );
+}
+
+function Promotion({ white, style, up, onPick, onClose }: { white: boolean; style: React.CSSProperties; up: boolean; onPick: (p: string) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { ref.current?.querySelector('button')?.focus(); }, []);
+  useEffect(() => {
+    const away = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) onClose(); };
+    const t = setTimeout(() => document.addEventListener('pointerdown', away));
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', away); };
+  }, [onClose]);
+  const list = up ? ['n', 'b', 'r', 'q'] : ['q', 'r', 'b', 'n'];
+  return (
+    <div className="promo" ref={ref} style={style} role="dialog" aria-label="Choose the new piece">
+      {list.map((p) => (
+        <button key={p} type="button" aria-label={PIECE_NAME[p]} onClick={() => onPick(p)}><Piece code={white ? p.toUpperCase() : p} /></button>
+      ))}
+    </div>
+  );
+}

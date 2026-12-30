@@ -1,0 +1,81 @@
+'use client';
+import { FileUp, Search } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Chess } from 'chess.js';
+import { ENOUGH, likelyPlayer, scout, score, type Scouting, type Tally } from '@/core/scout';
+import { fetchGames, ImportError, parseText, type Game, type Site } from '@/lib/games';
+import { loadBook } from '@/lib/useReview';
+import { open } from './Home';
+
+export function ScoutView() {
+  const [site, setSite] = useState<Site>('chess.com');
+  const [user, setUser] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [found, setFound] = useState<{ s: Scouting; games: Game[] } | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+
+  const read = async (load: () => Promise<{ games: Game[]; player?: string }>) => {
+    setBusy(true); setError('');
+    try {
+      const { games, player } = await load();
+      const book = await loadBook();
+      const named = games.map((g) => {
+        const c = new Chess(); c.loadPgn(g.pgn);
+        let opening: string | undefined;
+        for (const m of c.history({ verbose: true }).slice(0, 24)) opening = book?.(m.after)?.name.split(':')[0] ?? opening;
+        return { ...g, opening };
+      });
+      const who = player ?? likelyPlayer(games)!;
+      const s = scout(named, who);
+      if (!s.games) throw new ImportError(`None of these games were played by ${who}.`);
+      setFound({ s, games });
+    } catch (e) { setError(e instanceof ImportError ? e.message : 'Something went wrong. Try again.'); }
+    setBusy(false);
+  };
+  return (
+    <div className="scout">
+      <h1>Know who you are facing</h1>
+      <p className="lead">Bring the games of any player. See what they open with, where they lose and what to aim for.</p>
+      <form className="bring" onSubmit={(e) => { e.preventDefault(); void read(async () => ({ games: await fetchGames(site, user, 100), player: user.trim().replace(/^@/, '') })); }}>
+        <div className="tabs" role="tablist" aria-label="Site">{(['chess.com', 'lichess'] as const).map((s) => <button key={s} type="button" role="tab" aria-selected={site === s} onClick={() => setSite(s)}>{s === 'lichess' ? 'Lichess' : s}</button>)}</div>
+        <input value={user} onChange={(e) => setUser(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} aria-label="Username" placeholder="Username" />
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="row"><button className="btn red big" disabled={busy}><Search size={18} />{busy ? 'Reading games…' : 'Scout'}</button>
+          <button type="button" className="btn" onClick={() => file.current?.click()}><FileUp size={18} />Open a PGN file</button></div>
+        <input ref={file} type="file" accept=".pgn,.txt,text/plain" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(async () => { const p = parseText(await f.text()); if (p.kind === 'fen') throw new ImportError('That file holds a position, not games.'); return { games: p.games }; }); }} />
+      </form>
+      {found && <Sheet {...found} />}
+    </div>
+  );
+}
+
+function Sheet({ s, games }: { s: Scouting; games: Game[] }) {
+  return (
+    <section className="dossier" aria-label={`Report on ${s.player}`}>
+      <h2>{s.player}</h2>
+      <p className="lead">{s.games} {s.games === 1 ? 'game' : 'games'}, {s.averageMoves} moves on average.{s.games < ENOUGH * 2 && ' That is a small sample, so read this as a hint, not a pattern.'}</p>
+      {s.notes.length > 0 && <ul className="notes">{s.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      <div className="cols">
+        <Table title="By colour" rows={[s.asWhite, s.asBlack]} />
+        <Table title="First move as White" rows={s.firstMoves.slice(0, 5)} />
+        {s.answers.slice(0, 2).map((a) => <Table key={a.to} title={`Against 1. ${a.to}`} rows={a.replies.slice(0, 5)} />)}
+        <Table title="Openings" rows={s.openings} />
+      </div>
+      <h3>Games</h3>
+      <ul className="games">{games.slice(0, 12).map((g) => <li key={g.id}><button className="game" onClick={() => open(g)}><b>{g.white}</b><span className="score">{g.result.replace('1/2-1/2', '½–½')}</span><b>{g.black}</b></button></li>)}</ul>
+    </section>
+  );
+}
+function Table({ title, rows }: { title: string; rows: Tally[] }) {
+  if (!rows.some((r) => r.games)) return null;
+  return (
+    <div className="tally"><h3>{title}</h3>
+      {rows.filter((r) => r.games).map((r) => (
+        <div key={r.name}><span>{r.name}</span><small>{r.games}</small>
+          <div className="wdl" role="img" aria-label={`${r.wins} won, ${r.draws} drawn, ${r.losses} lost`}><i style={{ flex: r.wins }} data-k="w">{r.wins || ''}</i><i style={{ flex: r.draws }} data-k="d">{r.draws || ''}</i><i style={{ flex: r.losses }} data-k="l">{r.losses || ''}</i></div>
+          <b>{r.games >= ENOUGH ? `${Math.round(score(r))}%` : ''}</b></div>
+      ))}
+    </div>
+  );
+}

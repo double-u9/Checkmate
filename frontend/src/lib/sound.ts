@@ -1,0 +1,63 @@
+'use client';
+/** Sounds are synthesised, so there are no audio files to download or to borrow. */
+import type { Rating } from '@/core/types';
+
+let ctx: AudioContext | null = null;
+let enabled = true;
+export const setSound = (on: boolean) => { enabled = on; };
+
+function audio(): AudioContext | null {
+  if (!enabled || typeof AudioContext === 'undefined') return null;
+  ctx ??= new AudioContext();
+  if (ctx.state === 'suspended') void ctx.resume();
+  return ctx;
+}
+
+function knock(a: AudioContext, at: number, pitch: number, gain: number) {
+  const len = 0.09, buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.11));
+  const src = a.createBufferSource(); src.buffer = buf;
+  const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = pitch * 5; f.Q.value = 1.1;
+  const g = a.createGain(); g.gain.value = gain * 1.3;
+  src.connect(f).connect(g).connect(a.destination); src.start(at);
+  tone(a, at, pitch, 0.08, gain, 'sine', pitch * 0.6);
+}
+function tone(a: AudioContext, at: number, freq: number, len: number, gain: number, type: OscillatorType = 'sine', end = freq) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, at); o.frequency.exponentialRampToValueAtTime(end, at + len);
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  o.connect(g).connect(a.destination); o.start(at); o.stop(at + len + 0.02);
+}
+
+export type Cue = 'move' | 'capture' | 'check' | 'castle' | 'end' | 'wrong' | 'right';
+export function play(cue: Cue) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + 0.005;
+  if (cue === 'move') knock(a, t, 210, 0.5);
+  if (cue === 'castle') { knock(a, t, 210, 0.45); knock(a, t + 0.09, 180, 0.45); }
+  if (cue === 'capture') { knock(a, t, 300, 0.6); knock(a, t + 0.045, 140, 0.55); }
+  if (cue === 'check') { knock(a, t, 230, 0.5); tone(a, t + 0.03, 740, 0.16, 0.09, 'triangle'); }
+  if (cue === 'end') { knock(a, t, 110, 0.8); tone(a, t, 98, 0.9, 0.22, 'sine', 65); }
+  if (cue === 'wrong') tone(a, t, 170, 0.2, 0.14, 'triangle', 120);
+  if (cue === 'right') { tone(a, t, 520, 0.12, 0.1, 'triangle'); tone(a, t + 0.09, 780, 0.2, 0.1, 'triangle'); }
+}
+export function cueFor(san: string): Cue {
+  if (san.endsWith('#')) return 'end';
+  if (san.endsWith('+')) return 'check';
+  if (san.includes('x')) return 'capture';
+  return san.startsWith('O-O') ? 'castle' : 'move';
+}
+/** The stamp that lands with a rating. */
+export function playRating(r: Rating) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + 0.18;
+  if (r === 'brilliant') {
+    knock(a, t, 80, 0.9);
+    [392, 587, 784, 1175].forEach((f, i) => tone(a, t + 0.05 + i * 0.055, f, 0.9 - i * 0.1, 0.075, 'triangle'));
+    tone(a, t + 0.3, 2350, 0.7, 0.02);
+  } else if (r === 'great') { tone(a, t, 587, 0.3, 0.08, 'triangle'); tone(a, t + 0.07, 880, 0.4, 0.08, 'triangle'); }
+  else if (r === 'blunder') { tone(a, t, 130, 0.5, 0.2, 'sawtooth', 52); }
+  else if (r === 'mistake' || r === 'miss') tone(a, t, 165, 0.28, 0.12, 'triangle', 104);
+}

@@ -1,0 +1,19 @@
+import type { Rating } from '@/core/types';
+import { badgeMarkup, PIECE_DEFS, pieceMarkup, RATING_LABEL } from './art';
+
+export function Badge({ rating, size = 22, label = false }: { rating: Rating; size?: number; label?: boolean }) {
+  return (
+    <svg className="badge" viewBox="0 0 100 100" width={size} height={size}
+      {...(label ? { role: 'img', 'aria-label': RATING_LABEL[rating] } : { 'aria-hidden': true })}
+      dangerouslySetInnerHTML={{ __html: badgeMarkup(rating) }} />
+  );
+}
+
+export function Piece({ code, size }: { code: string; size?: number }) {
+  return <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden dangerouslySetInnerHTML={{ __html: pieceMarkup(code) }} />;
+}
+
+/** Shared gradients; mounted once at the top of the app. */
+export function PieceDefs() {
+  return <svg width="0" height="0" aria-hidden style={{ position: 'absolute' }} dangerouslySetInnerHTML={{ __html: `<defs>${PIECE_DEFS}</defs>` }} />;
+}
