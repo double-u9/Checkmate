@@ -2,7 +2,7 @@
 import { Chess } from 'chess.js';
 import type { Analysis, GameMove, GameReview, PlayerSummary, Rating, ReviewedMove, Side } from './types.ts';
 import { RATINGS } from './types.ts';
-import { judge, type MoveContext, type Probe } from './classify.ts';
+import { judge, LIMITS, type MoveContext, type Probe } from './classify.ts';
 import { explain, sanLine } from './explain.ts';
 import { gameAccuracy, moveAccuracy, volatilityAt, winOf } from './winprob.ts';
 import type { SearchOptions } from './uci.ts';
@@ -71,6 +71,8 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
   };
   await Promise.all(Array.from({ length: Math.max(1, engine.size) }, worker));
 
+  await settle(moves, analyses, engine, nodes, opts.signal);
+
   const reviewed: ReviewedMove[] = [];
   let opening: { eco: string; name: string } | undefined;
   let inBook = !!opts.book;
@@ -125,6 +127,20 @@ function evalAfter(move: GameMove, after: Analysis, drawn: boolean) {
   if (move.san.endsWith('#')) return { mate: 0 };
   if (drawn) return { cp: 0 };
   return whiteView(move.side === 'w' ? 'b' : 'w', after.lines[0]);
+}
+
+/** A short search can overlook what the next position makes plain, such as a mate behind a sacrifice.
+ *  Where two neighbours disagree about the move between them, the earlier one gets a longer look. */
+async function settle(moves: GameMove[], analyses: Analysis[], engine: Analyser, nodes: number, signal?: AbortSignal) {
+  let left = 10;
+  for (let i = moves.length - 1; i >= 0 && left > 0; i--) {
+    const { lines } = analyses[i], next = analyses[i + 1].lines[0];
+    if (!lines.length || !next) continue;
+    const real = 100 - winOf(next), listed = lines.find((l) => l.pv[0] === moves[i].uci);
+    if (listed ? Math.abs(winOf(listed) - real) < LIMITS.inaccuracy : real - winOf(lines[0]) < LIMITS.inaccuracy) continue;
+    left--;
+    analyses[i] = await engine.analyse(analyses[i].fen, { nodes: nodes * 4, multipv: 3 }, signal);
+  }
 }
 
 async function probeReply(move: GameMove, reply: string, engine: Analyser, nodes: number, signal?: AbortSignal): Promise<Probe | undefined> {

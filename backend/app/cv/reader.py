@@ -140,6 +140,9 @@ _NEIGHBOURS = [
 ]
 
 
+_SAME_COLOUR = [(1, 1, 1, 1), (-1, -1, -1, -1), (1, -1, 1, -1), (-1, 1, -1, 1), (2, 0, 2, 0), (-2, 0, -2, 0), (0, 2, 0, 2), (0, -2, 0, -2)]
+
+
 def find_board(gray: np.ndarray) -> tuple[np.ndarray | None, float]:
     """Corners (top left, top right, bottom right, bottom left) and how sure we are, up to 1."""
     if min(gray.shape) < 40:
@@ -152,12 +155,13 @@ def find_board(gray: np.ndarray) -> tuple[np.ndarray | None, float]:
             c, q = _settle(mid, (seed + 0.5) * zoom - 0.5)
             if q > score:
                 best, score = c, q
-        # A skewed board often settles one square off, so try its neighbours too.
+        # A skewed board often settles one square off, so try its neighbours too. When it already
+        # looks right, only a diagonal or a double step can still hide: they keep light on light.
         for _ in range(4):
-            if not 0.4 < score < 0.93:
+            if not 0.4 < score < 0.985:
                 break
             m, start = cv2.getPerspectiveTransform(_UNIT, best.astype(np.float32)), score
-            for l, t, r, b in _NEIGHBOURS:
+            for l, t, r, b in _NEIGHBOURS if score < 0.93 else _SAME_COLOUR:
                 box = np.array([[l / 8, t / 8], [1 + r / 8, t / 8], [1 + r / 8, 1 + b / 8], [l / 8, 1 + b / 8]])
                 c, q = _settle(mid, _project(m, box))
                 if q > score:

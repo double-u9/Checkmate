@@ -181,6 +181,7 @@ export function explain(i: ExplainInput): string {
     case 'best':
       return bestPay && !own.includes('wins') ? sentence(`The strongest move: it ${bestPay}`) : own ? sentence(`The strongest move: ${own}`) : 'The strongest move in the position.';
     case 'excellent':
+      if (judged.winBefore < 5 && reply?.mate && best?.mate === undefined && bestSan !== move.san) return sentence(`The game was already lost, but ${bestSan} would have lasted longer`);
       return own ? sentence(`Almost as strong as the best move: ${own}`) : 'Almost as strong as the best move.';
     case 'good':
       return [own ? sentence(`A solid move: ${own}`) : 'A solid move.', better].filter(Boolean).join(' ');

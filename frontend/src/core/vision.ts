@@ -71,6 +71,7 @@ function steps(v: Float32Array): number {
 }
 
 export interface Found { corners: Corners; score: number }
+const SAME_COLOUR = [[1, 1, 1, 1], [-1, -1, -1, -1], [1, -1, 1, -1], [-1, 1, -1, 1], [2, 0, 2, 0], [-2, 0, -2, 0], [0, 2, 0, 2], [0, -2, 0, -2]];
 /** Finds the board. `score` near 1 is certain; below about 0.75 the corners need a person. */
 export function findBoard(full: Gray): Found {
   const tiny = shrink(full, 176), mid = shrink(full, 720), toMid = mid.w / tiny.w;
@@ -81,9 +82,10 @@ export function findBoard(full: Gray): Found {
       if (f.score > best.score) best = f;
     }
     // A skewed board often settles one square off. Try the neighbours, and a board one square larger or smaller.
-    for (let again = 0; best.score > 0.4 && best.score < 0.93 && again < 4; again++) {
+    // When it already looks right, only a diagonal or a double step can still hide: they keep light on light.
+    for (let again = 0; best.score > 0.4 && best.score < 0.985 && again < 4; again++) {
       const map = homography(best.corners), from = best;
-      for (const [l, t, r, b] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1], [1, 1, 1, 1], [-1, -1, -1, -1], [1, -1, 1, -1], [-1, 1, -1, 1], [-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [-1, -1, 1, 1], [1, 1, -1, -1], [0, 2, 0, 2], [0, -2, 0, -2], [2, 0, 2, 0], [-2, 0, -2, 0]]) {
+      for (const [l, t, r, b] of best.score < 0.93 ? [...SAME_COLOUR, [1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1], [-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [-1, -1, 1, 1], [1, 1, -1, -1]] : SAME_COLOUR) {
         const f = settle(mid, [map(l / 8, t / 8), map(1 + r / 8, t / 8), map(1 + r / 8, 1 + b / 8), map(l / 8, 1 + b / 8)]);
         if (f.score > best.score) best = f;
       }

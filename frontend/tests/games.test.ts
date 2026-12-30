@@ -62,5 +62,9 @@ test('A quiet game has no Brilliant moves', async () => {
 
 test('the same game gets the same review every time', async () => {
   const a = await review(classic('opera')), b = await review(classic('opera'));
+  // 15...Nxd7 walks into mate in two. A short search calls it best; the next position shows it is not.
+  assert.equal(a.at(15, 'b').san, 'Nxd7');
+  assert.ok(!['best', 'forced', 'great'].includes(a.at(15, 'b').rating), a.at(15, 'b').rating);
+  assert.match(a.at(15, 'b').explanation, /Qxd7 would have lasted longer/);
   assert.deepEqual(a.r.moves.map((m) => [m.rating, m.loss]), b.r.moves.map((m) => [m.rating, m.loss]));
 });
