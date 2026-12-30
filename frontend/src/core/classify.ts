@@ -126,7 +126,8 @@ export function judge(ctx: MoveContext): Judged {
   const done = (rating: Rating, extra: Partial<Judged> = {}): Judged =>
     ({ rating, winBefore: bestWin, winAfter: after, loss, offer: null, ...extra });
 
-  if (ctx.isBook && loss < LIMITS.mistake) return done('book');
+  // Mate is mate, however well known the trap is.
+  if (ctx.isBook && !move.san.endsWith('#') && loss < LIMITS.mistake) return done('book');
 
   const boardBefore = parseBoard(move.before);
   const legal = new Chess(move.before).moves().length;

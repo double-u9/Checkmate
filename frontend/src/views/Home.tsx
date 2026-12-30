@@ -56,10 +56,17 @@ export function Home() {
   return (
     <div className="home">
       <section className="hero" data-over={over || undefined}
+        onPointerMove={(e) => {
+          // The board leans towards the mouse.
+          if (e.pointerType !== 'mouse') return;
+          const b = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--ry', `${(((e.clientX - b.left) / b.width) - 0.5) * 11}deg`);
+          e.currentTarget.style.setProperty('--rx', `${(0.5 - ((e.clientY - b.top) / b.height)) * 9}deg`);
+        }}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); readFile(e.dataTransfer.files[0]); }}>
         <div className="hero-text">
-          <h1>Every move,<br />rated.</h1>
+          <h1><span className="ln"><span>Every move,</span></span>{' '}<span className="ln"><span>rated.</span></span></h1>
           <p>Bring a game. Find the brilliant move you missed, and the one you played.</p>
           <form className="bring" onSubmit={(e) => { e.preventDefault(); if (site === 'paste') void read(text); else void attempt(async () => show(await fetchGames(site, user), `Latest games of ${user.trim()}`)); }}>
             <div className="tabs" role="tablist" aria-label="Where is your game?">

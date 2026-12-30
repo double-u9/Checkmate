@@ -34,6 +34,8 @@ export function App() {
   const arg = rest.join('/');
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
 
+  // The opening plays once, when the page loads. Later visits to a screen start at once.
+  useEffect(() => { const t = setTimeout(() => { document.documentElement.dataset.ready = ''; }, 1500); return () => clearTimeout(t); }, []);
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => undefined);
   }, []);
@@ -41,6 +43,8 @@ export function App() {
   return (
     <>
       <PieceDefs />
+      <div className="curtain" aria-hidden><i /><i /><svg viewBox="0 0 40 40"><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg></div>
+      <div key={view} className="wipe" aria-hidden />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
         <a href="#/" className="logo" aria-label="Checkmate, home"><svg viewBox="0 0 40 40" aria-hidden><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg>Checkmate</a>

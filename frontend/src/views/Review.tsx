@@ -201,7 +201,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
               </article>
             ) : move ? (
               <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
-                <header><Badge rating={move.rating} size={44} />
+                <header key={move.ply} className="arrive"><Badge rating={move.rating} size={44} />
                   <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
                 <p>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">

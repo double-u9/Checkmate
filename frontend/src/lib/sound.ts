@@ -31,8 +31,15 @@ function tone(a: AudioContext, at: number, freq: number, len: number, gain: numb
   o.connect(g).connect(a.destination); o.start(at); o.stop(at + len + 0.02);
 }
 
+/** A touch of vibration on phones that have it. It follows the sound switch. */
+function buzz(pattern: number | number[]) {
+  if (enabled && typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern);
+}
+
 export type Cue = 'move' | 'capture' | 'check' | 'castle' | 'end' | 'wrong' | 'right';
 export function play(cue: Cue) {
+  if (cue === 'capture') buzz(14);
+  if (cue === 'end') buzz([30, 50, 90]);
   const a = audio(); if (!a) return;
   const t = a.currentTime + 0.005;
   if (cue === 'move') knock(a, t, 210, 0.5);
@@ -51,6 +58,8 @@ export function cueFor(san: string): Cue {
 }
 /** The stamp that lands with a rating. */
 export function playRating(r: Rating) {
+  if (r === 'brilliant') buzz([0, 180, 22, 40, 50]);
+  if (r === 'blunder') buzz([0, 180, 110]);
   const a = audio(); if (!a) return;
   const t = a.currentTime + 0.18;
   if (r === 'brilliant') {

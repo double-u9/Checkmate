@@ -55,13 +55,13 @@ export function Film({ game, review, flipped, onClose }: { game: Game; review: G
   return (
     <Dialog title="Film of the game" onClose={onClose} bare>
       <div className="film-stage" data-kind={shot.kind} data-r={moment ? move.rating : undefined}>
-        <div className="film-board">
+        <div className="film-board" style={{ transformOrigin: move ? `${((flipped ? 7 - 'abcdefgh'.indexOf(move.to[0]) : 'abcdefgh'.indexOf(move.to[0])) + 0.5) * 12.5}% ${((flipped ? Number(move.to[1]) - 1 : 8 - Number(move.to[1])) + 0.5) * 12.5}%` : undefined }}>
           <Board fen={move?.after ?? review.moves[0].before} flipped={flipped} last={shot.kind === 'cut' ? null : move} badge={moment ? { square: move.to, rating: move.rating } : null} />
         </div>
         <div className="film-text" aria-live="polite">
           {shot.kind === 'title' && <><h2>{game.white}<em>vs</em>{game.black}</h2><p>{[game.event, game.date].filter(Boolean).join(', ') || 'The film of the game'}</p></>}
           {(shot.kind === 'move' || shot.kind === 'cut') && move && <p className="film-san">{numbered(move.before, [move.san])}</p>}
-          {moment && <><h2><Badge rating={move.rating} size={40} />{RATING_LABEL[move.rating]}</h2><p className="film-san">{numbered(move.before, [move.san])}</p><p>{move.explanation}</p></>}
+          {moment && <><h2 key={shot.ply} className="arrive"><Badge rating={move.rating} size={40} />{RATING_LABEL[move.rating]}</h2><p className="film-san">{numbered(move.before, [move.san])}</p><p>{move.explanation}</p></>}
           {shot.kind === 'end' && <><h2>{game.result === '*' ? 'Unfinished' : game.result.replace('1/2-1/2', '½–½').replace('-', '–')}</h2><p>{game.white} {review.white.accuracy.toFixed(1)}, {game.black} {review.black.accuracy.toFixed(1)} accuracy</p>
             <div className="row"><button className="btn red" onClick={() => setI(0)}>Watch again</button><button className="btn" onClick={onClose}>Back to the review</button></div></>}
         </div>

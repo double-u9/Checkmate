@@ -120,7 +120,8 @@ def judge(ctx: Context) -> Judged:
     def done(rating, offer=None, wants_probe=None):
         return Judged(rating, best_win, after, loss, offer, wants_probe)
 
-    if ctx.is_book and loss < MISTAKE:
+    # Mate is mate, however well known the trap is.
+    if ctx.is_book and loss < MISTAKE and not move.san.endswith("#"):
         return done("book")
     squares = parse_board(move.before)
     legal = chess.Board(move.before).legal_moves.count()

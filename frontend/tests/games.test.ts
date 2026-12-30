@@ -68,3 +68,9 @@ test('the same game gets the same review every time', async () => {
   assert.match(a.at(15, 'b').explanation, /Qxd7 would have lasted longer/);
   assert.deepEqual(a.r.moves.map((m) => [m.rating, m.loss]), b.r.moves.map((m) => [m.rating, m.loss]));
 });
+
+test("Fool's mate: 2.g4 is a Blunder and the mate is Best, not Book", async () => {
+  const { at } = await review('1. f3 e5 2. g4 Qh4# 0-1');
+  assert.equal(at(2).rating, 'blunder');
+  assert.equal(at(2, 'b').rating, 'best');
+});

@@ -67,7 +67,16 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const root = useRef<HTMLDivElement>(null);
   const [men, setMen] = useState<Man[]>(() => follow([], fen));
   const [shown, setShown] = useState(fen);
-  if (shown !== fen) { setShown(fen); setMen(follow(men, fen)); }
+  // Counts the positions shown, so that the same effect can play twice in a row.
+  const [beat, setBeat] = useState(0);
+  const [taken, setTaken] = useState<Man | null>(null);
+  if (shown !== fen) {
+    const next = follow(men, fen);
+    const gone = men.filter((m) => !next.some((n) => n.id === m.id));
+    setShown(fen); setMen(next); setBeat(beat + 1);
+    // One man missing is a capture. More than that is a jump to another part of the game.
+    setTaken(gone.length === 1 && men.length - next.length === 1 ? gone[0] : null);
+  }
 
   const [picked, setPicked] = useState<string | null>(null);
   const [focus, setFocus] = useState('e2');
@@ -89,6 +98,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     if (!picked || !game) return new Map<string, boolean>();
     return new Map(game.moves({ square: picked as Square, verbose: true }).map((m) => [m.to as string, !!m.captured]));
   }, [picked, game]);
+  const mated = !onSquare && !!last && !!game?.isCheckmate();
   const checked = game?.inCheck() ? Object.keys(pieces).find((s) => pieces[s] === (turn === 'w' ? 'K' : 'k')) : undefined;
 
   const at = (sq: string) => {
@@ -148,6 +158,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     if (!p) return;
     const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
     if (man) { const { x, y } = at(p.sq); man.style.transform = `translate(${x * 100}%, ${y * 100}%)`; }
+    dropped.current = p.moved;
     setDrag(null);
     if (e.type === 'pointercancel') return setPicked(null);
     if (p.moved) {
@@ -157,6 +168,23 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     swallow.current = true;
   };
   const swallow = useRef(false);
+
+  // The piece that just moved: knights jump, a Brilliant one rises, a dropped one settles.
+  const dropped = useRef(false);
+  const landed = last?.to, hero = badge?.rating === 'brilliant';
+  useLayoutEffect(() => {
+    const set = dropped.current;
+    dropped.current = false;
+    if (!beat || !landed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = root.current?.querySelector<HTMLElement>(`[data-man="${landed}"]`);
+    const code = el?.dataset.code?.toLowerCase();
+    if (!el) return;
+    const art = el.firstElementChild!;
+    if (set) art.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(.94)', offset: 0.6 }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
+    else if (code === 'n') art.animate([{ transform: 'none' }, { transform: 'translateY(-46%) scale(1.22) rotate(-7deg)', offset: 0.45 }, { transform: 'translateY(4%) scale(1.08, .9)', offset: 0.8 }, { transform: 'none' }], { duration: 340, easing: 'ease-in-out' });
+    else art.animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'scale(1.06, .95)', offset: 0.75 }, { transform: 'none' }], { duration: 290, easing: 'ease-out' });
+    if (hero) art.animate([{ transform: 'none' }, { transform: 'translateY(-10%) scale(1.42)', offset: 0.35 }, { transform: 'none' }], { duration: 760, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }, [beat, landed, hero]);
   // The board holds the pointer while a piece is dragged, so clicks are read here, not on the squares.
   const onClick = (e: React.MouseEvent) => {
     const el = e.target as HTMLElement;
@@ -183,10 +211,9 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const rows = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const cols = flipped ? [...FILES].reverse() : [...FILES];
   const spot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
-  const flash = badge && ['brilliant', 'great', 'blunder'].includes(badge.rating) ? badge.rating : undefined;
 
   return (
-    <div className="board" data-theme={theme} data-drag={!!drag || undefined} ref={root} role={interactive ? 'grid' : 'img'}
+    <div className="board" data-theme={theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
       aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
       data-live={interactive || undefined}>
@@ -219,10 +246,15 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       ))}
 
       <div className="men" aria-hidden>
-        {men.map((m) => {
+        {taken && (() => { const { x, y } = at(taken.sq); return (
+          <div key={`cut${beat}`} className="cut" style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }}>
+            <Piece code={taken.code} /><Piece code={taken.code} /><i />
+          </div>
+        ); })()}
+        {men.map((m, i) => {
           const { x, y } = at(m.sq);
           return (
-            <div key={m.id} data-man={m.sq} className={`man${drag?.sq === m.sq ? ' held' : ''}`} style={{ transform: `translate(${x * 100}%, ${y * 100}%)` }}>
+            <div key={m.id} data-man={m.sq} data-code={m.code} className={`man${drag?.sq === m.sq ? ' held' : ''}${mated && m.sq === checked ? ' mated' : ''}`} style={{ ['--i' as string]: i, transform: `translate(${x * 100}%, ${y * 100}%)` }}>
               <Piece code={m.code} />
             </div>
           );
@@ -235,9 +267,12 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         </svg>
       )}
 
+      {badge?.rating === 'blunder' && <Crack key={`crack${beat}`} {...at(badge.square)} />}
+      {mated && <div key={`mate${beat}`} className="mate" aria-hidden><b>Checkmate</b></div>}
       {badge && (
-        <div key={`${badge.square}${badge.rating}${fen}`} className="stamp" data-flash={flash} style={spot(badge.square)}>
-          {flash && <span className="burst" />}
+        <div key={`${badge.square}${badge.rating}${fen}`} className="stamp" data-r={badge.rating} style={spot(badge.square)}>
+          <span className="burst" />
+          {hero && <span className="shards" aria-hidden>{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 30 + (i % 3) * 7}deg`, ['--d' as string]: `${210 + (i * 67) % 160}%` }} />)}</span>}
           <Badge rating={badge.rating} size={100} />
           <span className="sr" role="status">{RATING_LABEL[badge.rating]}</span>
         </div>
@@ -246,6 +281,25 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         up={at(promo.to).y !== 0} onPick={(p) => { setPromo(null); setPicked(null); onMove?.(promo.from, promo.to, p); }} onClose={() => { setPromo(null); setPicked(null); }} />}
       {children}
     </div>
+  );
+}
+
+/** A Blunder breaks the board, from the square where it happened to the edges. */
+function Crack({ x, y }: { x: number; y: number }) {
+  const cx = x * 100 + 50, cy = y * 100 + 50;
+  const lines = Array.from({ length: 9 }, (_, i) => {
+    let a = (i / 9) * Math.PI * 2 + ((x * 3 + y * 5) % 7) / 7, d = `M${cx} ${cy}`, px = cx, py = cy;
+    for (let k = 0; k < 9; k++) {
+      const len = 50 + ((i * 37 + k * 53) % 80), turn = (((i * 29 + k * 71) % 17) / 17 - 0.5) * 1.1;
+      px += Math.cos(a + turn) * len; py += Math.sin(a + turn) * len; a += turn * 0.12;
+      d += `L${px.toFixed(0)} ${py.toFixed(0)}`;
+    }
+    return d;
+  });
+  return (
+    <svg className="crack" viewBox="0 0 800 800" aria-hidden>
+      {lines.map((d, i) => <g key={i}><path d={d} pathLength={1} className="glint" transform="translate(3 3)" /><path d={d} pathLength={1} style={{ strokeWidth: i % 3 ? 5 : 10 }} /></g>)}
+    </svg>
   );
 }
 
