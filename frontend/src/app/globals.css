@@ -42,11 +42,6 @@ main:focus { outline: none; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 850; }
 .logo svg { width: 32px; height: 32px; }
 .install { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; background: var(--red); color: #fff; font-weight: 700; font-size: 14px; animation: arrive .35s var(--ease); }
-.top nav { display: flex; gap: 2px; margin-left: 12px; }
-.top nav a { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ash); }
-.top nav a:hover { color: var(--paper); }
-.top nav a[aria-current] { color: var(--paper); box-shadow: inset 0 -4px 0 var(--red); }
-.top nav svg { display: none; }
 .prefs { margin-left: auto; display: flex; align-items: center; }
 .swatch { width: 44px; height: 44px; padding: 11px; display: grid; grid-template-columns: 1fr 1fr; }
 .swatch i { background: var(--sq-light); }
@@ -278,16 +273,14 @@ dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: non
 /* Phones and small tablets */
 @media (max-width: 900px) {
   .top { height: 52px; padding: 0 4px 0 12px; }
-  .top nav { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; margin: 0; background: var(--ink); border-top: 1px solid var(--iron); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
-  .top nav a { flex-direction: column; justify-content: center; gap: 2px; height: 58px; padding: 0; font-size: 12px; } .top nav svg { display: block; } .top nav a[aria-current] { box-shadow: inset 0 4px 0 var(--red); }
-  main { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   .walk { display: block; padding: 0 0 8px; max-width: 640px; margin: 0 auto; } .walk > .side { padding: 0 10px; height: auto; max-height: none; } .panel { overflow: visible; }
   .strip { height: 34px; padding: 0 10px; } .strip b { font-size: 14px; } .strip span { font-size: 16px; }
   .boardwrap { grid-template-columns: 1fr; gap: 0; } .evalbar { height: 16px; } .evalbar i, .evalbar[data-flipped] i { inset: 0; height: auto; transform-origin: left; transform: scaleX(var(--share)); } .evalbar[data-flipped] i { transform-origin: right; }
   .evalbar::after { left: 50%; top: 0; bottom: 0; right: auto; width: 2px; height: auto; margin: 0 0 0 -1px; } .evalbar span { line-height: 16px; font-size: 11px; font-stretch: 100%; } .evalbar span[data-side='w'], .evalbar[data-flipped] span[data-side='b'] { left: 6px; right: auto; top: 0; bottom: auto; } .evalbar span[data-side='b'], .evalbar[data-flipped] span[data-side='w'] { right: 6px; left: auto; top: 0; bottom: auto; }
   .graph { height: 50px; margin: 6px 0; } .coach { margin: 0 -10px; padding: 12px 14px 14px; } .coach .badge { width: 40px; height: 40px; } .coach h2 { font-size: 24px; } .coach p { font-size: 16px; } .coach .btn { min-height: 44px; }
   .walk .moves { max-height: 216px; } .mv { min-height: 44px; }
-  .steps { position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(59px + env(safe-area-inset-bottom)); margin: 0; padding: 6px; background: var(--ink); border-top: 1px solid var(--iron); }
+  .steps { position: fixed; z-index: 20; left: 10px; right: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); margin: 0; padding: 0; border-radius: 26px; overflow: hidden; gap: 1px; background: rgba(12, 12, 14, .7); backdrop-filter: blur(16px) saturate(1.6) brightness(.75); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 12px 30px rgba(0, 0, 0, .5); } .steps button:not(.key) { background: rgba(255, 255, 255, .07); }
   .working { grid-template-columns: minmax(0, 440px); gap: 20px; align-content: start; padding: 8px 16px; min-height: 0; }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 12px 16px 40px; gap: 34px; } .hero::before { left: 0; top: 46%; bottom: -30px; clip-path: polygon(0 34%, 100% 0, 100% 74%, 0 100%); } .hero h1 { font-size: clamp(46px, 15.500vw, 92px); } .hero-text > p { font-size: 17px; } .hero-board { width: min(100%, 520px); justify-self: center; box-shadow: 0 0 0 8px var(--ink); } .bring { max-width: none; } .bring .big { flex: 1 1 100%; } .bring .row .btn:not(.big) { flex: 1; }
   .scanner:has(.example) { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 24px; align-content: start; } .example { max-height: 42dvh; } .scan-text .row .btn { flex: 1 1 100%; min-height: 52px; }
@@ -334,3 +327,23 @@ dialog { border: 0; padding: 0; color: inherit; max-width: none; max-height: non
 .fin-story { display: flex; gap: 12px; align-items: flex-start; max-width: 460px; padding: 12px 16px; background: var(--paper); color: var(--ink); text-align: left; font-size: 15px; line-height: 1.4; } .fin-story .badge { flex: none; } .fin-story b { display: block; }
 .fin-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(100%, 460px); } .fin-row .btn { flex: 1 1 160px; justify-content: center; } [data-out='win'] .fin-row .red, [data-out='draw'] .fin-row .red { background: #fff; color: var(--ink); } .fin-card .link { color: #fff; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { .finale { background: #08080a; } .fin-chips, .fin-ring { display: none; } }
+
+/* The dock: the sections under a drop of liquid glass */
+.dock { position: relative; display: flex; margin-left: 12px; padding: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; --x: 4px; --w: 0px; } .dock[data-held] { cursor: grabbing; }
+.dock a { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 99px; text-decoration: none; font-weight: 650; font-size: 15px; color: var(--paper); -webkit-tap-highlight-color: transparent; --near: 0; } .dock a svg { display: none; } .dock a > * { transform: scale(calc(1 + var(--near) * .06)); } .dock a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.dock i { position: absolute; pointer-events: none; border-radius: 99px; } .dock > svg { position: absolute; }
+.dock-bar { inset: 0; background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 45%), rgba(16, 16, 19, .62); backdrop-filter: blur(18px) saturate(1.9) brightness(.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 -10px 18px -12px rgba(255, 60, 80, .5), 0 16px 40px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4); }
+.dock-pool, .dock-drop { left: 0; top: 4px; bottom: 4px; width: var(--w); transform: translateX(var(--x)) scale(var(--sx, 1), var(--sy, 1)); }
+.dock-pool { z-index: 1; background: radial-gradient(120% 90% at 50% 0, var(--red-hot), var(--red) 60%); box-shadow: 0 6px 22px rgba(224, 20, 44, .55); transition: opacity .22s; } .dock[data-held] .dock-pool { opacity: .5; }
+.dock-drop { z-index: 3; box-shadow: inset 0 1.500px 1px rgba(255, 255, 255, .75), inset 0 -1.500px 1px rgba(255, 255, 255, .28), inset 2px 0 3px -1px rgba(255, 255, 255, .5), inset -2px 0 3px -1px rgba(255, 255, 255, .5), inset 0 8px 14px -8px rgba(255, 255, 255, .55); } .dock-drop::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, .38), transparent 26% 74%, rgba(255, 255, 255, .22)); }
+.dock[data-glass='lens'][data-live] .dock-drop { backdrop-filter: url(#drop); } .dock[data-glass='plain'] .dock-bar { backdrop-filter: none; background: #19191c; }
+@media (max-width: 900px) {
+  .dock { position: fixed; z-index: 20; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); width: min(calc(100vw - 20px), 460px); margin: 0; translate: -50% 0; padding: 5px; }
+  .dock a { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; height: 52px; padding: 0; font-size: 12px; } .dock a svg { display: block; transform: translateY(calc(var(--near) * -1px)) scale(calc(1 + var(--near) * .16)); } .dock-pool, .dock-drop { top: 5px; bottom: 5px; }
+}
+/* Sections come in from the side they lie on */
+.wipe[data-way='left'] { animation-direction: reverse; }
+[data-ready] main[data-way]:not(:has(.steps)) { animation: glide-r .42s var(--ease); } [data-ready] main[data-way='left']:not(:has(.steps)) { animation-name: glide-l; } @keyframes glide-r { from { transform: translateX(56px); opacity: 0; } } @keyframes glide-l { from { transform: translateX(-56px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { main { animation: none !important; } }
+@media (max-width: 900px) { main:has(.steps) { padding-bottom: calc(148px + env(safe-area-inset-bottom)); } }
+@media (max-width: 380px) { .dock a { font-size: 11px; } }

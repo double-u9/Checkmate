@@ -8,6 +8,7 @@ import { useRoute } from '@/lib/route';
 import { useJob } from '@/lib/useReview';
 import { updateSettings, useSettings, type BoardTheme } from '@/lib/settings';
 import { PieceDefs } from '@/ui/Badge';
+import { Dock } from '@/ui/Dock';
 import { BoardView } from './BoardView';
 import { Home } from './Home';
 import { PlayView } from './Play';
@@ -25,12 +26,14 @@ const TABS = [
 const THEMES: { id: BoardTheme; label: string }[] = [{ id: 'red', label: 'Red board' }, { id: 'ink', label: 'Ink board' }, { id: 'paper', label: 'Paper board' }];
 
 const tabOf = (view: string) => TABS.find((t) => t.on.includes(view))?.to ?? '';
+const place = (view: string) => TABS.findIndex((t) => t.on.includes(view));
 /** Where each tab was left, and the screen that led to the board. */
-interface Trail { at: Record<string, string>; from?: string }
+interface Trail { at: Record<string, string>; from?: string; way?: 'left' | 'right' }
 function follow(old: Trail, was: string, now: string): Trail {
   const view = now.split('/')[0], before = was.split('/')[0];
   const led = ['board', 'play'].includes(view) && (['review', 'g'].includes(before) || (before === 'scan' && now.includes('/')));
-  return { at: { ...old.at, [tabOf(view)]: now }, from: led ? was : ['board', 'play'].includes(view) ? old.from : undefined };
+  const step = place(view) - place(before);
+  return { way: step < 0 ? 'left' : step > 0 ? 'right' : undefined, at: { ...old.at, [tabOf(view)]: now }, from: led ? was : ['board', 'play'].includes(view) ? old.from : undefined };
 }
 
 function open(id: string, code?: string): { game?: Game; error?: string } {
@@ -74,13 +77,11 @@ export function App() {
     <>
       <PieceDefs />
       <div className="curtain" aria-hidden><i /><i /><svg viewBox="0 0 40 40"><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg></div>
-      <div key={view} className="wipe" aria-hidden />
+      <div key={view} className="wipe" data-way={trail.way} aria-hidden />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
         <a href="#/" className="logo" aria-label="Checkmate, home"><svg viewBox="0 0 40 40" aria-hidden><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg>Checkmate</a>
-        <nav aria-label="Main">
-          {TABS.map((t) => <a key={t.label} href={`#/${t.on.includes(view) ? t.to : trail.at[t.to] ?? t.to}`} aria-current={t.on.includes(view) ? 'page' : undefined}><t.icon size={20} /><span>{t.label}</span></a>)}
-        </nav>
+        <Dock sections={TABS.map((t) => ({ label: t.label, icon: t.icon, current: t.on.includes(view), href: `#/${t.on.includes(view) ? t.to : trail.at[t.to] ?? t.to}` }))} />
         <div className="prefs">
           {install && <button className="install" onClick={install}><Download size={16} />Install</button>}
           <button className="swatch" data-theme={theme} aria-label={`${THEMES.find((t) => t.id === theme)!.label}. Change board`} title="Change board"
@@ -90,7 +91,7 @@ export function App() {
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
-      <main id="main" tabIndex={-1} data-view={view || 'home'}>
+      <main id="main" tabIndex={-1} data-way={trail.way} key={view || 'home'} data-view={view || 'home'}>
         {route === null ? null
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
