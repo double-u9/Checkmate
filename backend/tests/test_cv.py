@@ -69,6 +69,11 @@ class TestFindBoard:
 
 
 class TestPipeline:
+    def test_a_small_file_that_unpacks_into_a_huge_picture_is_refused(self):
+        data = cv2.imencode(".png", np.zeros((9000, 9000), np.uint8))[1]
+        assert len(data) < 1_000_000
+        assert "not a picture we can open" in CVPipeline().read(data)["problem"]
+
     def test_not_a_picture(self):
         result = CVPipeline().read(np.frombuffer(b"hello", np.uint8))
         assert not result["board_detected"] and result["fen"] == "" and "not a picture" in result["problem"]

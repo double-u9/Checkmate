@@ -115,6 +115,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --port 8000
 ```
 
+It has a request limit but no accounts: anyone who can reach it can use it and can replace a saved profile. Keep it on your own machine or network, or put your own sign-in in front of it.
+
 It needs [Stockfish](https://stockfishchess.org/download/). If it is not on your PATH, set `STOCKFISH_PATH`; [`.env.example`](.env.example) lists every setting. The API describes itself at <http://localhost:8000/docs>.
 
 `docker compose up --build` starts the web app on port 8080 with the API behind it.
@@ -166,6 +168,7 @@ Checkmate is released under the [GNU Affero General Public License v3.0](LICENSE
 - The engine is [Stockfish](https://stockfishchess.org), GNU GPL v3, in its browser build [stockfish.js](https://github.com/nmrugg/stockfish.js).
 - Opening names come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), in the public domain.
 - The typeface is Archivo, under the SIL Open Font License.
+- The full list is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - The pieces, badges and sounds were drawn and written for this project.
 
 Checkmate is not affiliated with chess.com or Lichess.
