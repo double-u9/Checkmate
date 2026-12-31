@@ -4,7 +4,7 @@ import { replay, type Colour, type Result } from './duel';
 
 export interface Player { name: string; rating?: number }
 export interface Table {
-  /** The other player's id, for the record between the two. */ rival?: string; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
+  /** The other player's id, for the record between the two. */ rival?: string; stake?: number; /** How many friends are looking on. */ eyes?: number; /** You are one of them. */ watching?: boolean; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
   /** Moves as from-to squares. */
   line: string[];
   clock: Record<Colour, number>; since: number | null; base: number; inc: number;

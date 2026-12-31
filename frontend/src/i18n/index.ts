@@ -8,9 +8,9 @@ let lang: Lang = 'en';
 export const setLang = (l: Lang) => { lang = l; };
 export const isArabic = () => lang === 'ar';
 
-const PLURAL: Record<string, [one: string, two: string, few: string]> = { 'نقلة': ['نقلة واحدة', 'نقلتين', 'نقلات'], 'لعبة': ['لعبة واحدة', 'لعبتان', 'ألعاب'] };
+const PLURAL: Record<string, [one: string, two: string, few: string]> = { 'نقلة': ['نقلة واحدة', 'نقلتين', 'نقلات'], 'لعبة': ['لعبة واحدة', 'لعبتان', 'ألعاب'], 'نقطة': ['نقطة واحدة', 'نقطتين', 'نقاط'] };
 /** Arabic counts one, two, a few and many in different words. */
-export const counted = (text: string) => text.replace(/(\d+) (نقلة|لعبة)/g, (s, n, noun) => { const [one, two, few] = PLURAL[noun], k = n % 100; return n === '1' ? one : n === '2' ? two : k >= 3 && k <= 10 ? `${n} ${few}` : s; });
+export const counted = (text: string) => text.replace(/(\d+) (نقلة|لعبة|نقطة)/g, (s, n, noun) => { const [one, two, few] = PLURAL[noun], k = n % 100; return n === '1' ? one : n === '2' ? two : k >= 3 && k <= 10 ? `${n} ${few}` : s; });
 
 /** The text in the language of the app, or the same text when there is no translation. */
 export function tr(text: string): string {

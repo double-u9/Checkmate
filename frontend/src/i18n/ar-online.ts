@@ -9,6 +9,21 @@ You are the first one here.|أنت أول الحاضرين.
 Open in another tab|مفتوح في تبويب آخر
 Online play runs in one tab at a time.|يعمل اللعب الأونلاين في تبويب واحد فقط.
 Play here instead|العب هنا
+Finding the game|نبحث عن اللعبة
+It shows here as soon as the player who sent the link is online.|تظهر هنا فور دخول اللاعب الذي أرسل الرابط.
+points on the table, just for fun|نقطة على الطاولة، للمتعة فقط
+Points on a game with a friend. You have|نقاط على لعبتك مع صديق. رصيدك
+None|بلا
+# watching|المشاهدون: #
+# points on the table|على الطاولة # نقطة
+Join|انضم
+Review together|راجعا معاً
+Let friends watch|دع أصدقاءك يشاهدون
+Watch my chess game live:|شاهد لعبتي مباشرة:
+Whoever has this link can watch|كل من لديه هذا الرابط يمكنه المشاهدة
+Link for watching|رابط المشاهدة
+You are watching. The players see how many friends look on, and nothing else.|أنت تشاهد. يرى اللاعبان عدد المشاهدين فقط.
+Go alone|أكمل وحدك
 Where to play|مكان اللعب
 Lichess players|لاعبو Lichess
 Clock, minutes + seconds per move|الساعة: دقائق + ثوانٍ لكل نقلة
@@ -115,6 +130,12 @@ Lichess asks for a pause. Try again in a minute.|يطلب Lichess التمهّل
 Lichess did not accept that.|لم يقبل Lichess ذلك.
 `;
 export const LINES_ONLINE: [RegExp, string][] = [
+  [/^, for (\d+) points$/, '، على $1 نقطة'],
+  [/^(\+|-)?(\d+) points, now (\d+)$/, '\u2066$1$2\u2069 نقطة، ورصيدك $3'],
+  [/^(.+) is looking through the game$/, '\u2068$1\u2069 يراجع اللعبة'],
+  [/^You and (.+), on the same move$/, 'أنت و\u2068$1\u2069 على النقلة نفسها'],
+  [/^Waiting for (.+) to join$/, 'ننتظر انضمام \u2068$1\u2069'],
+  [/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/, 'فاز \u2068$1\u2069 @2'],
   [/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/, '@1 @2'],
   [/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/, '@1 @2، بعد $3 نقلة ضد \u2068$4\u2069.'],
   [/^(.+) is thinking…$/, '\u2068$1\u2069 يفكر…'],

@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
 export type Colour = 'w' | 'b';
 export type Ending = 'mate' | 'stalemate' | 'repetition' | 'material' | 'fifty' | 'resign' | 'time' | 'agreed' | 'left' | 'aborted';
 export interface Result { won: Colour | null; by: Ending }
-export interface Terms { base: number; inc: number; first: Colour }
+export interface Terms { base: number; inc: number; first: Colour; /** Points for fun, from the loser to the winner. */ stake?: number }
 /** What travels. g: game number, m: moves, c: clocks, d: draw offered at, e: draw declined at, x: wants a rematch, s: reaction. */
 export interface Snap { g: number; m: string; c: [number, number]; r?: Result; d?: number; e?: number; x?: 1; s?: [number, number]; n: string }
 export interface DuelState {
