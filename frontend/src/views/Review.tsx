@@ -325,7 +325,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
       {slow && move && <SlowMate move={move} flipped={flipped} onClose={() => setSlow(false)} />}
       {film && <Film game={game} review={review} flipped={flipped} onClose={() => setFilm(false)} />}
       {reel && <ReelView game={game} review={review} onClose={() => setReel(false)} />}
-      {share && <ShareSheet game={game} review={review} ply={ply} onClose={() => setShare(false)} />}
+      {share && <ShareSheet game={game} review={review} ply={ply} flipped={flipped} onClose={() => setShare(false)} />}
     </div>
   );
 }

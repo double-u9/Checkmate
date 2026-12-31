@@ -21,16 +21,17 @@ import { open } from './Home';
 
 const START = new Chess().fen();
 
-export function BoardView({ start }: { start?: string }) {
+export function BoardView({ start: given }: { start?: string }) {
+  const editing = given?.startsWith('edit/'), start = editing ? given!.slice(5) : given;
   const valid = useMemo(() => { if (!start) return START; try { return new Chess(start).fen(); } catch { return null; } }, [start]);
   const [kept, setKept] = useKept(`board:${start ?? ''}`, { root: valid ?? START, line: [] as string[], at: 0 });
   const { root, line, at } = kept;
   const [flipped, setFlipped] = useKept(`board:${start ?? ''}:flip`, false);
-  const [edit, setEdit] = useState<{ squares: string[]; turn: 'w' | 'b'; castling: string } | null>(null);
+  const [edit, setEdit] = useState<{ squares: string[]; turn: 'w' | 'b'; castling: string } | null>(() => (editing && start ? { squares: parseBoard(start), turn: start.split(' ')[1] === 'b' ? 'b' : 'w', castling: (start.split(' ')[2] ?? '').replace('-', '') } : null));
   const [radar, setRadar] = useState(false);
   const [heat, setHeat] = useState(false);
   const [on, setOn] = useState(true);
-  const [error, setError] = useState(valid ? '' : 'That position could not be read, so this is the starting position.');
+  const [error, setError] = useState(valid || editing ? '' : 'That position could not be read, so this is the starting position.');
   const [found, setFound] = useState<Analysis | null>(null);
   const [opening, setOpening] = useState('');
   const [copied, setCopied] = useState(false);

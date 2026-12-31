@@ -22,6 +22,15 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+  // Another app on the phone shares pictures with this one. They wait here until the page takes them, and go nowhere else.
+  if (e.request.method === 'POST' && url.pathname === new URL('share', registration.scope).pathname) {
+    e.respondWith(e.request.formData().then(async (form) => {
+      const c = await caches.open('checkmate.shared');
+      await Promise.all(form.getAll('pictures').map((f, i) => c.put(new URL('shared/' + i, registration.scope), new Response(f))));
+      return Response.redirect(new URL('./#/scan/shared', registration.scope).href, 303);
+    }).catch(() => Response.redirect(registration.scope, 303)));
+    return;
+  }
   if (e.request.method !== 'GET' || !url.href.startsWith(registration.scope)) return;
   // The page itself comes from the network when there is one, so an update shows at the next visit.
   if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match(HOME)));

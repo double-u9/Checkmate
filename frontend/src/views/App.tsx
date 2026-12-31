@@ -128,7 +128,7 @@ export function App() {
               : view === 'me' ? <MeView />
               : view === 'tower' ? <TowerView floor={arg || undefined} />
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
-                : view === 'scan' ? <ScanView />
+                : view === 'scan' ? <ScanView shared={arg === 'shared'} />
                   : view === 'scout' ? <ScoutView />
                     : <Home />}
       </main>
