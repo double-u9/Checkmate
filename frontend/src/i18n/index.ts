@@ -1,7 +1,9 @@
-import { AR, LINES } from './ar';
+import { AR, LINES as BASE } from './ar';
+import { AR_ONLINE, LINES_ONLINE } from './ar-online';
 
 export type Lang = 'en' | 'ar';
-const words = new Map(AR.trim().split('\n').map((l) => l.split('|') as [string, string]));
+const LINES = [...LINES_ONLINE, ...BASE];
+const words = new Map(`${AR_ONLINE.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
 let lang: Lang = 'en';
 export const setLang = (l: Lang) => { lang = l; };
 export const isArabic = () => lang === 'ar';

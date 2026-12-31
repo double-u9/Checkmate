@@ -36,6 +36,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Retry** | Go back to each mistake and find the better move on the board, with a hint if you want one. |
 | **Scan** | Turn a screenshot or a photo of a board diagram into a position you can analyse or play. |
 | **Play** | Six levels, from Pawn to King. One tap reviews the game afterwards. |
+| **Online** | Play a friend by link (one tap to WhatsApp), challenge anyone who is on the site by name, or let it find an opponent. Clocks, reactions, draws, rematch and a record between you and each friend. A dropped connection or a reload picks the game up again. Sign in with Lichess to play its players on this board. No engine help during a game. |
 | **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
 | **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board look, motion, sound and review strength. Move explanations are in English for now. |
 | **Film and poster** | Watch a game play itself with its best moments, or save a picture of the result. A share link carries the whole game inside it. |
@@ -131,6 +132,8 @@ flowchart LR
 
 Every step in this picture runs on your device.
 
+Online play needs no server of its own. Two browsers pass signed, encrypted notes through public [Nostr](https://nostr.com) relays, and each one keeps the full game and checks every move by the rules. Players never see each other's internet address. In the hall, your name and the clock you want are public. There is no referee, so the clocks are kept by the two players' own devices. Lichess games go through its [Board API](https://lichess.org/api) and stay under its rules.
+
 | Part | Built with |
 | --- | --- |
 | Web app | Next.js 16 exported to plain files, React 19, TypeScript, chess.js |
@@ -165,4 +168,4 @@ Checkmate is released under the [GNU Affero General Public License v3.0](LICENSE
 - The typeface is Archivo, under the SIL Open Font License.
 - The pieces, badges and sounds were drawn and written for this project.
 
-Checkmate is not connected to chess.com or Lichess.
+Checkmate is not affiliated with chess.com or Lichess.

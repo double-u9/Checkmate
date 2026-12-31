@@ -1,0 +1,133 @@
+/** The online section in Arabic. Same form as ar.ts. */
+export const AR_ONLINE = `
+Online|أونلاين
+Play people|العب ضد الناس
+Connecting…|جارٍ الاتصال…
+You are the first one here.|أنت أول الحاضرين.
+# player is here now|لاعب واحد هنا الآن
+# players are here now|عدد الحاضرين الآن: #
+Open in another tab|مفتوح في تبويب آخر
+Online play runs in one tab at a time.|يعمل اللعب الأونلاين في تبويب واحد فقط.
+Play here instead|العب هنا
+Where to play|مكان اللعب
+Lichess players|لاعبو Lichess
+Clock, minutes + seconds per move|الساعة: دقائق + ثوانٍ لكل نقلة
+Your name at the table|اسمك على الطاولة
+Find an opponent|ابحث عن خصم
+Find an opponent, 10+0|ابحث عن خصم، 10+0
+Challenge a friend|تحدَّ صديقاً
+Who is here|الحاضرون الآن
+Find a player|ابحث عن لاعب
+Challenge|تحدَّ
+Playing|يلعب الآن
+Not here now|غير موجود الآن
+No player with that name is here now.|لا يوجد لاعب بهذا الاسم الآن.
+Nobody else is here right now. Send a friend a link, or try Lichess players.|لا أحد هنا الآن. أرسل رابطاً لصديق، أو جرّب لاعبي Lichess.
+Nobody else is here yet. Send a friend a link, or try Lichess players.|لم يحضر أحد بعد. أرسل رابطاً لصديق، أو جرّب لاعبي Lichess.
+You sit down together the moment someone picks the same clock.|تبدأ اللعبة فور أن يختار أحد الساعة نفسها.
+Paste a friend's link|الصق رابط صديقك
+Join|انضم
+Your name and the clock you pick are public while you are here. Games are locked: only the two players can read them.|اسمك والساعة التي تختارها ظاهران للجميع ما دمت هنا. أما الألعاب فمشفّرة، ولا يقرؤها إلا اللاعبان.
+Looking for an opponent|نبحث عن خصم
+Looking on Lichess|نبحث في Lichess
+Stop|توقف
+Found someone…|وجدنا خصماً…
+Take it back|اسحب التحدي
+I challenge you to a game of chess. Tap to sit down:|أتحداك بلعبة شطرنج. اضغط الرابط واجلس على الطاولة:
+The other seat is waiting|المقعد الثاني ينتظر
+Send on WhatsApp|أرسل على واتساب
+Copy the link|انسخ الرابط
+Copied|تم النسخ
+Share|مشاركة
+Link to the game|رابط اللعبة
+You can switch to WhatsApp and come back. Keep this page open.|يمكنك الذهاب إلى واتساب والعودة. لا تغلق هذه الصفحة.
+Cancel|إلغاء
+Sitting down…|جارٍ الجلوس…
+A friend challenges you|صديقك يتحداك
+Sit down and play|اجلس والعب
+No account needed. Moves travel locked, and your friend never sees your internet address.|لا تحتاج إلى حساب. النقلات مشفّرة، وصديقك لا يرى عنوانك على الإنترنت.
+No answer yet. Your friend must have the page open.|لا رد بعد. يجب أن تكون الصفحة مفتوحة عند صديقك.
+Waiting for your friend.|ننتظر صديقك.
+Not now|ليس الآن
+Real opponents, day and night|خصوم حقيقيون، ليلاً ونهاراً
+Sign in with a free Lichess account to be matched with its players, find anyone by name and challenge them, on this board.|سجّل الدخول بحساب Lichess مجاني لتلعب مع لاعبيه، وتبحث عن أي لاعب باسمه وتتحداه، على هذه الرقعة.
+Sign in with Lichess|الدخول عبر Lichess
+You sign in on Lichess's own page. It asks you to allow one thing: playing games. The sign-in stays in this browser, and Lichess's rules apply there: no engine help.|تسجّل الدخول في صفحة Lichess نفسها، وتطلب منك إذناً واحداً: لعب الألعاب. يبقى الدخول محفوظاً في هذا المتصفح، وتسري هناك قواعد Lichess: لا مساعدة من المحرك.
+Rated game|لعبة مصنّفة
+Sign out of Lichess|الخروج من Lichess
+Rapid #|سريع #
+Lichess matches strangers from other apps at 10+0 and slower. A player you name can be challenged at 3+2 and up.|البحث عن خصم في Lichess متاح من التطبيقات الأخرى عند 10+0 وأبطأ. ويمكنك تحدي لاعب محدد عند 3+2 فما فوق.
+Find a Lichess player|ابحث عن لاعب في Lichess
+At least 4 letters|4 أحرف على الأقل
+No Lichess player with that name.|لا يوجد لاعب في Lichess بهذا الاسم.
+Your online game is running. Back to the table|لعبتك الأونلاين مستمرة. ارجع إلى الطاولة
+A challenge|تحدٍّ
+Accept|اقبل
+Decline|ارفض
+Finish your game first|أكمل لعبتك أولاً
+The engine and the review stay closed while you play a person, so that the game stays fair.|المحرك والمراجعة مغلقان ما دمت تلعب ضد شخص، حتى تبقى اللعبة عادلة.
+Back to the table|ارجع إلى الطاولة
+You|أنت
+Your move|دورك
+You are in check|أنت في كش
+Connection lost|انقطع الاتصال
+Your connection dropped. The game goes on when it returns.|انقطع اتصالك. تكمل اللعبة عند عودته.
+A move that breaks the rules was refused.|رُفضت نقلة تخالف القواعد.
+Claim the win|خذ الفوز
+Rematch|إعادة المباراة
+Rematch asked|طُلبت الإعادة
+Leave the table|غادر الطاولة
+The game was called off|أُلغيت اللعبة
+The game was called off.|أُلغيت اللعبة.
+Call it off|ألغِ اللعبة
+Tap again to resign|اضغط ثانيةً للاستسلام
+Offer draw|اعرض التعادل
+Draw offered|عُرض التعادل
+React|ردّ فعل
+Good luck|بالتوفيق
+Beautiful|جميلة
+Did not see that|لم أرَها
+Ouch|آخ
+Let me think|دعني أفكر
+Good game|لعبة حلوة
+See this game on Lichess|شاهد اللعبة في Lichess
+Hints, ratings and the review stay closed until the game ends.|التلميحات والتقييمات والمراجعة مغلقة حتى تنتهي اللعبة.
+You won|فزت
+You lost|خسرت
+A draw|تعادل
+by checkmate|بالكش مات
+by stalemate|بالخنق
+by repetition|بالتكرار
+not enough pieces to mate|لأن القطع لا تكفي للمات
+by the fifty-move rule|بقاعدة الخمسين نقلة
+by resignation|بالاستسلام
+on time|بانتهاء الوقت
+by agreement|بالاتفاق
+the other player left|بمغادرة أحد اللاعبين
+That code is not complete. Paste the whole link.|الرمز غير كامل. الصق الرابط كله.
+This is your own link. Send it to a friend.|هذا رابطك أنت. أرسله إلى صديق.
+Someone else already took this seat. Ask for a new link.|جلس شخص آخر في هذا المقعد. اطلب رابطاً جديداً.
+Lichess did not sign you in. Try again.|لم يكتمل الدخول عبر Lichess. حاول ثانيةً.
+Lichess could not be reached. Try again.|تعذّر الوصول إلى Lichess. حاول ثانيةً.
+Lichess could not be reached. Check your connection.|تعذّر الوصول إلى Lichess. تحقق من اتصالك.
+Lichess signed you out. Sign in again.|انتهى دخولك إلى Lichess. سجّل الدخول ثانيةً.
+Lichess asks for a pause. Try again in a minute.|يطلب Lichess التمهّل. حاول بعد دقيقة.
+Lichess did not accept that.|لم يقبل Lichess ذلك.
+`;
+export const LINES_ONLINE: [RegExp, string][] = [
+  [/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/, '@1 @2'],
+  [/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/, '@1 @2، بعد $3 نقلة ضد \u2068$4\u2069.'],
+  [/^(.+) is thinking…$/, '\u2068$1\u2069 يفكر…'],
+  [/^(.+) offers a draw$/, '\u2068$1\u2069 يعرض التعادل'],
+  [/^(.+) wants a rematch$/, '\u2068$1\u2069 يريد إعادة المباراة'],
+  [/^(.+) challenges you$/, '\u2068$1\u2069 يتحداك'],
+  [/^(.+) did not answer\.$/, 'لم يرد \u2068$1\u2069.'],
+  [/^(.+) said not now\.$/, 'قال \u2068$1\u2069: ليس الآن.'],
+  [/^(.+) has been gone for a while\.$/, 'غاب \u2068$1\u2069 منذ مدة.'],
+  [/^Waiting for (.+) to come back\.$/, 'ننتظر عودة \u2068$1\u2069.'],
+  [/^Waiting for (.+)$/, 'ننتظر \u2068$1\u2069'],
+  [/^Send the link to a friend\. The game starts by itself when they sit down, $/, 'أرسل الرابط إلى صديق. تبدأ اللعبة وحدها عندما يجلس، '],
+  [/^Clock of (.+)$/, 'ساعة \u2068$1\u2069'],
+  [/^Online game against (.+)$/, 'لعبة أونلاين ضد \u2068$1\u2069'],
+  [/^Won (\d+), lost (\d+), drawn (\d+)$/, 'فوز $1، خسارة $2، تعادل $3'],
+];
