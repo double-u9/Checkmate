@@ -20,13 +20,14 @@ import { ScanView } from './Scan';
 import { ScoutView } from './Scout';
 import { MeView } from './Me';
 import { TowerView } from './Tower';
+import { OpeningsView } from './Openings';
 import { YearView } from './Year';
 import { TermsView } from '@/ui/Terms';
 import { TrainView } from './Train';
 
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me', 'year'] },
-  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms', 'openings'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
@@ -128,6 +129,7 @@ export function App() {
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
               : view === 'train' ? <TrainView what={arg || undefined} key={arg} />
               : view === 'me' ? <MeView />
+              : view === 'openings' ? <OpeningsView what={arg} key={arg} />
               : view === 'terms' ? <TermsView />
               : view === 'year' ? <YearView year={arg} key={arg} />
               : view === 'tower' ? <TowerView floor={arg || undefined} />

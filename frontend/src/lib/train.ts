@@ -5,7 +5,7 @@ import { Chess } from 'chess.js';
 import { dayOf, fromStored, type Memory, type Puzzle, type Stored } from '@/core/puzzles';
 import type { DrillData } from '@/core/drills';
 import { reviewGame, toMoves } from '@/core/review';
-import type { ReviewedMove } from '@/core/types';
+import type { ReviewedMove, Side } from '@/core/types';
 import { BASE_PATH, JUDGE } from './engine';
 
 export interface Progress {
@@ -22,6 +22,8 @@ export interface Progress {
   solved: number;
   /** How many were solved on the latest day. */
   tally: { day: number; n: number };
+  /** Opening lines of your own making. */
+  own?: { side: Side; name: string; moves: string[] }[];
   /** Floors of the tower won, with their stars. */
   tower: Record<string, number>;
 }

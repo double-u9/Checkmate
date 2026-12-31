@@ -1,5 +1,5 @@
 import * as R from 'react/jsx-dev-runtime';
-import { speak } from './index';
+import { speak } from './index.ts';
 
 export type { JSX } from 'react';
 export const Fragment = R.Fragment;
