@@ -6,6 +6,7 @@ import { play } from '@/lib/sound';
 import { AWAY, Duel, GONE, replay, type Colour, type DuelState, type Snap, type Terms } from './duel';
 import * as li from './lichess';
 import { hex, Lock, myId, shared, wire, type Note } from './nostr';
+import { Daily, listenDaily, loadDaily, saveDaily, dailyTag } from './daily';
 import type { Driver, Table } from './table';
 
 export const TIMES = ['1+0', '3+2', '5+0', '10+0', '15+10'];
@@ -22,13 +23,13 @@ export interface Online {
   invite: { code: string; tc: string; stake: number } | null; joining: { code: string; at: number } | null;
   out: { to: string; name: string; tc: string; ch: string; stake?: number } | null; inbox: Ask | null; note: string;
   purse: number; won: number; together: Together | null; watch: { code: string; names: string[] } | null;
-  table: Table | null; foes: Record<string, Score>;
+  daily: Table[]; table: Table | null; foes: Record<string, Score>;
   lichess: { in: boolean; me: li.Me | null; busy: boolean };
 }
 const NAMES = ['Red Knight', 'Black Rook', 'White Bishop', 'Iron Pawn', 'Paper King', 'Night Queen'];
 const clean = (s: string) => s.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 18);
 const secs = (tc: string) => { const [m, i] = tc.split('+').map(Number); return { base: m * 60, inc: i }; };
-const START: Online = { open: false, elsewhere: false, up: 0, round: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', purse: 1000, won: 0, together: null, watch: null, table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
+const START: Online = { open: false, elsewhere: false, up: 0, round: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', purse: 1000, won: 0, together: null, watch: null, daily: [], table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
 
 let state = START;
 const subs = new Set<() => void>();
@@ -48,7 +49,7 @@ function refresh() {
   if (t.over && !t.watching && !told.has(t.key)) {
     told.add(t.key);
     if (t.via === 'checkmate' && t.over.by !== 'aborted' && was?.key === t.key && !was.over) {
-      const id = (driver as Friend).peer, foe = t.names[t.me === 'w' ? 'b' : 'w'].name, old = state.foes[id] ?? { w: 0, l: 0, d: 0 };
+      const id = t.rival!, foe = t.names[t.me === 'w' ? 'b' : 'w'].name, old = state.foes[id] ?? { w: 0, l: 0, d: 0 };
       const k = t.over.won === null ? 'd' : t.over.won === t.me ? 'w' : 'l';
       const foes = { ...state.foes, [id]: { ...old, name: foe, at: Date.now(), [k]: old[k] + 1 } };
       try { localStorage.setItem(FOES, JSON.stringify(foes)); } catch { /* this visit only */ } set({ foes });
@@ -135,6 +136,7 @@ export function invite(tc: string, stake = 0) {
 }
 export function join(raw: string) {
   const [head, tail] = raw.trim().toLowerCase().split('/').pop()!.split('-'), code = head.replace(/[^a-z0-9]/g, '');
+  if (tail === 'day') { joinDaily(`${code}-day`); return; }
   if (code.length !== 12) { set({ note: 'That code is not complete. Paste the whole link.' }); return; }
   if (state.invite?.code === code) { set({ note: 'This is your own link. Send it to a friend.' }); return; }
   shut(); stopSeek(); waiting = new Friend({ room: code, host: false, stake: stakeOf(tail) }); set({ joining: { code, at: Date.now() }, note: '' });
@@ -146,7 +148,30 @@ export function leaveTable() {
   keep('online:seat', null); keep('online:invite', null); set({ table: null, together: null, won: 0, note: '' }); presence(true);
 }
 
-const playing = () => !!state.table && !state.table.over && !state.table.watching;
+const playing = () => !!state.table && !state.table.over && !state.table.watching && !state.table.daily;
+
+/* One move a day */
+let days: Daily[] = [], deaf = () => undefined as void;
+function daysChanged(d?: Daily) {
+  saveDaily(days.map((x) => x.data()));
+  set({ daily: days.map((x) => x.table()) });
+  if (d && d === driver) refresh();
+  const n = days.filter((x) => x.mine).length; try { void (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch(() => undefined); } catch { /* no badge here */ }
+}
+function follow() {
+  deaf(); deaf = listenDaily(days.map((d) => d.code), (tag, n) => { const d = days.find((x) => dailyTag(x.code) === tag); if (!d) return; const was = d.duel.s.line.length; void d.hear(n).then(() => { if (d.duel.s.line.length > was && d !== driver) { play('move'); buzz(40); } }); });
+}
+const addDaily = (g: ConstructorParameters<typeof Daily>[0]) => { const d: Daily = new Daily(g, () => state.name, () => daysChanged(d)); days = [d, ...days]; return d; };
+export const dailyLink = (code: string) => `${location.origin}${location.pathname}#/online/${code}-day`;
+export const isDaily = (code: string) => code.endsWith('-day');
+export function inviteDaily() { const d = addDaily({ code: newCode(), host: true, peer: '', sent: false, made: Date.now() }); follow(); d.open(); daysChanged(); openDaily(d.code); }
+export function joinDaily(raw: string) {
+  const code = raw.split('-')[0]; if (!/^[a-z0-9]{12}$/.test(code)) { set({ note: 'That code is not complete. Paste the whole link.' }); return; }
+  if (!days.some((d) => d.code === code)) { const d = addDaily({ code, host: false, peer: '', sent: false, made: Date.now() }); follow(); d.open(); }
+  daysChanged(); openDaily(code);
+}
+export function openDaily(code: string) { const d = days.find((x) => x.code === code); if (!d || playing()) return; shut(); if (driver && driver !== d) driver.leave(); driver = d; set({ note: '', invite: null, joining: null, together: null }); refresh(); if (location.hash !== '#/online') location.hash = '#/online'; }
+export function dropDaily(code: string) { days = days.filter((d) => d.code !== code); if (driver instanceof Daily && driver.code === code) { driver = null; set({ table: null }); } follow(); daysChanged(); }
 
 /* Looking at the finished game together */
 export function together(ply: number) { const t = state.table; if (!t?.over || !(driver instanceof Friend)) return; driver.look(ply); if (!state.together?.mine) set({ together: { ply, at: 0, here: false, ...state.together, key: t.key, mine: true } }); }
@@ -310,7 +335,7 @@ export function enter(steal = false) {
   void navigator.locks.request('checkmate-online', steal ? { steal } : { ifAvailable: true }, (lock) => {
     if (!lock) { set({ open: false, elsewhere: true }); return; }
     begin(); return new Promise<void>(() => undefined);
-  }).catch(() => { stage?.stop(); stage = null; shut(); driver?.leave(); driver = null; clearInterval(beat); wire.stop(); hush?.(); hush = null; set({ ...START, elsewhere: true }); });
+  }).catch(() => { stage?.stop(); stage = null; shut(); driver?.leave(); driver = null; clearInterval(beat); days = []; wire.stop(); hush?.(); hush = null; set({ ...START, elsewhere: true }); });
 }
 let beat: ReturnType<typeof setInterval>;
 const bye = () => presence(false, true);
@@ -328,10 +353,11 @@ function begin() {
   if (s?.duel && s.duel.over) keep('online:seat', null);
   if (s?.duel && !s.duel.over) { waiting = new Friend({ ...s, from: s.duel }); const w = recall<string>('online:stage'); if (w) openStage(w); }
   else if (i && Date.now() - i.at < 3_600_000) { waiting = new Friend({ room: i.code, host: true, terms: { ...secs(i.tc), first: 'w', stake: i.stake }, seat: i.seat }); set({ invite: { code: i.code, tc: i.tc, stake: i.stake ?? 0 } }); }
+  days = []; for (const g of loadDaily().reverse()) addDaily(g); follow(); days.forEach((d) => d.open()); daysChanged();
   void lichessOn();
 }
 /** On every page load: finish a Lichess sign-in, and pick up a game that a reload interrupted. */
 export function wakeUp() {
   if (li.returning()) void li.finishSignIn().then((ok) => { enter(); if (ok) void lichessOn(); else set({ note: 'Lichess did not sign you in. Try again.' }); }).catch(() => { enter(); set({ note: 'Lichess could not be reached. Try again.' }); });
-  else { const d = recall<Saved>('online:seat')?.duel; if (d && !d.over) enter(); }
+  else { const d = recall<Saved>('online:seat')?.duel; if ((d && !d.over) || loadDaily().some((g) => !g.duel.over)) enter(); }
 }

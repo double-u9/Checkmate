@@ -1,11 +1,14 @@
 'use client';
-import { Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
+import { CalendarDays, Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { tr } from '@/i18n';
 import { go } from '@/lib/route';
 import { search, signIn, type Found } from '@/lib/online/lichess';
-import { ask, cancel, enter, leaveTable, seat, STAKES, stakeIn, watchGame, invite, join, lichessAsk, lichessOff, linkOf, rename, reply, settleName, startLichessSeek, startSeek, stopSeek, TIMES, unask, useOnline, type Person } from '@/lib/online/online';
+import { ask, cancel, enter, inviteDaily, isDaily, openDaily, leaveTable, seat, STAKES, stakeIn, watchGame, invite, join, lichessAsk, lichessOff, linkOf, rename, reply, settleName, startLichessSeek, startSeek, stopSeek, TIMES, unask, useOnline, type Person } from '@/lib/online/online';
 import { useKept } from '@/lib/keep';
+import { replay } from '@/lib/online/duel';
+import { showClock, type Table } from '@/lib/online/table';
+import { MiniBoard } from './MiniBoard';
 import { Piece } from '@/ui/Badge';
 import { LiveTable } from './LiveTable';
 import '@/app/online.css';
@@ -54,13 +57,14 @@ function Invite({ code, tc, stake }: { code: string; tc: string; stake: number }
   );
 }
 function Join({ code }: { code: string }) {
-  const { joining, note, up } = useOnline(), stake = stakeIn(code);
+  const { joining, note, up } = useOnline(), stake = stakeIn(code), day = isDaily(code);
   const [late, setLate] = useState(false);
   useEffect(() => { if (!joining) return; const t = setTimeout(() => setLate(true), 15_000); return () => clearTimeout(t); }, [joining]);
   return (
     <section className="duel-card waiting" aria-live="polite">
       <div className="chairs" data-both={!!joining || undefined} aria-hidden><span><Piece code="K" /></span><i /><span className={joining ? '' : 'empty'}><Piece code="k" /></span></div>
-      <h1>{joining ? 'Sitting down…' : 'A friend challenges you'}</h1>
+      <h1>{joining ? 'Sitting down…' : day ? 'A game at one move a day' : 'A friend challenges you'}</h1>
+      {day && <p>You play White and move first. After that each of you has a day for every move. Nobody has to be here at the same time.</p>}
       {note && <p className="error" role="alert">{note}</p>}
       {stake > 0 && <Pot n={stake} />}
       {!joining && <><NameField /><button className="btn red big" onClick={() => { settleName(); join(code); }}><Swords size={20} />Sit down and play</button><p className="dim">No account needed. Moves travel locked, and your friend never sees your internet address.</p></>}
@@ -126,7 +130,8 @@ function Here({ tc, setTc, stake, setStake }: { tc: string; setTc: (v: string) =
   return (
     <>
       <Times value={tc} onChange={setTc} />
-      <div className="go-row"><button className="btn red big" onClick={() => startSeek(tc)}><Radar size={20} />Find an opponent</button><button className="btn big" onClick={() => invite(tc, stake)}><Link2 size={20} />Challenge a friend</button></div>
+      <Days />
+      <div className="go-row"><button className="btn red big" onClick={() => startSeek(tc)}><Radar size={20} />Find an opponent</button><button className="btn big" onClick={() => invite(tc, stake)}><Link2 size={20} />Challenge a friend</button><button className="btn day-btn" onClick={inviteDaily}><CalendarDays size={18} />Play a friend at one move a day</button></div>
       <fieldset className="times stakes"><legend>Points on a game with a friend. You have <bdi>{o.purse}</bdi></legend><div>{STAKES.map((n) => <label key={n} data-off={n > o.purse || undefined}><input type="radio" name="stake" checked={stake === n} disabled={n > o.purse} onChange={() => setStake(n)} /><span>{n || 'None'}</span></label>)}</div></fieldset>
       <NameField />
       <section className="here"><h2>Who is here</h2>
@@ -174,12 +179,21 @@ function Lichess({ tc, setTc }: { tc: string; setTc: (v: string) => void }) {
   );
 }
 
+const yours = (t: Table) => !t.over && !t.waiting && (t.line.length % 2 ? 'b' : 'w') === t.me;
+function Days() {
+  const { daily } = useOnline(); const [now] = useState(() => Date.now());
+  if (!daily.length) return null;
+  const rank = (t: Table) => (yours(t) ? 0 : t.over ? 2 : 1);
+  return <section className="days"><h2>One move a day</h2><ul>{[...daily].sort((a, b) => rank(a) - rank(b)).map((t) => { const foe = t.names[t.me === 'w' ? 'b' : 'w'].name, left = t.since ? t.since + t.base * 1000 - now : 0; return <li key={t.key}><button data-mine={yours(t) || undefined} onClick={() => openDaily(t.code!)}><MiniBoard fen={replay(t.line).fen()} flipped={t.me === 'b'} /><b dir="auto">{t.waiting ? 'Waiting for a friend' : foe}</b><small>{t.over ? 'Finished' : t.waiting ? 'Send the link' : yours(t) ? 'Your move' : 'Their move'}{t.since && !t.over ? <bdi> {showClock(Math.max(0, left))}</bdi> : null}</small></button></li>; })}</ul></section>;
+}
+
 /** Shown over every section: a challenge that arrives, and the way back to a running game. */
 export function OnlineLayer({ here }: { here: boolean }) {
-  const o = useOnline(), i = o.inbox, on = !!o.table && !o.table.over && !o.table.watching;
+  const o = useOnline(), i = o.inbox, on = !!o.table && !o.table.over && !o.table.watching && !o.table.daily, turns = o.daily.filter((t) => yours(t)).length;
   return (
     <>
       {on && !here && <a className="working-on" style={{ ['--done' as string]: 1 }} href="#/online">Your online game is running. Back to the table</a>}
+      {!on && !here && turns > 0 && <a className="working-on" style={{ ['--done' as string]: 1 }} href="#/online">{turns === 1 ? 'It is your move in a daily game' : `It is your move in ${turns} daily games`}</a>}
       {i && !on && <div className="dare" role="alertdialog" aria-label="A challenge"><span aria-hidden><Piece code="n" /></span><div><b>{`${i.from.name} challenges you`}</b><small><bdi>{i.tc}</bdi>{i.stake > 0 && <span>{`, for ${i.stake} points`}</span>}</small></div><button className="btn red" onClick={() => { reply(true); go('online'); }}>Accept</button><button className="btn" onClick={() => reply(false)}>Decline</button></div>}
     </>
   );

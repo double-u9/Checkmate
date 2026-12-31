@@ -4,7 +4,7 @@ import { replay, type Colour, type Result } from './duel';
 
 export interface Player { name: string; rating?: number }
 export interface Table {
-  /** The other player's id, for the record between the two. */ rival?: string; stake?: number; /** How many friends are looking on. */ eyes?: number; /** You are one of them. */ watching?: boolean; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
+  /** The other player's id, for the record between the two. */ rival?: string; /** One move a day. */ daily?: boolean; code?: string; /** The last change is with the relays. */ sent?: boolean; /** Nobody sits opposite yet. */ waiting?: boolean; stake?: number; /** How many friends are looking on. */ eyes?: number; /** You are one of them. */ watching?: boolean; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
   /** Moves as from-to squares. */
   line: string[];
   clock: Record<Colour, number>; since: number | null; base: number; inc: number;
@@ -22,6 +22,7 @@ export const SAY = [['N', 'Good luck'], ['Q', 'Beautiful'], ['B', 'Did not see t
 export const HOW: Record<string, string> = { mate: 'by checkmate', stalemate: 'by stalemate', repetition: 'by repetition', material: 'not enough pieces to mate', fifty: 'by the fifty-move rule', resign: 'by resignation', time: 'on time', agreed: 'by agreement', left: 'the other player left', aborted: 'the game was called off' };
 export const showClock = (ms: number) => {
   const s = Math.max(0, ms) / 1000;
+  if (s >= 3600) return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}h`;
   return s < 10 ? s.toFixed(1) : `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}`;
 };
 export function pgnOf(t: Table): string {

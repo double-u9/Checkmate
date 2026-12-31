@@ -6,9 +6,9 @@ import { Chess } from 'chess.js';
 export type Colour = 'w' | 'b';
 export type Ending = 'mate' | 'stalemate' | 'repetition' | 'material' | 'fifty' | 'resign' | 'time' | 'agreed' | 'left' | 'aborted';
 export interface Result { won: Colour | null; by: Ending }
-export interface Terms { base: number; inc: number; first: Colour; /** Points for fun, from the loser to the winner. */ stake?: number }
+export interface Terms { base: number; inc: number; first: Colour; /** Points for fun, from the loser to the winner. */ stake?: number; /** One move a day: every move gives a whole new day. */ daily?: boolean }
 /** What travels. g: game number, m: moves, c: clocks, d: draw offered at, e: draw declined at, x: wants a rematch, s: reaction. */
-export interface Snap { g: number; m: string; c: [number, number]; r?: Result; d?: number; e?: number; x?: 1; s?: [number, number]; n: string }
+export interface Snap { g: number; m: string; c: [number, number]; /** When the clock of the side to move started. */ at?: number; r?: Result; d?: number; e?: number; x?: 1; s?: [number, number]; n: string }
 export interface DuelState {
   g: number; line: string[]; clock: [number, number]; since: number; over: Result | null;
   offer: number; theirOffer: number; declined: number; theyDeclined: number; again: boolean; theirAgain: boolean;
@@ -66,7 +66,7 @@ export class Duel {
   private set(p: Partial<DuelState>, tell = true) { this.s = { ...this.s, ...p }; if (tell) this.send(); this.changed(); }
   send() {
     const s = this.s; this.lastSent = this.now();
-    this.out({ g: s.g, m: s.line.join(' '), c: s.clock, n: this.name, ...(s.over && { r: s.over }), ...(s.offer && { d: s.offer }), ...(s.declined && { e: s.declined }), ...(s.again && { x: 1 as const }), ...(s.said[0] && { s: s.said }) });
+    this.out({ g: s.g, m: s.line.join(' '), c: s.clock, ...(this.terms.daily && { at: s.since }), n: this.name, ...(s.over && { r: s.over }), ...(s.offer && { d: s.offer }), ...(s.declined && { e: s.declined }), ...(s.again && { x: 1 as const }), ...(s.said[0] && { s: s.said }) });
   }
   private settle(by: Ending, won: Colour | null, tell = true) { if (!this.s.over) this.set({ over: { won, by }, clock: [Math.max(0, this.left('w')), Math.max(0, this.left('b'))] }, tell); }
 
@@ -75,9 +75,9 @@ export class Duel {
     const c = replay(this.s.line);
     let m; try { m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return false; }
     const left = this.left(this.me);
-    if (left <= 0) { this.tick(); return false; }
+    if (left <= 0 && !this.terms.daily) { this.tick(); return false; }
     const clock: [number, number] = [...this.s.clock];
-    clock[at(this.me)] = left + (this.ticking ? this.terms.inc * 1000 : 0);
+    clock[at(this.me)] = this.terms.daily ? this.terms.base * 1000 : left + (this.ticking ? this.terms.inc * 1000 : 0);
     this.set({ line: [...this.s.line, m.from + m.to + (m.promotion ?? '')], clock, since: this.now(), over: natural(c), declined: this.offered === 'theirs' ? this.s.theirOffer : this.s.declined });
     return true;
   }
@@ -85,7 +85,7 @@ export class Duel {
   abort() { if (this.s.line.length < 2) this.settle('aborted', null); }
   offer() { if (this.offered === 'theirs') this.settle('agreed', null); else if (!this.s.over && this.s.line.length > 1) this.set({ offer: this.s.line.length + 1 }); }
   decline() { if (this.offered === 'theirs') this.set({ declined: this.s.theirOffer }); }
-  claim() { if (this.quiet > GONE && this.s.line.length > 1) this.settle('left', this.me); }
+  claim() { if (this.terms.daily) { if (this.ticking && this.turn !== this.me && this.left(this.turn) <= 0) this.settle('time', this.me); return; } if (this.quiet > GONE && this.s.line.length > 1) this.settle('left', this.me); }
   say(what: number) { this.set({ said: [this.s.said[0] + 1, what] }); }
   rematch() { if (this.s.over && !this.s.again) { this.set({ again: true }); if (this.s.theirAgain) this.next(); } }
   private next() { this.set({ ...this.fresh(this.s.g + 1) }); }
@@ -119,8 +119,9 @@ export class Duel {
       try { c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); }
       catch { s.fault = 'refused'; this.nudge(); return this.changed(); }
       const i = at(this.turn), most = s.clock[i] + (this.ticking ? this.terms.inc * 1000 : 0), clock: [number, number] = [...s.clock];
-      clock[i] = Math.max(0, Math.min(most, Number(n.c[i]) || 0));
-      this.s = { ...this.s, line: [...s.line, uci], clock, since: this.now(), over: natural(c), fault: '' };
+      const since = this.terms.daily && Number(n.at) ? Math.min(this.now(), Math.max(s.since, Number(n.at))) : this.now();
+      if (this.terms.daily) clock[i] = this.terms.base * 1000; else clock[i] = Math.max(0, Math.min(most, Number(n.c[i]) || 0));
+      this.s = { ...this.s, line: [...s.line, uci], clock, since, over: natural(c), fault: '' };
     } else if (theirs.length < s.line.length) this.nudge();
     this.s.theirOffer = Number(n.d) || 0;
     if (n.r && JSON.stringify(n.r) !== JSON.stringify(this.s.over) && this.fair(n.r, gap)) {

@@ -24,6 +24,29 @@ Whoever has this link can watch|كل من لديه هذا الرابط يمكن�
 Link for watching|رابط المشاهدة
 You are watching. The players see how many friends look on, and nothing else.|أنت تشاهد. يرى اللاعبان عدد المشاهدين فقط.
 Go alone|أكمل وحدك
+One move a day|نقلة كل يوم
+Play a friend at one move a day|لعبة مع صديق، نقلة كل يوم
+A game at one move a day|لعبة، نقلة كل يوم
+You play White and move first. After that each of you has a day for every move. Nobody has to be here at the same time.|تلعب بالأبيض وتبدأ أنت. بعدها لكل منكما يوم كامل لكل نقلة، ولا يلزم أن تكونا هنا في الوقت نفسه.
+It is your move in a daily game|دورك في لعبة يومية
+It is your move in # daily games|دورك في الألعاب اليومية، وعددها #
+Waiting for a friend|بانتظار صديق
+Finished|انتهت
+Send the link|أرسل الرابط
+Their move|دور الخصم
+Send your friend the link|أرسل الرابط لصديقك
+Your friend|صديقك
+Take it off the list|أزلها من القائمة
+Cancel this game|ألغِ هذه اللعبة
+Back to the hall|ارجع إلى القاعة
+Play it with your own head: no engine and no help from others.|العب بتفكيرك أنت: بلا محرك وبلا مساعدة.
+I challenge you to a game at one move a day. You start:|أتحداك بلعبة شطرنج، نقلة كل يوم. أنت تبدأ:
+It is your move in our game:|دورك في لعبتنا:
+You can close the page. The game waits for your friend.|يمكنك إغلاق الصفحة. اللعبة تنتظر صديقك.
+You have a day for this move.|لديك يوم كامل لهذه النقلة.
+Your move is waiting for them. You can close the page.|نقلتك بانتظار خصمك. يمكنك إغلاق الصفحة.
+Sending your move…|جارٍ إرسال نقلتك…
+Tell them on WhatsApp|أخبره على واتساب
 Where to play|مكان اللعب
 Lichess players|لاعبو Lichess
 Clock, minutes + seconds per move|الساعة: دقائق + ثوانٍ لكل نقلة
@@ -130,6 +153,7 @@ Lichess asks for a pause. Try again in a minute.|يطلب Lichess التمهّل
 Lichess did not accept that.|لم يقبل Lichess ذلك.
 `;
 export const LINES_ONLINE: [RegExp, string][] = [
+  [/^(.+) let the day pass\.$/, 'انقضى يوم \u2068$1\u2069 بلا نقلة.'],
   [/^, for (\d+) points$/, '، على $1 نقطة'],
   [/^(\+|-)?(\d+) points, now (\d+)$/, '\u2066$1$2\u2069 نقطة، ورصيدك $3'],
   [/^(.+) is looking through the game$/, '\u2068$1\u2069 يراجع اللعبة'],
@@ -138,6 +162,7 @@ export const LINES_ONLINE: [RegExp, string][] = [
   [/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/, 'فاز \u2068$1\u2069 @2'],
   [/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/, '@1 @2'],
   [/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/, '@1 @2، بعد $3 نقلة ضد \u2068$4\u2069.'],
+  [/^Waiting for (.+)$/, 'بانتظار \u2068$1\u2069'],
   [/^(.+) is thinking…$/, '\u2068$1\u2069 يفكر…'],
   [/^(.+) offers a draw$/, '\u2068$1\u2069 يعرض التعادل'],
   [/^(.+) wants a rematch$/, '\u2068$1\u2069 يريد إعادة المباراة'],

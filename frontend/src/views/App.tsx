@@ -68,7 +68,7 @@ export function App() {
   if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
   useEffect(() => { if (seen !== null) keep('trail', trail); }, [trail, seen]);
   const job = useJob();
-  const { table } = useOnline(), shut = !!table && !table.over && !table.watching && view !== 'online' && view !== '';
+  const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '';
   useEffect(wakeUp, []);
   const install = useInstall();
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
