@@ -152,8 +152,64 @@ Your own move, from a game of yours|نقلتك أنت، من لعبة لك
 What you do not see is in the fog. The moves are shown when the game ends.|ما لا تراه يغطيه الضباب. تظهر النقلات عند انتهاء اللعبة.
 In the fog|في الضباب
 Against your twin|ضد نسختك
+Design your own pieces|صمم قطعك بنفسك
+Your own pieces|قطعك أنت
+Your pieces on a board|قطعك على الرقعة
+Change the colours, draw a piece with your finger, or use a picture. They appear everywhere in the app.|غيّر الألوان، أو ارسم القطعة بإصبعك، أو ضع صورة. تظهر في التطبيق كله.
+Use my pieces|استخدم قطعي
+Colours|الألوان
+Ours|قطعنا
+Bone and blood|عظم ودم
+Neon|نيون
+Copper and steel|نحاس وفولاذ
+White pieces|القطع البيضاء
+Black pieces|القطع السوداء
+Their outline|حدودها
+The two sides look almost the same. Make one of them lighter.|الطرفان متشابهان جدًا. اجعل أحدهما أفتح.
+One outline is hard to see on its piece.|أحد لوني الحدود لا يكاد يظهر على قطعته.
+Shapes|الأشكال
+Which piece|أي قطعة
+Picture for White|صورة للبيضاء
+Picture for Black|صورة للسوداء
+Back to our shape|ارجع إلى شكلنا
+A picture with a transparent background looks best. It stays in this browser.|الأفضل صورة بخلفية شفافة. تبقى في هذا المتصفح.
+There is no room left in this browser to keep this.|لا توجد مساحة كافية في هذا المتصفح لحفظ هذا.
+This picture is empty.|هذه الصورة فارغة.
+Draw one half, top to bottom|ارسم النصف من فوق لتحت
+Draw the outline|ارسم الحدود
+What you draw|ماذا ترسم
+Shape|شكل
+Line|خط
+Mirror|مرآة
+Stand|قاعدة
+Undo|تراجع
+Choose a video|اختر فيديو
+Stop at the position|أوقفه عند الموضع
+Close the video|أغلق الفيديو
+This browser cannot show this video. Try an MP4.|لا يستطيع هذا المتصفح عرض هذا الفيديو. جرّب ملف MP4.
+One second back|ثانية إلى الوراء
+One second on|ثانية إلى الأمام
+Moment in the video|اللحظة في الفيديو
+Read this moment|اقرأ هذه اللحظة
+The video stays on this device.|يبقى الفيديو على هذا الجهاز.
+This board could not be read.|تعذرت قراءة هذه الرقعة.
+Open in Checkmate|افتحها في كش مات
+Put it on a website|ضعها في موقع
+Copy the code into the page, where the board should stand. The code holds the whole position, so nothing is stored anywhere.|انسخ الكود إلى الصفحة في مكان الرقعة. الكود يحمل اللعبة أو الموضع كاملًا، فلا يُخزن شيء في أي مكان.
+How it will look|شكلها النهائي
+Size|الحجم
+Small|صغير
+Medium|متوسط
+Large|كبير
+Black at the bottom|الأسود في الأسفل
+Code|الكود
+Code copied|نُسخ الكود
+Copy the code|انسخ الكود
+Last move|آخر نقلة
+First move|أول نقلة
 `;
 export const LINES_OPENINGS: [RegExp, string][] = [
+  [/^(King|Queen|Rook|Bishop|Knight|Pawn): draw here$/, '@1: ارسم هنا'],
   [/^Your own move, from your game against (.+)$/, 'نقلتك أنت، من لعبتك ضد \u2068@1\u2069'],
   [/^([a-h][1-8]), in the fog(, can move here)?$/, '\u2066$1\u2069، في الضباب'],
   [/^From (\d+) games of yours: (\d+) of every 100 moves take or give check, and a game lasts (\d+) moves\.$/, 'من ألعابك ($1): $2 من كل 100 نقلة أخذ أو كش، وتمتد اللعبة نحو $3 نقلة.'],

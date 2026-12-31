@@ -17,6 +17,7 @@ import { Board, type Arrow } from '@/ui/Board';
 import { Editor, EMPTY } from '@/ui/Editor';
 import { EvalBar, scoreText } from '@/ui/Eval';
 import { MoveList } from '@/ui/MoveList';
+import { EmbedMaker } from './Embed';
 import { open } from './Home';
 
 const START = new Chess().fen();
@@ -132,6 +133,7 @@ export function BoardView({ start: given }: { start?: string }) {
           {(line.length > 0 || root !== (valid ?? START)) && <button className="btn" onClick={() => setKept({ root: valid ?? START, line: [], at: 0 })}><RotateCcw size={16} />Start again</button>}
           <button className="btn" onClick={() => go(`play/${encodeURIComponent(fen)}`)}><Swords size={16} />Play from here</button>
           <button className="btn" onClick={() => navigator.clipboard.writeText(fen).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => setError('This browser blocked copying.'))}><Copy size={16} />{copied ? 'Copied' : 'Copy FEN'}</button>
+          <EmbedMaker what={encodeURIComponent(fen)} flipped={flipped} />
         </div>
       </div>
     </div>

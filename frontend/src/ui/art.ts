@@ -22,7 +22,22 @@ export const PIECE_DEFS =
   + '<linearGradient id="cm-b" gradientUnits="userSpaceOnUse" x1="38" y1="26" x2="66" y2="40"><stop offset=".5" stop-color="#2B2B30"/><stop offset=".5" stop-color="#121214"/></linearGradient>';
 
 /** Inner markup of a piece in a 100 x 100 box. `code` is a FEN letter. */
+/** A set of your own: other colours, pieces that you drew, or pictures. */
+export interface Drawn { body: string[]; line: string[]; base: boolean }
+export interface PieceArt { wf: string; wl: string; bf: string; bl: string; drawn: Record<string, Drawn>; pictures: Record<string, string> }
+let own: PieceArt | null = null;
+export const setPieceArt = (a: PieceArt | null) => { own = a; };
+export function ownMarkup(a: PieceArt, code: string): string {
+  const k = code.toLowerCase(), white = code !== k, d = a.drawn[k], s = SHAPE[k];
+  if (!s) return '';
+  if (a.pictures[code]) return `<image href="${a.pictures[code]}" x="4" y="4" width="92" height="92"/>`;
+  const fill = white ? a.wf : a.bf, edge = white ? a.wl : a.bl;
+  return `<g fill="${fill}" stroke="${edge}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">`
+    + (d ? `${d.body.map((p) => `<path d="${p}"/>`).join('')}${d.base ? `<path d="${BASE}"/>` : ''}${d.line.map((p) => `<path d="${p}" fill="none"/>`).join('')}</g>`
+      : `<path d="${s.body}"/>${DOTS[k] ?? ''}<path d="${BASE}"/><path d="${s.line}" fill="none" stroke-width="3.200"/></g>${k === 'n' ? `${EYE}fill="${edge}"/>` : ''}`);
+}
 export function pieceMarkup(code: string): string {
+  if (own) return ownMarkup(own, code);
   const k = code.toLowerCase(), white = code !== k;
   const s = SHAPE[k];
   if (!s) return '';

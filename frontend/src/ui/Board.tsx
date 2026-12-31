@@ -3,7 +3,7 @@ import { Chess, type Square } from 'chess.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Rating, Side } from '@/core/types';
 import { PIECE_NAME } from '@/core/board';
-import { isCalm, useSettings } from '@/lib/settings';
+import { isCalm, useSettings, type BoardTheme } from '@/lib/settings';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
 
@@ -29,6 +29,8 @@ interface Props {
   slow?: boolean;
   /** In the fog, the only squares that are shown. */
   sight?: Set<string>;
+  /** A look other than the reader's own. */
+  look?: BoardTheme;
   children?: React.ReactNode;
 }
 
@@ -70,7 +72,7 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, children }: Props) {
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, children }: Props) {
   const { theme, coords, mood: feels } = useSettings();
   const root = useRef<HTMLDivElement>(null);
   const [men, setMen] = useState<Man[]>(() => follow([], fen));
@@ -235,7 +237,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const spot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
 
   return (
-    <div className="board" data-theme={theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
+    <div className="board" data-theme={look ?? theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
       aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
       data-live={interactive || undefined}>

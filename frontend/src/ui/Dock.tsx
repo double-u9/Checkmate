@@ -15,7 +15,7 @@ export function Dock({ sections }: { sections: Section[] }) {
   const [held, setHeld] = useState(false);
   const [glass, setGlass] = useState<'plain' | 'blur'>('blur');
   const current = sections.findIndex((s) => s.current);
-  const links = () => [...nav.current!.querySelectorAll('a')];
+  const links = () => [...(nav.current?.querySelectorAll('a') ?? [])];
 
   const paint = () => {
     const el = nav.current, b = body.current; if (!el) return;

@@ -1,4 +1,5 @@
 'use client';
+import { Brush } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { makeBackup, readBackup } from '@/lib/backup';
 import { levelNow } from '@/lib/level';
@@ -68,6 +69,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية']]} />
         {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
         <Looks />
+        <a className="btn" href="#/pieces" onClick={onClose}><Brush size={18} />Design your own pieces</a>
         <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
         <Choice name="sight" title="Colour" options={[['red', 'Red'], ['blue', 'Blue, for colour blindness']]} />
         <Choice name="hand" title="One hand" options={[['off', 'Off'], ['right', 'Right'], ['left', 'Left']]} note="On a phone, a button near your thumb brings the top of the screen down." />

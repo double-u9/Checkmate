@@ -14,6 +14,8 @@ import { BoardView } from './BoardView';
 import { Home } from './Home';
 import { useOnline, wakeUp } from '@/lib/online/online';
 import { Closed, OnlineLayer, OnlineView, WatchView } from './Online';
+import { EmbedView } from './Embed';
+import { PiecesView } from './Pieces';
 import { PlayView } from './Play';
 import { ReviewView } from './Review';
 import { ScanView } from './Scan';
@@ -30,7 +32,7 @@ const TABS = [
   { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms', 'openings'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
-  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
+  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'pieces'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
 ];
 
@@ -88,7 +90,7 @@ export function App() {
   const [trail, setTrail] = useState<Trail>({ at: {} });
   const [seen, setSeen] = useState<string | null>(null);
   if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
-  useEffect(() => { if (seen !== null) keep('trail', trail); }, [trail, seen]);
+  useEffect(() => { if (seen !== null && !seen.startsWith('embed')) keep('trail', trail); }, [trail, seen]);
   const job = useJob();
   const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '';
   useEffect(wakeUp, []);
@@ -101,6 +103,7 @@ export function App() {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => undefined);
   }, []);
 
+  if (view === 'embed') return <><PieceDefs /><EmbedView what={arg} key={arg} /></>;
   return (
     <>
       <PieceDefs />
@@ -130,6 +133,7 @@ export function App() {
               : view === 'train' ? <TrainView what={arg || undefined} key={arg} />
               : view === 'me' ? <MeView />
               : view === 'openings' ? <OpeningsView what={arg} key={arg} />
+              : view === 'pieces' ? <PiecesView />
               : view === 'terms' ? <TermsView />
               : view === 'year' ? <YearView year={arg} key={arg} />
               : view === 'tower' ? <TowerView floor={arg || undefined} />

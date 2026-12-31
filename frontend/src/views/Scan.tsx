@@ -1,5 +1,5 @@
 'use client';
-import { Camera, Eye, FlipVertical2, HardDrive, Images, Lightbulb, ImageUp, RotateCcw, Search, Swords, Trash2 } from 'lucide-react';
+import { Camera, Eye, FlipVertical2, HardDrive, Images, Lightbulb, ImageUp, RotateCcw, Search, Swords, Trash2, Video } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { fenOf, placementOf, problemWith } from '@/core/position';
@@ -10,6 +10,7 @@ import { go } from '@/lib/route';
 import { addPage, album, dropPage, sharedPictures, thumbOf, type Page } from '@/lib/album';
 import { loadPicture, pictureBefore, pictureNow, Scanner, showPicture, type Picture } from '@/lib/scan';
 import { Dialog } from '@/ui/Dialog';
+import { Frames } from './Frames';
 import { MiniBoard } from './MiniBoard';
 import { Editor, EMPTY } from '@/ui/Editor';
 
@@ -94,10 +95,11 @@ export function ScanView({ shared }: { shared?: boolean }) {
   }, [take]);
   const drop = {
     onDragOver: (e: React.DragEvent) => { e.preventDefault(); setOver(true); }, onDragLeave: () => setOver(false),
-    onDrop: (e: React.DragEvent) => { e.preventDefault(); setOver(false); void many([...e.dataTransfer.files]); },
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); setOver(false); const f = [...e.dataTransfer.files], v = f.find((x) => x.type.startsWith('video/')); if (v) setClip(v); else void many(f); },
   };
   // Before the first picture, the app says what happens to it. The choice opens the camera or the pictures from there.
   const [asked, setAsked] = useState<'photo' | 'file' | null>(null);
+  const [clip, setClip] = useState<File | null>(null);
   const camera = useRef<HTMLInputElement>(null), gallery = useRef<HTMLInputElement>(null);
   const ask = (which: 'photo' | 'file') => (e: React.MouseEvent) => { if (!recall<boolean>('scan:told')) { e.preventDefault(); setAsked(which); } };
   const pickers = (
@@ -114,8 +116,10 @@ export function ScanView({ shared }: { shared?: boolean }) {
       )}
       <label className="btn red file"><Camera size={18} />Take a photo<input ref={camera} onClick={ask('photo')} type="file" accept="image/*" capture="environment" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} /></label>
       <label className="btn file"><ImageUp size={18} />Choose a picture<input ref={gallery} onClick={ask('file')} type="file" accept="image/*" multiple onChange={(e) => { void many([...(e.target.files ?? [])]); e.target.value = ''; }} /></label>
+      <label className="btn file"><Video size={18} />Choose a video<input type="file" accept="video/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setClip(f); e.target.value = ''; }} /></label>
     </>
   );
+  const film = clip && <Frames file={clip} busy={busy} onRead={(b) => void take(b)} onClose={() => setClip(null)} />;
 
   const shelf = (pages.length > 0 || queue) && (
     <section className="shelf album"><h2>Your album</h2>
@@ -132,7 +136,7 @@ export function ScanView({ shared }: { shared?: boolean }) {
 
   if (pic === undefined) return null;
   if (!pic) return (
-    <><div className="scanner" data-over={over || undefined} {...drop}>
+    <>{film}<div className="scanner" data-over={over || undefined} {...drop}>
       <div className="scan-text">
         <h1>Picture to position</h1>
         <p className="lead">Show a board. Get it back ready to analyse.</p>
@@ -152,7 +156,7 @@ export function ScanView({ shared }: { shared?: boolean }) {
   const fen = () => encodeURIComponent(fenOf(board.squares, board.turn, board.castling ?? ''));
   const best = tip?.key === spot && tip.moves[0] ? new Chess(fenOf(board.squares, board.turn, board.castling ?? '')).move(tip.moves[0]).san : '';
   return (
-    <><div className="reader" {...drop}>
+    <>{film}<div className="reader" {...drop}>
       <div className="scan-pic">
         <Picker arrows={tip?.key === spot ? tip.moves : []} flipped={board.flipped} pic={pic} corners={corners} busy={busy} onChange={(c, done) => { setCorners(c); if (done) void read(pic, c); }} />
         <p className={sure ? 'dim' : 'error'} role="status">{busy ? (corners ? 'Reading the pieces…' : 'Looking for the board…') : sure ? 'Grid off? Drag a corner.' : 'The board was hard to find. Drag the four corners onto it.'}</p>

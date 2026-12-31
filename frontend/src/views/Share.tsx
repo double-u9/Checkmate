@@ -2,6 +2,7 @@
 import { Check, Copy, Download, Puzzle, Share2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { GameReview } from '@/core/types';
+import { EmbedMaker } from './Embed';
 import { gameToLink, type Game } from '@/lib/games';
 import { numbered } from '@/core/explain';
 import { tr } from '@/i18n';
@@ -46,6 +47,7 @@ export function ShareSheet({ game, review, ply, flipped, onClose }: { game: Game
           {ply > 0 && <button className="btn" onClick={() => copy('move', gameToLink(game, ply))}>{copied === 'move' ? <Check size={18} /> : <Copy size={18} />}{copied === 'move' ? 'Link copied' : `Copy a link to ${numbered(move!.before, [move!.san])}`}</button>}
           {move?.best && move.rating !== 'book' && move.rating !== 'forced' && <button className="btn" onClick={() => copy('dare', `${tr('Can you find the best move?')} ${location.origin}${location.pathname}#/train/friend/${encodeURIComponent(move.before)}/${move.best!.uci}`)}>{copied === 'dare' ? <Check size={18} /> : <Puzzle size={18} />}{copied === 'dare' ? 'Copied. Send it to a friend.' : 'Dare a friend with this position'}</button>}
           <button className="btn" onClick={() => copy('pgn', game.pgn)}>{copied === 'pgn' ? <Check size={18} /> : <Copy size={18} />}{copied === 'pgn' ? 'PGN copied' : 'Copy the PGN'}</button>
+          <EmbedMaker what={gameToLink(game, ply).split('#/')[1]} flipped={flipped} />
           {copied === 'failed' && <p role="alert">This browser blocked copying.</p>}
           <p className="dim">The link holds the game itself. Whoever opens it can review it, with no account.</p>
         </div>
