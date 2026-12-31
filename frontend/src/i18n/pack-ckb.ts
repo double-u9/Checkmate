@@ -1688,7 +1688,50 @@ There is no room left in this browser for another picture.|لەم وێبگەڕە
 Tap to place the chosen piece, or drag a piece. Off the board, it is gone.|بۆ دانانی پارچە هەڵبژێردراوەکە دەستی لێ بدە، یان پارچەیەک ڕابکێشە. لە دەرەوەی تەختەکە ون دەبێت.
 This language could not be fetched. Check your connection.|ئەم زمانە نەهێنرا. پەیوەندییەکەت بپشکنە.
 Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.|هێشتا کەسێک کە بەم زمانە گەورە بووبێت پێداچوونەوەی بۆ نەکردووە. ئەگەر شتێک هەڵە دێتە بەرگوێ، هەڵەیە.
-The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|کۆتایی یاریی ئۆپێرا، 1858. مۆرفی وەزیرەکەی لەسەر b8 دەدات و بە قەڵا مات دەکات`,
+The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|کۆتایی یاریی ئۆپێرا، 1858. مۆرفی وەزیرەکەی لەسەر b8 دەدات و بە قەڵا مات دەکات
+Read a score sheet|خوێندنەوەی پەڕەی تۆمار
+A photo of a score sheet|وێنەی پەڕەی تۆمار
+Take a photo of the moves you wrote during a game. Get the game back, ready to review.|وێنەی ئەو جووڵانە بگرە کە لە کاتی یارییەکەدا نووسیوتن. یارییەکەت ئامادە بۆ پێداچوونەوە بۆ دەگەڕێتەوە.
+The rules help it read|یاساکانی یارییەکە یارمەتی خوێندنەوە دەدەن
+Every word is compared with the moves that are legal there, and later moves mend earlier ones.|هەر وشەیەک لەگەڵ جووڵە ڕێگەپێدراوەکانی ئەو شوێنە بەراورد دەکرێت، و جووڵەکانی دواتر ئەوانەی پێشوو ڕاست دەکەنەوە.
+It learns your hand|دەستخەتت فێر دەبێت
+You look only at the moves it doubts. Each one you confirm shows it how you write.|تەنها سەیری ئەو جووڵانە دەکەیت کە گومانی لێیانە. هەر دانەیەک پشتڕاستی بکەیتەوە، پیشانی دەدات چۆن دەنووسیت.
+It reads moves written with the letters K, Q, R, B and N. It was tested on made-up handwriting only, so check the result.|ئەو جووڵانە دەخوێنێتەوە کە بە پیتەکانی K و Q و R و B و N نووسراون. تەنها لەسەر دەستخەتی دروستکراو تاقی کراوەتەوە، بۆیە ئەنجامەکە بپشکنە.
+Mark the two columns of moves|دوو ستوونی جووڵەکان دیاری بکە
+Drag the corners onto the columns of White and Black, without the move numbers. Each row of the sheet belongs between two lines.|گۆشەکان بخە سەر ستوونەکانی سپی و ڕەش، بەبێ ژمارەی جووڵەکان. هەر ڕیزێکی پەڕەکە دەبێت لە نێوان دوو هێڵدا بێت.
+# rows|# ڕیز
+One row less|یەک ڕیز کەمتر
+One row more|یەک ڕیز زیاتر
+The rows were counted from the printed lines.|ڕیزەکان لە هێڵە چاپکراوەکانەوە ژمێردران.
+Read the moves|جووڵەکان بخوێنەرەوە
+Back to the moves|گەڕانەوە بۆ جووڵەکان
+There is no writing between these lines. Drag the corners onto the columns with the moves.|لە نێوان ئەم هێڵانەدا هیچ نووسینێک نییە. گۆشەکان بخە سەر ستوونەکانی جووڵەکان.
+No move could be read. Check that the lines lie on the rows, then try again.|هیچ جووڵەیەک نەخوێندرایەوە. دڵنیابە هێڵەکان لەسەر ڕیزەکانن، پاشان دووبارە هەوڵ بدەرەوە.
+The reader could not be fetched. Check your connection and try again.|خوێنەرەکە وەرنەگیرا. پەیوەندییەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.
+This move on your sheet|ئەم جووڵەیە لەسەر پەڕەکەت
+Reading move #…|جووڵەی # دەخوێندرێتەوە…
+Which move is this?|ئەمە کام جووڵەیە؟
+Look at the marked moves|سەیری جووڵە نیشانکراوەکان بکە
+Every move is read|هەموو جووڵەکان خوێندرانەوە
+Is this the move?|ئایا جووڵەکە ئەمەیە؟
+Move #, White|جووڵەی #، سپی
+Move #, Black|جووڵەی #، ڕەش
+Move #, White.|جووڵەی #، سپی.
+Move #, Black.|جووڵەی #، ڕەش.
+Later moves can change what an earlier word means.|جووڵەکانی دواتر دەتوانن واتای وشەیەکی پێشوو بگۆڕن.
+The reading stopped here. Choose the move or play it on the board.|خوێندنەوەکە لێرە وەستا. جووڵەکە هەڵبژێرە یان لەسەر تەختەکە بیکە.
+Nothing left to check.|هیچ شتێک نەماوە بۆ پشکنین.
+One move to check.|یەک جووڵە ماوە بۆ پشکنین.
+# moves to check.|# جووڵە ماوە بۆ پشکنین.
+The photo is gone, so this move can only be played again on the board.|وێنەکە نەماوە، بۆیە ئەم جووڵەیە تەنها دەتوانرێت لەسەر تەختەکە دووبارە بکرێت.
+Skip this cell|ئەم خانەیە بپەڕێنە
+The game ended before this|یارییەکە پێش ئەمە کۆتایی هات
+The position before this move. Play another move if the reading is wrong|دۆخەکە پێش ئەم جووڵەیە. ئەگەر خوێندنەوەکە هەڵەیە جووڵەیەکی تر بکە
+To check|بۆ پشکنین
+Result|ئەنجام
+No result written|هیچ ئەنجامێک نەنووسراوە
+Read the next columns|ستوونەکانی داهاتوو بخوێنەرەوە
+A picture you add here continues the same game.|ئەو وێنەیەی لێرە زیادی دەکەیت درێژە بە هەمان یاری دەدات.`,
   lines: [
     [/^Position (\d+)$/, "دۆخی $1"],
     [/^Back rank ([A-Z]+)$/, "دوایین ڕیز $1"],

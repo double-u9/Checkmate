@@ -287,6 +287,49 @@ There is no picture yet. Wait a moment.|بعد ماكو صورة. انتظر ل�
 Review your move|راجع نقلتك
 Review your # moves|راجع نقلاتك (#)
 Game on a real board|لعبة على رقعة حقيقية
+Read a score sheet|اقرا ورقة تسجيل النقلات
+A photo of a score sheet|صورة لورقة تسجيل النقلات
+Take a photo of the moves you wrote during a game. Get the game back, ready to review.|صوّر النقلات اللي كتبتها وأنت تلعب، وترجعلك اللعبة جاهزة للمراجعة.
+The rules help it read|قوانين اللعبة تساعده يقرا
+Every word is compared with the moves that are legal there, and later moves mend earlier ones.|كل كلمة تنقارن بالنقلات المسموحة بمكانها، والنقلات اللي بعدها تصحح اللي قبلها.
+It learns your hand|يتعلم خطك
+You look only at the moves it doubts. Each one you confirm shows it how you write.|تشوف بس النقلات اللي يشك بيها، وكل وحدة تأكدها تعلّمه شلون تكتب.
+It reads moves written with the letters K, Q, R, B and N. It was tested on made-up handwriting only, so check the result.|يقرا النقلات المكتوبة بالحروف K و Q و R و B و N. انفحص على خط مصنوع بس، فتأكد من النتيجة.
+Mark the two columns of moves|حدد عمودين النقلات
+Drag the corners onto the columns of White and Black, without the move numbers. Each row of the sheet belongs between two lines.|اسحب الزوايا على عمودين الأبيض والأسود، بدون أرقام النقلات. كل سطر من الورقة لازم يكون بين خطين.
+# rows|# سطر
+One row less|سطر أقل
+One row more|سطر أكثر
+The rows were counted from the printed lines.|السطور انحسبت من الخطوط المطبوعة.
+Read the moves|اقرا النقلات
+Back to the moves|ارجع للنقلات
+There is no writing between these lines. Drag the corners onto the columns with the moves.|ماكو كتابة بين هاي الخطوط. اسحب الزوايا على عمودين النقلات.
+No move could be read. Check that the lines lie on the rows, then try again.|ما انقرت ولا نقلة. تأكد إن الخطوط على السطور، وجرّب مرة ثانية.
+The reader could not be fetched. Check your connection and try again.|القارئ ما تحمّل. شيّك الاتصال وجرّب مرة ثانية.
+This move on your sheet|هاي النقلة بورقتك
+Reading move #…|يقرا النقلة #…
+Which move is this?|شنو هاي النقلة؟
+Look at the marked moves|شوف النقلات المؤشرة
+Every move is read|كل النقلات انقرت
+Is this the move?|هي هاي النقلة؟
+Move #, White|النقلة #، الأبيض
+Move #, Black|النقلة #، الأسود
+Move #, White.|النقلة #، الأبيض.
+Move #, Black.|النقلة #، الأسود.
+Later moves can change what an earlier word means.|النقلات اللي بعدها ممكن تغيّر معنى كلمة قبلها.
+The reading stopped here. Choose the move or play it on the board.|القراءة وقفت هنا. اختار النقلة أو العبها على الرقعة.
+Nothing left to check.|ما بقى شي ينشاف.
+One move to check.|نقلة وحدة تحتاج شوفة.
+# moves to check.|# نقلة تحتاج شوفة.
+The photo is gone, so this move can only be played again on the board.|الصورة راحت، فهاي النقلة تنلعب بس على الرقعة.
+Skip this cell|اعبر هاي الخانة
+The game ended before this|اللعبة خلصت قبل هاي
+The position before this move. Play another move if the reading is wrong|الوضع قبل هاي النقلة. العب نقلة ثانية إذا القراءة غلط
+To check|تحتاج شوفة
+Result|النتيجة
+No result written|ماكو نتيجة مكتوبة
+Read the next columns|اقرا العمودين اللي بعدهم
+A picture you add here continues the same game.|الصورة اللي تضيفها هنا تكمّل نفس اللعبة.
 `;
 export const LINES_LESSONS: [RegExp, string][] = [
   [/^Position (\d+)$/, 'الوضعية رقم $1'],

@@ -1,5 +1,5 @@
 'use client';
-import { Camera, Eye, FlipVertical2, HardDrive, Images, Lightbulb, ImageUp, RotateCcw, Search, Swords, Trash2, Video } from 'lucide-react';
+import { Camera, Eye, FlipVertical2, HardDrive, Images, Lightbulb, ImageUp, RotateCcw, Search, Swords, Trash2, Video, NotebookPen } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { fenOf, placementOf, problemWith } from '@/core/position';
@@ -143,7 +143,7 @@ export function ScanView({ shared }: { shared?: boolean }) {
         <div className="row">{pickers}</div>
         {error && <p className="error" role="alert">{error}</p>}
         <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. For wooden pieces, use the button below.</p>
-        <div className="row"><button type="button" className="btn" onClick={() => go('wood')}><Camera size={18} />Photo of a real board</button><button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button></div>
+        <div className="row"><button type="button" className="btn" onClick={() => go('wood')}><Camera size={18} />Photo of a real board</button><button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button><button type="button" className="btn" onClick={() => go('notes')}><NotebookPen size={18} />Read a score sheet</button></div>
         <p className="stays"><HardDrive size={18} />Read on this device. Your picture is not uploaded.</p>
       </div>
       <button className="example" onClick={() => fetch(`${BASE_PATH}/data/example.jpg`).then((r) => r.blob()).then(take).catch(() => setError('The example did not load.'))}>
@@ -182,7 +182,7 @@ export function ScanView({ shared }: { shared?: boolean }) {
 }
 
 /** The picture with four handles. A lens shows what is under the finger. */
-export function Picker({ arrows, flipped, pic, corners, busy, onChange, children }: { children?: React.ReactNode; arrows: string[]; flipped: boolean; pic: Picture; corners: Corners | null; busy: boolean; onChange: (c: Corners, done: boolean) => void }) {
+export function Picker({ arrows, flipped, pic, corners, busy, onChange, children, rows = 8, cols = 8 }: { rows?: number; cols?: number; children?: React.ReactNode; arrows: string[]; flipped: boolean; pic: Picture; corners: Corners | null; busy: boolean; onChange: (c: Corners, done: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState<number | null>(null);
   const place = (e: React.PointerEvent, i: number) => {
@@ -196,7 +196,7 @@ export function Picker({ arrows, flipped, pic, corners, busy, onChange, children
   };
   const map = corners && homography(corners);
   const line = (a: [number, number], b: [number, number]) => `M${map!(...a).join(' ')}L${map!(...b).join(' ')}`;
-  const grid = map ? Array.from({ length: 9 }, (_, i) => line([i / 8, 0], [i / 8, 1]) + line([0, i / 8], [1, i / 8])).join('') : '';
+  const grid = map ? Array.from({ length: cols + 1 }, (_, i) => line([i / cols, 0], [i / cols, 1])).join('') + Array.from({ length: rows + 1 }, (_, i) => line([0, i / rows], [1, i / rows])).join('') : '';
   // An arrow lies on the board in the picture, so it leans with it.
   const arrow = (uci: string) => {
     const spot = (s: string): [number, number] => { const x = s.charCodeAt(0) - 96.5, y = 8.5 - Number(s[1]); return flipped ? [8 - x, 8 - y] : [x, y]; };

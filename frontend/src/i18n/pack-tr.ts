@@ -1688,7 +1688,50 @@ There is no room left in this browser for another picture.|Bu tarayıcıda başk
 Tap to place the chosen piece, or drag a piece. Off the board, it is gone.|Seçili taşı koymak için dokun ya da bir taşı sürükle. Tahtanın dışına çıkarsa gider.
 This language could not be fetched. Check your connection.|Bu dil alınamadı. Bağlantını denetle.
 Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.|Bu çeviriyi henüz ana dili Türkçe olan biri denetlemedi. Bir şey yanlış geliyorsa yanlıştır.
-The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|Opera Oyunu'nun sonu, 1858. Morphy b8'de vezirini feda edip kaleyle mat ediyor`,
+The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|Opera Oyunu'nun sonu, 1858. Morphy b8'de vezirini feda edip kaleyle mat ediyor
+Read a score sheet|Notasyon kâğıdı oku
+A photo of a score sheet|Notasyon kâğıdının fotoğrafı
+Take a photo of the moves you wrote during a game. Get the game back, ready to review.|Oyun sırasında yazdığın hamlelerin fotoğrafını çek. Oyunu incelemeye hazır olarak geri al.
+The rules help it read|Kurallar okumaya yardım eder
+Every word is compared with the moves that are legal there, and later moves mend earlier ones.|Her kelime orada kurallara uygun hamlelerle karşılaştırılır ve sonraki hamleler öncekileri düzeltir.
+It learns your hand|El yazını öğrenir
+You look only at the moves it doubts. Each one you confirm shows it how you write.|Yalnızca şüphelendiği hamlelere bakarsın. Onayladığın her hamle ona nasıl yazdığını gösterir.
+It reads moves written with the letters K, Q, R, B and N. It was tested on made-up handwriting only, so check the result.|K, Q, R, B ve N harfleriyle yazılmış hamleleri okur. Yalnızca yapay el yazısıyla denendi, o yüzden sonucu kontrol et.
+Mark the two columns of moves|İki hamle sütununu işaretle
+Drag the corners onto the columns of White and Black, without the move numbers. Each row of the sheet belongs between two lines.|Köşeleri, hamle numaraları olmadan Beyaz ve Siyah sütunlarının üzerine sürükle. Kâğıdın her satırı iki çizginin arasında kalmalı.
+# rows|# satır
+One row less|Bir satır eksilt
+One row more|Bir satır ekle
+The rows were counted from the printed lines.|Satırlar basılı çizgilerden sayıldı.
+Read the moves|Hamleleri oku
+Back to the moves|Hamlelere dön
+There is no writing between these lines. Drag the corners onto the columns with the moves.|Bu çizgilerin arasında yazı yok. Köşeleri hamlelerin olduğu sütunlara sürükle.
+No move could be read. Check that the lines lie on the rows, then try again.|Hiçbir hamle okunamadı. Çizgilerin satırlara oturduğunu kontrol edip yeniden dene.
+The reader could not be fetched. Check your connection and try again.|Okuyucu alınamadı. Bağlantını kontrol edip yeniden dene.
+This move on your sheet|Bu hamle, kâğıdında
+Reading move #…|# numaralı hamle okunuyor…
+Which move is this?|Bu hangi hamle?
+Look at the marked moves|İşaretli hamlelere bak
+Every move is read|Bütün hamleler okundu
+Is this the move?|Hamle bu mu?
+Move #, White|# numaralı hamle, Beyaz
+Move #, Black|# numaralı hamle, Siyah
+Move #, White.|# numaralı hamle, Beyaz.
+Move #, Black.|# numaralı hamle, Siyah.
+Later moves can change what an earlier word means.|Sonraki hamleler önceki bir kelimenin anlamını değiştirebilir.
+The reading stopped here. Choose the move or play it on the board.|Okuma burada durdu. Hamleyi seç ya da tahtada oyna.
+Nothing left to check.|Kontrol edilecek bir şey kalmadı.
+One move to check.|Kontrol edilecek bir hamle var.
+# moves to check.|Kontrol edilecek # hamle var.
+The photo is gone, so this move can only be played again on the board.|Fotoğraf artık yok, bu yüzden bu hamle yalnızca tahtada yeniden oynanabilir.
+Skip this cell|Bu kutuyu atla
+The game ended before this|Oyun bundan önce bitti
+The position before this move. Play another move if the reading is wrong|Bu hamleden önceki konum. Okuma yanlışsa başka bir hamle oyna
+To check|Kontrol edilecek
+Result|Sonuç
+No result written|Sonuç yazılmamış
+Read the next columns|Sonraki sütunları oku
+A picture you add here continues the same game.|Buraya eklediğin fotoğraf aynı oyunu sürdürür.`,
   lines: [
     [/^Position (\d+)$/, "Konum $1"],
     [/^Back rank ([A-Z]+)$/, "Arka sıra $1"],

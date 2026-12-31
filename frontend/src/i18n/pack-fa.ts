@@ -1688,7 +1688,50 @@ There is no room left in this browser for another picture.|در این مرور�
 Tap to place the chosen piece, or drag a piece. Off the board, it is gone.|برای گذاشتن مهرهٔ انتخاب‌شده بزن، یا مهره‌ای را بکش. بیرون از صفحه، از بین می‌رود.
 This language could not be fetched. Check your connection.|این زبان دریافت نشد. اتصالت را ببین.
 Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.|هنوز کسی که با این زبان بزرگ شده این ترجمه را بازبینی نکرده. اگر چیزی غلط به گوش می‌رسد، غلط است.
-The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|پایان بازی اپرا، 1858. مورفی وزیرش را روی b8 می‌دهد و با رخ مات می‌کند`,
+The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|پایان بازی اپرا، 1858. مورفی وزیرش را روی b8 می‌دهد و با رخ مات می‌کند
+Read a score sheet|خواندن برگهٔ ثبت حرکت‌ها
+A photo of a score sheet|عکس برگهٔ ثبت حرکت‌ها
+Take a photo of the moves you wrote during a game. Get the game back, ready to review.|از حرکت‌هایی که هنگام بازی نوشته‌ای عکس بگیر و بازی را آمادهٔ بررسی پس بگیر.
+The rules help it read|قانون‌های بازی به خواندن کمک می‌کند
+Every word is compared with the moves that are legal there, and later moves mend earlier ones.|هر کلمه با حرکت‌های مجاز همان‌جا مقایسه می‌شود و حرکت‌های بعدی، قبلی‌ها را درست می‌کنند.
+It learns your hand|دست‌خطت را یاد می‌گیرد
+You look only at the moves it doubts. Each one you confirm shows it how you write.|فقط حرکت‌هایی را نگاه می‌کنی که به آن‌ها شک دارد. هر تأیید تو نشان می‌دهد چطور می‌نویسی.
+It reads moves written with the letters K, Q, R, B and N. It was tested on made-up handwriting only, so check the result.|حرکت‌هایی را می‌خواند که با حرف‌های K، Q، R، B و N نوشته شده‌اند. فقط با دست‌خط ساختگی آزموده شده، پس نتیجه را بررسی کن.
+Mark the two columns of moves|دو ستون حرکت‌ها را مشخص کن
+Drag the corners onto the columns of White and Black, without the move numbers. Each row of the sheet belongs between two lines.|گوشه‌ها را روی ستون‌های سفید و سیاه بکش، بدون شمارهٔ حرکت‌ها. هر سطر برگه باید بین دو خط باشد.
+# rows|# سطر
+One row less|یک سطر کمتر
+One row more|یک سطر بیشتر
+The rows were counted from the printed lines.|سطرها از روی خط‌های چاپی شمرده شد.
+Read the moves|حرکت‌ها را بخوان
+Back to the moves|بازگشت به حرکت‌ها
+There is no writing between these lines. Drag the corners onto the columns with the moves.|بین این خط‌ها نوشته‌ای نیست. گوشه‌ها را روی ستون‌های حرکت‌ها بکش.
+No move could be read. Check that the lines lie on the rows, then try again.|هیچ حرکتی خوانده نشد. ببین خط‌ها روی سطرها هستند و دوباره امتحان کن.
+The reader could not be fetched. Check your connection and try again.|خواننده دریافت نشد. اتصالت را بررسی کن و دوباره امتحان کن.
+This move on your sheet|این حرکت روی برگهٔ تو
+Reading move #…|در حال خواندن حرکت #…
+Which move is this?|این کدام حرکت است؟
+Look at the marked moves|حرکت‌های علامت‌دار را نگاه کن
+Every move is read|همهٔ حرکت‌ها خوانده شد
+Is this the move?|حرکت همین است؟
+Move #, White|حرکت #، سفید
+Move #, Black|حرکت #، سیاه
+Move #, White.|حرکت #، سفید.
+Move #, Black.|حرکت #، سیاه.
+Later moves can change what an earlier word means.|حرکت‌های بعدی می‌توانند معنی کلمهٔ قبلی را عوض کنند.
+The reading stopped here. Choose the move or play it on the board.|خواندن اینجا متوقف شد. حرکت را انتخاب کن یا روی صفحه بازی‌اش کن.
+Nothing left to check.|چیزی برای بررسی نمانده.
+One move to check.|یک حرکت برای بررسی مانده.
+# moves to check.|# حرکت برای بررسی مانده.
+The photo is gone, so this move can only be played again on the board.|عکس دیگر نیست، پس این حرکت را فقط می‌توان روی صفحه دوباره بازی کرد.
+Skip this cell|از این خانهٔ برگه بگذر
+The game ended before this|بازی پیش از این تمام شد
+The position before this move. Play another move if the reading is wrong|وضعیت پیش از این حرکت. اگر خواندن اشتباه است حرکت دیگری بازی کن
+To check|برای بررسی
+Result|نتیجه
+No result written|نتیجه‌ای نوشته نشده
+Read the next columns|خواندن ستون‌های بعدی
+A picture you add here continues the same game.|عکسی که اینجا اضافه کنی ادامهٔ همین بازی است.`,
   lines: [
     [/^Position (\d+)$/, "وضعیت $1"],
     [/^Back rank ([A-Z]+)$/, "ردیف آخر $1"],

@@ -170,11 +170,11 @@ export function straighten(g: Gray, corners: Corners): Gray {
 type Layer = { w: Float32Array; b: Float32Array; i: number; o: number };
 export type Net = Layer[];
 const SHAPE = [[1, 24, 9], [24, 48, 9], [48, 96, 9], [96, 128, 9], [512, 13, 1]];
-export function loadNet(buf: ArrayBuffer): Net {
+export function loadNet(buf: ArrayBuffer, shape = SHAPE): Net {
   const raw = new Uint16Array(buf); let p = 0;
   const take = (n: number) => { const f = new Float32Array(n); for (let k = 0; k < n; k++) f[k] = half(raw[p++]); return f; };
-  const net = SHAPE.map(([i, o, k]) => ({ i, o, w: take(i * o * k), b: take(o) }));
-  if (p !== raw.length) throw new Error('The square reader file is damaged.');
+  const net = shape.map(([i, o, k]) => ({ i, o, w: take(i * o * k), b: take(o) }));
+  if (p !== raw.length) throw new Error('The file of the picture reader is damaged.');
   return net;
 }
 function half(x: number): number {
@@ -183,7 +183,7 @@ function half(x: number): number {
 }
 
 /** Convolution 3x3, ReLU, then 2x2 maximum. */
-function conv(x: Float32Array, n: number, l: Layer): Float32Array {
+export function conv(x: Float32Array, n: number, l: Layer): Float32Array {
   const z = n + 2, padded = new Float32Array(z * z), sums = new Float32Array(l.o * n * n), m = n >> 1, out = new Float32Array(l.o * m * m);
   for (let i = 0; i < l.i; i++) {
     for (let y = 0; y < n; y++) padded.set(x.subarray((i * n + y) * n, (i * n + y + 1) * n), (y + 1) * z + 1);

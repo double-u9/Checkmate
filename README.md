@@ -42,6 +42,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Scan** | Turn a screenshot, a photo of a board diagram or a moment in a video into a position you can analyse or play. Paste it, drop several at once, or share it to the app from your phone. |
 | **Follow a real game** | Stand the phone beside a wooden board and play. The camera finds the board, writes down every move, and hands the game to the review. When it is not certain, it asks. The video stays on your device. |
 | **Photo of a real board** | One photo of the pieces on the table. The app finds the board and the squares where white and black pieces stand. You tap the ones that are not pawns, in the photo or on the board. |
+| **Read a score sheet** | A photo of the moves you wrote by hand. The rules of chess help it read: every word is weighed against the legal moves, and later moves mend earlier ones. It shows you only the words it doubts, and learns your hand from each one you confirm. |
 | **Learn** | Lessons from zero, taught by the six pieces and played on the board, from the first rook move to the first mate. **Kids mode** gives the pieces faces, reads the lessons aloud where the device has a voice, and closes online play. |
 | **Train** | A puzzle of the day, a race, survival, mates in one to three, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
 | **Openings** | Three questions find the openings that suit you. Learn each line by playing it, add your own, and repeat them on the day they are due. |
@@ -96,6 +97,8 @@ We measured it on 120 new pictures of positions from random games, drawn with tw
 **A game on a real board** is followed in another way: the start is known, so the app only has to see which legal move changed the picture. In 8 videos of games on a drawn 3D board, from four places and one of them dark, it wrote down 214 of 224 moves by itself, asked about the other 10, and got none wrong. Those videos were made by a computer. We have not tried it on a real board yet.
 
 **One photo of a real board** has no known start, so the app looks for the fewest standing pieces that explain everything that is not bare wood. On 120 positions from 8 drawn 3D games, with the corners right, it was wrong on 1.6 of the 64 squares on average. It does not know a knight from a bishop, and says so. It has not been tried on a photo of a real board.
+
+**A score sheet** is read by a small network (75 KB, `backend/ml/training/train_signs.py`) that knows 24 signs, and by a search over whole games. No handwriting of real people was used: it learned from drawn pen strokes and bent fonts. On three made-up sheets of 85 moves each, in letter shapes it had never seen, it read all 255 moves and asked about 5 of them. Real handwriting is harder, and it has not been tested on any.
 
 ## Run it
 

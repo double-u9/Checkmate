@@ -5,9 +5,9 @@ import { dropPicture, keepPicture, lastPicture } from './pictures';
 export interface Scan { corners: Corners; score: number; reading: Reading }
 export interface Picture { url: string; w: number; h: number; blob?: Blob; rgba?: Uint8ClampedArray }
 
-export async function loadPicture(file: Blob): Promise<Picture> {
+export async function loadPicture(file: Blob, longest = 1600): Promise<Picture> {
   const bmp = await createImageBitmap(file).catch(() => { throw new Error('This file is not a picture this browser can open. Try a JPG, PNG or a screenshot.'); });
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const k = Math.min(1, longest / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
   if (Math.min(w, h) < 80) throw new Error('This picture is too small to read.');
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
