@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { makeBackup, readBackup } from '@/lib/backup';
 import { go } from '@/lib/route';
 import { levelNow } from '@/lib/level';
-import { EARNED, updateSettings, useSettings, type Settings } from '@/lib/settings';
+import { EARNED, updateSettings, useLangFailed, useSettings, type Settings } from '@/lib/settings';
 import { solvedDays, useProgress } from '@/lib/train';
 import { Dialog } from './Dialog';
 
@@ -12,7 +12,7 @@ function Choice<K extends keyof Settings>({ name, title, options, locked, note }
   const now = useSettings()[name];
   return (
     <fieldset className="pick"><legend>{title}</legend><div>
-      {options.map(([v, text]) => <label key={String(v)} lang={v === 'ar' ? 'ar' : undefined}><input type="radio" name={name} checked={now === v} disabled={locked?.(v)} onChange={() => updateSettings({ [name]: v })} />{name === 'theme' && <i data-look={v} aria-hidden />}<span>{text}</span></label>)}
+      {options.map(([v, text]) => <label key={String(v)} lang={name === 'lang' ? String(v) : undefined}><input type="radio" name={name} checked={now === v} disabled={locked?.(v)} onChange={() => updateSettings({ [name]: v })} />{name === 'theme' && <i data-look={v} aria-hidden />}<span>{text}</span></label>)}
     </div>{note && <p className="dim">{note}</p>}</fieldset>
   );
 }
@@ -86,13 +86,15 @@ function Gate({ onClose, onPass }: { onClose: () => void; onPass: () => void }) 
 }
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { lang, kids } = useSettings();
+  const { lang, kids } = useSettings(), failed = useLangFailed();
   const [passed, setPassed] = useState(!kids);
   if (!passed) return <Gate onClose={onClose} onPass={() => setPassed(true)} />;
   return (
     <Dialog title="Settings" onClose={onClose}>
       <div className="settings">
-        <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية']]} />
+        <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية'], ['tr', 'Türkçe'], ['fa', 'فارسی'], ['ckb', 'کوردی']]} />
+        {failed && <p className="error" role="alert">This language could not be fetched. Check your connection.</p>}
+        {lang !== 'en' && lang !== 'ar' && <p className="dim">Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.</p>}
         {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
         <Kids />
         <Looks />

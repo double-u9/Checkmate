@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseBoard } from '@/core/board';
 import type { ReviewedMove, Side } from '@/core/types';
-import { isArabic, tr } from '@/i18n';
+import { isRtl, tr } from '@/i18n';
 import { playFinale } from '@/lib/sound';
 import { isCalm, useSettings } from '@/lib/settings';
 import { RATING_LABEL } from '@/ui/art';
@@ -99,7 +99,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, title, q
       {told && (
         <div className="fin-card">
           <div className="fin-king" aria-hidden><Piece code={side === 'w' ? 'K' : 'k'} />{outcome === 'draw' && <Piece code={side === 'w' ? 'k' : 'K'} />}</div>
-          <h2>{(isArabic() ? [tr(name)] : name.split('')).map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
+          <h2>{(isRtl() ? [tr(name)] : tr(name).split('')).map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
           {quest && quest.stars > 0 && <p className="fin-stars" aria-label={`${quest.stars} of 3 stars`}>{[1, 2, 3].map((n) => <Star key={n} size={34} data-on={n <= quest.stars || undefined} style={{ ['--i' as string]: n }} aria-hidden />)}</p>}
           <p className="fin-how">{how}</p>
           {quest && <p className="fin-says">{quest.says}</p>}

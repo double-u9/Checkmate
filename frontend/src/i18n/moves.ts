@@ -14,11 +14,15 @@ const HOLE: Record<string, string> = {
   m: MOVE, o: MOVE, i: '.+?', p: '.+?', s: 'a winning position|the better position|a level game|the worse position|a losing position',
   c: 'White|Black', n: PIECES, a: `a (?:${PIECES})`, l: `(?:${PIECES})(?:, (?:${PIECES}))*(?: and (?:${PIECES}))?`, q: '[a-h][1-8]', t: '.+?', 1: '\\d+', 2: '\\d+', 3: '\\d+', 4: '\\d+',
 };
-type Line = { find: RegExp; keys: string[]; put: Record<Voice, string> };
+type Line = { find: RegExp; keys: string[]; put: Partial<Record<string, string>> };
+/** A sentence with holes in it, as something to look for. */
+const shape = (en: string) => {
+  const keys: string[] = [], find = en.replace(/[.?()[\]^$*+]/g, '\\$&').replace(/\{(\w)\}/g, (_, k: string) => { keys.push(k); return `(${HOLE[k]})`; });
+  return { find: new RegExp(`^${find}$`, 'i'), keys };
+};
 const read = (text: string): Line[] => text.trim().split('\n').map((l) => {
-  const [en, written, iraqi] = l.split('|'), keys: string[] = [];
-  const find = en.replace(/[.?()[\]^$*+]/g, '\\$&').replace(/\{(\w)\}/g, (_, k: string) => { keys.push(k); return `(${HOLE[k]})`; });
-  return { find: new RegExp(`^${find}$`, 'i'), keys, put: { written, iraqi } };
+  const [en, written, iraqi] = l.split('|');
+  return { ...shape(en), put: { written, iraqi } };
 });
 
 const PAYS = read(`
@@ -115,6 +119,52 @@ const WORDS: Record<Voice, Record<string, string>> = {
 /** Moves, squares and names of openings read from the left, also inside an Arabic sentence. */
 const ltr = (s: string) => `\u2066${s}\u2069`;
 
+/**
+ * The sentences in one of the other languages. The same holes stand in braces, and a capital letter asks for the form that a
+ * thing takes when something is done to it, such as {N} for "atı" beside {n} for "at".
+ */
+export interface Says { pays: string; ideas: string; says: string; /** English | the word | its other form */ names: string; opening: string; rtl: boolean }
+export interface Spoken { pays: Line[]; ideas: Line[]; says: Line[]; names: Record<string, [string, string]>; opening: string; rtl: boolean }
+const only = (text: string): Line[] => text.trim().split('\n').map((l) => { const [en, said] = l.split('|'); return { ...shape(en), put: { said } }; });
+export const readSays = (s: Says): Spoken => ({ pays: only(s.pays), ideas: only(s.ideas), says: only(s.says), opening: s.opening, rtl: s.rtl, names: Object.fromEntries(s.names.trim().split('\n').map((l) => { const [en, a, b] = l.split('|'); return [en, [a, b ?? a]]; })) });
+
+/** The whole text in another language, or undefined when any sentence of it is not known. */
+export function sayIn(book: Spoken, text: string): string | undefined {
+  const plain = (s: string) => (book.rtl ? ltr(s) : s), opening = text.match(/^Opening theory: (.+)\.$/);
+  const word = (kind: string, t: string, other: boolean): string | undefined => {
+    const name = (w: string) => book.names[w.toLowerCase()]?.[Number(other)];
+    switch (kind) {
+      case 'm': case 'o': case 'q': case 't': return plain(t);
+      case 'i': return find(book.ideas, t);
+      case 'p': return find(book.pays, t);
+      case 'l': { const all = t.split(/, | and /).map(name); return all.length < 2 ? all[0] : `${all.slice(0, -1).join(book.names.comma[0])} ${book.names.and[0]} ${all[all.length - 1]}`; }
+      case 'n': case 'c': case 'a': case 's': return name(t);
+      default: return t;
+    }
+  };
+  const find = (lines: Line[], t: string): string | undefined => {
+    for (const { find: look, keys, put } of lines) {
+      const m = t.match(look); if (!m) continue;
+      const used: Record<string, number> = {}; let whole = true;
+      const said = put.said!.replace(/\{(\w)\}/g, (_, k: string) => {
+        const low = k.toLowerCase(), at = keys.map((x, i) => (x === low ? i : -1)).filter((i) => i >= 0), n = Math.min(used[low] ?? 0, at.length - 1); used[low] = n + 1;
+        const w = at.length ? word(low, m[at[n] + 1], k !== low) : undefined; if (w === undefined) whole = false; return w ?? '';
+      });
+      if (whole) return said;
+    }
+    return undefined;
+  };
+  if (opening) return book.opening.replace('{t}', plain(opening[1]));
+  const out: string[] = [];
+  for (const s of parts(text)) {
+    const idea = find(book.says, s) ?? find(book.ideas, s.replace(/\.$/, '')); if (idea === undefined) return undefined;
+    const said = /^[a-h][x1-8]/.test(idea) ? idea : idea[0].toLocaleUpperCase(book.rtl ? 'en' : 'tr') + idea.slice(1); out.push(said.endsWith('.') ? said : `${said}.`);
+  }
+  return out.join(' ');
+}
+// "1. e4" is not the end of a sentence.
+const parts = (text: string) => text.split(/(?<=\.)(?<!(?:with|Answers) 1\.) (?=[A-Za-z\d])/);
+
 function match(lines: Line[], text: string, voice: Voice): string | undefined {
   for (const { find, keys, put } of lines) {
     const m = text.match(find);
@@ -122,7 +172,7 @@ function match(lines: Line[], text: string, voice: Voice): string | undefined {
     const got: Record<string, string[]> = {};
     let whole = true;
     keys.forEach((k, i) => { const said = fill(k, m[i + 1], voice); if (said === undefined) whole = false; else (got[k] ??= []).push(said); });
-    if (whole) return put[voice].replace(/\{(\w)\}/g, (_, k: string) => (got[k].length > 1 ? got[k].shift()! : got[k][0])).replace(/([لب])ـ ال(?=[\u0600-\u06ff])/g, (_, l: string) => (l === 'ل' ? 'لل' : 'بال')).replace(/([لب])ـ (?=[\u0621-\u064a])/g, '$1');
+    if (whole) return put[voice]!.replace(/\{(\w)\}/g, (_, k: string) => (got[k].length > 1 ? got[k].shift()! : got[k][0])).replace(/([لب])ـ ال(?=[\u0600-\u06ff])/g, (_, l: string) => (l === 'ل' ? 'لل' : 'بال')).replace(/([لب])ـ (?=[\u0621-\u064a])/g, '$1');
   }
   return undefined;
 }
@@ -144,8 +194,7 @@ export function sayInArabic(text: string, voice: Voice): string | undefined {
   const opening = text.match(/^Opening theory: (.+)\.$/);
   if (opening) return `نقلة افتتاح معروفة: ${ltr(opening[1])}.`;
   const out: string[] = [];
-  // "1. e4" is not the end of a sentence.
-  for (const s of text.split(/(?<=\.)(?<!(?:with|Answers) 1\.) (?=[A-Za-z\d])/)) {
+  for (const s of parts(text)) {
     const said = match(SAYS, s, voice) ?? match(IDEAS, s.replace(/\.$/, ''), voice);
     if (said === undefined) return undefined;
     out.push(said.endsWith('.') ? said : `${said}.`);

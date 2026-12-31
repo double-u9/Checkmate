@@ -3,7 +3,7 @@ import { Clapperboard, Download, ImageDown, Pause, Play, Share2, X } from 'lucid
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { frame, landed } from '@/core/recap';
 import type { GameReview } from '@/core/types';
-import { isArabic } from '@/i18n';
+import { isRtl } from '@/i18n';
 import type { Game } from '@/lib/games';
 import { film, H, makeReel, picture, stillOf, videoKind, W, type Reel } from '@/lib/reel';
 import { isCalm } from '@/lib/settings';
@@ -65,7 +65,7 @@ export function ReelView({ game, review, onClose }: { game: Game; review: GameRe
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (step) { e.preventDefault(); to(i + (isArabic() ? -step : step)); }
+      if (step) { e.preventDefault(); to(i + (isRtl() ? -step : step)); }
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [to, i]);

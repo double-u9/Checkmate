@@ -7,7 +7,7 @@ import { masterPgn, MASTERS } from '@/core/masters';
 import { bossOf, brilliants, convertTask, ENDINGS, FAMOUS, famousTask, fromMine, guessPoints, hardness, holdTask, knightMoves, knightTask, masterPoints, nextAsked, nextRating, nextSquare, onlies, TEST, FIRST, weekOf, type DrillData, type KnightTask, type Task } from '@/core/drills';
 import { answers, queue, type Puzzle } from '@/core/puzzles';
 import type { ReviewedMove, Side } from '@/core/types';
-import { isArabic } from '@/i18n';
+import { dayAndMonth } from '@/i18n/dates';
 import { ask, engineMessage } from '@/lib/engine';
 import { loadGames } from '@/lib/games';
 import { useKept } from '@/lib/keep';
@@ -325,7 +325,7 @@ function Rescue({ kind, id, data }: { kind: 'convert' | 'hold'; id?: string; dat
 function Boss({ data }: { data: DrillData }) {
   const p = useProgress(), week = weekOf(useToday()), foe = bossOf(week, data.convert), key = `boss/${week}`;
   const [round, setRound] = useKept<string>(`boss:${week}`, ''), beaten = Object.keys(p.drills).filter((k) => k.startsWith('boss/')).length;
-  const date = new Date(((week + 1) * 7 - 3) * 864e5).toLocaleDateString(isArabic() ? 'ar-IQ-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const date = dayAndMonth(new Date(((week + 1) * 7 - 3) * 864e5 + new Date().getTimezoneOffset() * 6e4));
   if (!round) return (
     <div className="scene">
       <div className="scene-foe" aria-hidden><Piece code={foe.side === 'w' ? foe.piece : foe.piece.toUpperCase()} /></div>

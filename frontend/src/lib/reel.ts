@@ -3,7 +3,7 @@
 import { frame, landed, recap, type Shot } from '@/core/recap';
 import { numbered } from '@/core/explain';
 import { RATINGS, type GameReview } from '@/core/types';
-import { isArabic, tr } from '@/i18n';
+import { isRtl, tr } from '@/i18n';
 import { badgeSvg, pieceSvg, RATING_LABEL } from '@/ui/art';
 import type { Game } from './games';
 import { startTape, stopTape } from './sound';
@@ -16,7 +16,7 @@ const ease = (t: number) => 1 - (1 - Math.max(0, Math.min(1, t))) ** 3;
 export interface Reel { shots: Shot[]; total: number; startOf: (i: number) => number; at: (ms: number) => { i: number; ms: number }; paint: (x: CanvasRenderingContext2D, ms: number) => void }
 
 export async function makeReel(game: Game, review: GameReview): Promise<Reel> {
-  const ar = isArabic(), family = getComputedStyle(document.body).fontFamily;
+  const ar = isRtl(), family = getComputedStyle(document.body).fontFamily;
   await Promise.all([500, 700, 850].map((w) => document.fonts.load(`${w} 60px ${family}`, ar ? 'لعبة' : 'Game').catch(() => undefined)));
   await document.fonts.ready;
   const art = new Map<string, HTMLImageElement>();

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { mineOf } from '@/core/me';
 import { RATINGS } from '@/core/types';
 import { yearOf, yearsOf } from '@/core/year';
-import { isArabic } from '@/i18n';
+import { dayName as weekday, monthName as month } from '@/i18n/dates';
 import { loadGames } from '@/lib/games';
 import { allDigests } from '@/lib/mine';
 import { drawYear } from '@/lib/year-card';
@@ -13,8 +13,6 @@ import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { CardSheet } from './Me';
 
-const month = (i: number, long = false) => new Date(2026, i, 1).toLocaleDateString(isArabic() ? 'ar-IQ-u-nu-latn' : 'en-GB', { month: long ? 'long' : 'narrow' });
-const weekday = (i: number) => new Date(2026, 1, 1 + i).toLocaleDateString(isArabic() ? 'ar-IQ' : 'en-GB', { weekday: 'long' });
 
 export function YearView({ year }: { year?: string }) {
   const p = useProgress();

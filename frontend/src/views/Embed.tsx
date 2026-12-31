@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
 import { toMoves } from '@/core/review';
 import type { GameMove } from '@/core/types';
-import { setLang, type Lang } from '@/i18n';
+import { isReady, isRtl, OFFERED, loadLang, setLang, type Lang } from '@/i18n';
 import { gameFromCode } from '@/lib/games';
 import { useSettings, type BoardTheme } from '@/lib/settings';
 import { Board } from '@/ui/Board';
@@ -16,7 +16,7 @@ interface Shown { moves: GameMove[]; start: string; names?: string; at: number; 
 /** The address says it all: embed / look-side-language / g / game / move, or embed / look-side-language / position. */
 function parse(what: string): { look: BoardTheme; flipped: boolean; lang: Lang; shown: Shown | null } {
   const [how = '', ...rest] = what.split('/'), [look, side, lang] = how.split('-');
-  const base = { look: LOOKS.includes(look as BoardTheme) ? (look as BoardTheme) : ('red' as BoardTheme), flipped: side === 'b', lang: (lang === 'ar' ? 'ar' : 'en') as Lang };
+  const base = { look: LOOKS.includes(look as BoardTheme) ? (look as BoardTheme) : ('red' as BoardTheme), flipped: side === 'b', lang: OFFERED.includes(lang as Lang) ? (lang as Lang) : ('en' as Lang) };
   try {
     if (rest[0] === 'g') {
       const g = gameFromCode(rest[1]), c = new Chess(); c.loadPgn(g.pgn); const moves = toMoves(c);
@@ -28,9 +28,15 @@ function parse(what: string): { look: BoardTheme; flipped: boolean; lang: Lang; 
 }
 
 export function EmbedView({ what }: { what: string }) {
+  const [lang] = useState(() => parse(what).lang), [ready, setReady] = useState(() => isReady(lang));
+  useEffect(() => { delete document.documentElement.dataset.wait; if (!ready) loadLang(lang).catch(() => undefined).then(() => setReady(true)); }, [lang, ready]);
+  return ready ? <EmbedBoard what={what} /> : null;
+}
+
+function EmbedBoard({ what }: { what: string }) {
   const [e] = useState(() => { const v = parse(what); setLang(v.lang, 'written'); return v; });
   const [at, setAt] = useState(e.shown?.at ?? 0);
-  useEffect(() => { const r = document.documentElement; r.lang = e.lang; r.dir = e.lang === 'ar' ? 'rtl' : 'ltr'; r.dataset.embed = ''; return () => { delete r.dataset.embed; }; }, [e]);
+  useEffect(() => { const r = document.documentElement; r.lang = e.lang; r.dir = isRtl(e.lang) ? 'rtl' : 'ltr'; r.dataset.embed = ''; return () => { delete r.dataset.embed; }; }, [e]);
   if (!e.shown) return <main className="embed" data-view="embed"><p role="alert">This board could not be read.</p></main>;
   const { moves, start, names, back } = e.shown, last = at ? moves[at - 1] : null, step = (n: number) => setAt(Math.max(0, Math.min(moves.length, n)));
   return (

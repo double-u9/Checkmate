@@ -26,10 +26,10 @@ test('the clocks give the time of every move, with the increment, and without si
 });
 
 test('notation is said in words', () => {
-  assert.equal(sayable('12. Nxf6+ wins.', false), 'knight takes on f 6, check wins.');
-  assert.equal(sayable('exd8=Q# was better than O-O.', false), 'pawn takes on d 8 and becomes a queen, checkmate was better than castles short.');
-  assert.equal(sayable('الأفضل Qb8+', true), 'الأفضل الوزير إلى بي 8, كش');
-  assert.equal(sayable('A bad move by Bob in 1858.', false), 'A bad move by Bob in 1858.');
+  assert.equal(sayable('12. Nxf6+ wins.', 'en'), 'knight takes on f 6, check wins.');
+  assert.equal(sayable('exd8=Q# was better than O-O.', 'en'), 'pawn takes on d 8 and becomes a queen, checkmate was better than castles short.');
+  assert.equal(sayable('الأفضل Qb8+', 'ar'), 'الأفضل الوزير إلى بي 8, كش');
+  assert.equal(sayable('A bad move by Bob in 1858.', 'en'), 'A bad move by Bob in 1858.');
 });
 
 test('a position from a friend is checked before it is shown', () => {

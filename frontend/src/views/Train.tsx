@@ -3,7 +3,8 @@ import { Chess } from 'chess.js';
 import { ArrowRight, BookA, CalendarDays, Castle, Flame, HeartCrack, Network, RotateCcw, Share2, Swords, Target, Timer, UserRound, GraduationCap } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
-import { isArabic, tr } from '@/i18n';
+import { tr } from '@/i18n';
+import { dayAndMonth } from '@/i18n/dates';
 import { loadGames } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
@@ -94,7 +95,7 @@ export const credit = (x: Puzzle, r: Result) => progress((p) => ({ ...(r.shown ?
 function Daily({ all }: { all: Puzzle[] }) {
   const p = useProgress(), today = useToday(), x = all[dailyIndex(today, all.length)], did = p.daily[today], run = streak(solvedDays(p), today);
   const [sent, setSent] = useState('');
-  const date = new Date().toLocaleDateString(isArabic() ? 'ar-IQ-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' });
+  const date = dayAndMonth(new Date());
   const how = !did ? '' : did.shown ? 'I needed the answer' : did.wrong ? `Solved after ${did.wrong} wrong ${did.wrong === 1 ? 'try' : 'tries'}` : did.hints ? 'Solved with a hint' : 'Solved at first sight';
   const share = async () => {
     const text = `${tr('Checkmate, puzzle of the day')} ${date}\n${tr(how)}${run > 1 ? `\n${tr(`${run} days in a row`)}` : ''}\n${location.origin}${location.pathname}#/train/daily`;

@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { Mic, MicOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { heard, type Can } from '@/core/heard';
+import { langNow } from '@/i18n';
 import { canHear, useMic } from '@/lib/mic';
 import { hush, sayAloud } from '@/lib/say';
 
@@ -13,7 +14,7 @@ export function MicMove({ fen, mine, reply, onMove }: { fen: string; mine: boole
     const can = new Chess(fen).moves({ verbose: true });
     let many: string[] = [];
     for (const r of readings) {
-      const hits = heard(r, can as Can[]);
+      const hits = heard(r, can as Can[], langNow());
       if (hits.length === 1) { const m = can.find((x) => x.san === hits[0])!; setNote(null); onMove(m.from, m.to, m.promotion); return; }
       if (hits.length && !many.length) many = hits;
     }

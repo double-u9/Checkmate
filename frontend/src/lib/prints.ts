@@ -3,7 +3,7 @@
 import { makeGif, type Still } from '@/core/gif';
 import { numbered } from '@/core/explain';
 import { RATINGS, type GameReview, type ReviewedMove } from '@/core/types';
-import { isArabic, tr } from '@/i18n';
+import { isRtl, tr } from '@/i18n';
 import { badgeSvg, pieceSvg, RATING_LABEL } from '@/ui/art';
 import { whiteShare } from '@/ui/Eval';
 import type { Game } from './games';
@@ -13,7 +13,7 @@ const load = (svg: string) => new Promise<HTMLImageElement>((ok, no) => { const 
 const blobOf = (c: HTMLCanvasElement) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('no image'))), 'image/png'));
 
 async function kit(w: number, h: number) {
-  const family = getComputedStyle(document.body).fontFamily, ar = isArabic();
+  const family = getComputedStyle(document.body).fontFamily, ar = isRtl();
   await Promise.all([500, 700, 850].map((n) => document.fonts.load(`${n} 60px ${family}`, ar ? 'لعبة' : 'Game').catch(() => undefined)));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true })!;

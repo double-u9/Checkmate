@@ -1,14 +1,14 @@
 'use client';
 /** Your player card, 1080 x 1350, drawn on this device. */
 import { rankOf, type Mine, type Sum } from '@/core/me';
-import { isArabic, tr } from '@/i18n';
+import { isRtl, tr } from '@/i18n';
 import { badgeSvg, pieceSvg } from '@/ui/art';
 
 const load = (svg: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; });
 const RED = '#D0102B', INK = '#0B0B0C', PAPER = '#F3EFE8', ASH = '#B9B2A8';
 
 export async function drawPlayer(o: { name: string; level: number; sum: Sum; badges: number; of: number; top?: Mine }): Promise<Blob> {
-  const ar = isArabic(), family = getComputedStyle(document.body).fontFamily, W = 1080, H = 1350, X = (x: number, w = 0) => (ar ? W - x - w : x);
+  const ar = isRtl(), family = getComputedStyle(document.body).fontFamily, W = 1080, H = 1350, X = (x: number, w = 0) => (ar ? W - x - w : x);
   await Promise.all([500, 700, 850].map((w) => document.fonts.load(`${w} 60px ${family}`, ar ? 'لعبة' : 'Game').catch(() => undefined)));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d')!, rank = rankOf(o.level);

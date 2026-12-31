@@ -113,8 +113,7 @@ Azar|آزار
 The Red Tower|البرج الأحمر
 The tower is yours. Every floor is open for more stars.|البرج لك. كل الطوابق مفتوحة لنجوم أكثر.
 Ten floors, ten opponents, and one king at the top.|عشرة طوابق، وعشرة خصوم، وملك واحد في القمة.
-# of 3 stars|# من 3 نجوم
-# of 30 stars|# من 30 نجمة
+# of # stars|النجوم: # من #
 Locked|مغلق
 Win the floor below first.|فز بالطابق الذي تحته أولاً.
 You are here|أنت هنا
@@ -128,7 +127,7 @@ You held out|صمدت
 Checkmate. You lost|كش مات. خسرت
 A story of ten opponents, each with their own rules|قصة بعشرة خصوم، لكل واحد قواعده
 Or climb the Red Tower|أو اصعد البرج الأحمر
-# of 10 floors climbed|صعدت # من 10 طوابق
+# of # floors climbed|صعدت # من # طوابق
 `;
 
 export const LINES_STORY: [RegExp, string][] = [

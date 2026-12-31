@@ -148,6 +148,8 @@ It can still be taken for nothing.|ما زالت تؤخذ بلا مقابل.
 Allowed, but not what we are looking for.|مسموحة، لكنها ليست ما نبحث عنه.
 The king would take that rook.|الملك سيأخذ تلك القلعة.
 Come and play|تعال العب
+This language could not be fetched. Check your connection.|تعذّر جلب هذه اللغة. تحقق من اتصالك.
+The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook|نهاية لعبة الأوبرا، 1858. مورفي يضحّي بوزيره على b8 ويعطي كش مات بالقلعة
 Lessons from zero|دروس من الصفر
 You know the whole game. Come back for the stars that are missing.|تعرف اللعبة كلها. ارجع لتكمل النجوم الناقصة.
 Six pieces teach you the game. You learn every rule by moving, not by reading.|ست قطع تعلمك اللعبة. تتعلم كل قاعدة باللعب، لا بالقراءة.

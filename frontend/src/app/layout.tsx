@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#0B0B0C', colorScheme: 'dark', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // Set before anything is drawn, so that an Arabic screen never starts out from the left.
-  const early = "try{if(JSON.parse(localStorage.getItem('checkmate.settings.v2')).lang==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}";
+  // Set before anything is drawn, so that an Arabic screen never starts out from the left. A language with a file of its own waits for it.
+  const early = "try{var l=JSON.parse(localStorage.getItem('checkmate.settings.v2')||'{}').lang;var r=document.documentElement;if(l&&l!=='en'){r.lang=l;if(l!=='tr')r.dir='rtl';if(l!=='ar')r.dataset.wait=''}}catch(e){}";
   return <html lang="en" className={archivo.variable} suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: early }} />{children}</body></html>;
 }

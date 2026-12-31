@@ -31,7 +31,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 <p align="center">
   <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a pawn with a face, the Red Tower, the opening coach, a knight fork in a lesson, and a mate lesson in Arabic." width="100%" />
 </p>
-<p align="center"><sub>Learn it from zero, climb a tower of ten opponents, build your openings, in English or Arabic.</sub></p>
+<p align="center"><sub>Learn it from zero, climb a tower of ten opponents, build your openings, in five languages.</sub></p>
 
 ## What you can do
 
@@ -51,7 +51,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Online** | Play a friend by link (one tap to WhatsApp), challenge anyone who is on the site by name, or let it find an opponent. Clocks, reactions, draws, rematch and a record between you and each friend. A dropped connection or a reload picks the game up again. Play at one move a day when you are never free together. Let friends watch by link, put points on a game just for fun, and review a finished game together on the same move. One link also seats four: two against two on one board, or a small cup where everyone plays everyone. Sign in with Lichess to play its players on this board. No engine help during a game. |
 | **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
 | **Your look** | Turn the board into a solid one in 3D, drawn by the site's own few lines of WebGL. Change the colours of the pieces, draw them with your finger or use pictures. Put a board on any website with one line of code. |
-| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board looks, motion, sound, colours for colour blindness, a one-hand mode, review strength and a backup file. In Arabic, the move explanations come in written Arabic or Iraqi. |
+| **Settings** | English, Arabic, Turkish, Persian or Sorani Kurdish, with the page turned right to left where the language needs it and the board kept as it is. The last three have not been read by a native speaker yet, and the app says so. Board looks, motion, sound, colours for colour blindness, a one-hand mode, review strength and a backup file. In Arabic, the move explanations come in written Arabic or Iraqi. |
 | **Film and poster** | Watch a game play itself with its best moments, save it as a short video, a story in five pictures, a moving picture or a poster. A share link carries the whole game inside it. |
 
 <p align="center">

@@ -15,6 +15,7 @@ export function Dock({ sections }: { sections: Section[] }) {
   const [held, setHeld] = useState(false);
   const [glass, setGlass] = useState<'plain' | 'blur'>('blur');
   const current = sections.findIndex((s) => s.current);
+  const labels = sections.map((s) => s.label).join('|');
   const links = () => [...(nav.current?.querySelectorAll('a') ?? [])];
 
   const paint = () => {
@@ -56,10 +57,13 @@ export function Dock({ sections }: { sections: Section[] }) {
     const place = () => { if (!drag.current.on) aim(current, true); };
     let first = true;
     const see = new ResizeObserver(() => { if (!first) place(); first = false; });
-    see.observe(nav.current!); void document.fonts?.ready.then(place);
-    return () => see.disconnect();
+    see.observe(nav.current!);
+    // Another language can turn the row of sections around without changing its size.
+    const turn = new MutationObserver(place); turn.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] });
+    void document.fonts?.ready.then(place);
+    return () => { see.disconnect(); turn.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current]);
+  }, [current, labels]);
   useEffect(() => {
     // A small device gets a dock without glass effects.
     const n = navigator as Navigator & { deviceMemory?: number };

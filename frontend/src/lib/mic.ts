@@ -1,9 +1,10 @@
 'use client';
 /** Listens for one spoken move at a time. The browser turns speech into text, not this app. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isArabic } from '@/i18n';
+import { langNow, type Lang } from '@/i18n';
 
 interface Hearing { lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean; start(): void; abort(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null }
+const EAR: Record<Lang, string> = { en: 'en-US', ar: 'ar-IQ', tr: 'tr-TR', fa: 'fa-IR', ckb: 'ckb-IQ' };
 type Maker = new () => Hearing;
 const maker = () => { const w = window as unknown as { SpeechRecognition?: Maker; webkitSpeechRecognition?: Maker }; return typeof window === 'undefined' ? undefined : w.SpeechRecognition ?? w.webkitSpeechRecognition; };
 export const canHear = () => !!maker();
@@ -20,7 +21,7 @@ export function useMic(on: boolean, onText: (readings: string[]) => void) {
       if (gone) return;
       // The app does not listen to its own voice.
       if (window.speechSynthesis?.speaking) { again = setTimeout(listen, 300); return; }
-      const r = h = new M(); r.lang = isArabic() ? 'ar-IQ' : 'en-US'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+      const r = h = new M(); r.lang = EAR[langNow()]; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
       r.onresult = (e) => { tries = 0; const last = e.results[e.results.length - 1]; tell.current(Array.from(last, (a) => a.transcript)); };
       r.onerror = (e) => {
         if (gone || e.error === 'aborted' || e.error === 'no-speech') return;
