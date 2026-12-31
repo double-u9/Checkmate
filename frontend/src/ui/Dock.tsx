@@ -68,7 +68,7 @@ export function Dock({ sections }: { sections: Section[] }) {
     // A small device gets a dock without glass effects.
     const n = navigator as Navigator & { deviceMemory?: number };
     const small = (n.deviceMemory ?? 8) < 3 || !CSS.supports('backdrop-filter', 'blur(1px)');
-    const t = setTimeout(() => setGlass(small ? 'plain' : 'blur'));
+    const t = setTimeout(() => setGlass(small ? 'plain' : 'blur')); document.documentElement.dataset.glass = small ? 'plain' : 'blur';
     const b = body.current;
     return () => { clearTimeout(t); cancelAnimationFrame(b.raf); b.raf = 0; };
   }, []);

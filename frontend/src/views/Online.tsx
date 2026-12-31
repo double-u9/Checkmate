@@ -1,4 +1,5 @@
 'use client';
+import { Pick } from '@/ui/Pick';
 import { CalendarDays, Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { tr } from '@/i18n';
@@ -110,9 +111,7 @@ export function OnlineView({ code }: { code?: string }) {
         <p role="status" title={`${o.round}/${o.up}`}>{!o.up ? 'Connecting…' : o.people.length === 0 ? 'You are the first one here.' : `${o.people.length} ${o.people.length === 1 ? 'player is' : 'players are'} here now`}</p></header>
       <Hall people={o.people} searching={!!o.seek || o.lichess.busy} onPick={(p) => !p.busy && !o.out && ask(p, tc, false, stake)} />
       <div className="online-body">
-        <fieldset className="pick where"><legend className="sr">Where to play</legend><div>
-          {([['here', 'Checkmate'], ['lichess', 'Lichess players']] as const).map(([v, n]) => <label key={v}><input type="radio" name="where" checked={where === v} onChange={() => { stopSeek(); setWhere(v); }} /><span>{n}</span></label>)}
-        </div></fieldset>
+        <Pick name="where" title="Where to play" quiet options={[{ value: 'here', text: 'Checkmate' }, { value: 'lichess', text: 'Lichess players' }]} value={where} onPick={(v) => { stopSeek(); setWhere(v); }} />
         {o.note && <p className="error" role="alert">{o.note}</p>}
         {o.out ? <div className="seeking" role="status"><i aria-hidden /><b>{o.seek ? 'Found someone…' : `Waiting for ${o.out.name}`}</b><button className="btn" onClick={unask}>Take it back</button></div>
           : where === 'here' ? <Here tc={tc} setTc={setTc} stake={stake > o.purse ? 0 : stake} setStake={setStake} /> : <Lichess tc={tc} setTc={setTc} />}

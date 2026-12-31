@@ -29,7 +29,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 </tr></table>
 
 <p align="center">
-  <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a pawn with a face, the Red Tower, the opening coach, a knight fork in a lesson, and a mate lesson in Arabic." width="100%" />
+  <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a bishop, the Red Tower, the opening coach, and the training and lessons pages in Arabic." width="100%" />
 </p>
 <p align="center"><sub>Learn it from zero, climb a tower of ten opponents, build your openings, in five languages.</sub></p>
 
@@ -56,7 +56,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Film and poster** | Watch a game play itself with its best moments, save it as a short video, a story in five pictures, a moving picture or a poster. A share link carries the whole game inside it. |
 
 <p align="center">
-  <img src="docs/screenshots/phones.png" alt="Four phone screens: a Brilliant move, a mistake to retry, a scanned board, and Film mode." width="100%" />
+  <img src="docs/screenshots/phones.png" alt="Four phone screens: a Brilliant move, the report, online play, and the settings." width="100%" />
 </p>
 
 It is built for a phone first and opens up on a computer:

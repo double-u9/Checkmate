@@ -7,14 +7,12 @@ import { levelNow } from '@/lib/level';
 import { EARNED, updateSettings, useLangFailed, useSettings, type Settings } from '@/lib/settings';
 import { solvedDays, useProgress } from '@/lib/train';
 import { Dialog } from './Dialog';
+import { Pick } from './Pick';
 
 function Choice<K extends keyof Settings>({ name, title, options, locked, note }: { name: K; title: string; options: [Settings[K], string][]; locked?: (v: Settings[K]) => boolean; note?: string }) {
   const now = useSettings()[name];
-  return (
-    <fieldset className="pick"><legend>{title}</legend><div>
-      {options.map(([v, text]) => <label key={String(v)} lang={name === 'lang' ? String(v) : undefined}><input type="radio" name={name} checked={now === v} disabled={locked?.(v)} onChange={() => updateSettings({ [name]: v })} />{name === 'theme' && <i data-look={v} aria-hidden />}<span>{text}</span></label>)}
-    </div>{note && <p className="dim">{note}</p>}</fieldset>
-  );
+  return <Pick name={name} title={title} note={note} value={String(now)} onPick={(v) => updateSettings({ [name]: v })}
+    options={options.map(([v, text]) => ({ value: String(v), text, lang: name === 'lang' ? String(v) : undefined, look: name === 'theme' ? String(v) : undefined, locked: locked?.(v) }))} />;
 }
 function Switch({ name, title }: { name: 'sound' | 'coords' | 'live' | 'mood' | 'music'; title: string }) {
   const on = useSettings()[name];
