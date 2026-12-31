@@ -538,3 +538,7 @@ html[data-embed], html[data-embed] body { background: #0b0b0c; overflow: hidden;
 [data-kids='true'] .lesson .says p { font-size: 19px; } [data-kids='true'] .face { transform-box: view-box; }
 [data-motion='calm'] :is(.buddy, .goal-star svg) { animation: none; } @media (prefers-reduced-motion: reduce) { .buddy, .goal-star svg { animation: none; } }
 @media (max-width: 900px) { .lesson { grid-template-columns: minmax(0, 1fr); padding-top: 6px; } .lesson > header h1 { font-size: 22px; } .says { grid-template-columns: 76px minmax(0, 1fr); padding: 12px; } .says p { font-size: 17px; margin-bottom: 10px; } }
+
+/* The solid board */
+.ground { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8, 1fr); box-shadow: 0 0 0 1.4cqi #17171a, 0 0 0 1.7cqi var(--red); } .solid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; } .ground .men { visibility: hidden; }
+.board[data-solid] { background: radial-gradient(ellipse 70% 40% at 50% 60%, #26262b, transparent); } .board[data-solid] .mate { z-index: 6; } .board[data-solid] .stamp { z-index: 5; }

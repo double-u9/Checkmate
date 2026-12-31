@@ -3,6 +3,8 @@ import { Chess, type Square } from 'chess.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Rating, Side } from '@/core/types';
 import { PIECE_NAME } from '@/core/board';
+import { CSS_CAMERA, ground, project, TALL, under } from '@/core/view3d';
+import { Solid, type SolidHandle } from './Solid';
 import { isCalm, useSettings, type BoardTheme } from '@/lib/settings';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
@@ -29,6 +31,8 @@ interface Props {
   slow?: boolean;
   /** In the fog, the only squares that are shown. */
   sight?: Set<string>;
+  /** May be shown as a solid board, when the reader chose that. */
+  solid?: boolean;
   /** A look other than the reader's own. */
   look?: BoardTheme;
   children?: React.ReactNode;
@@ -72,8 +76,10 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, children }: Props) {
-  const { theme, coords, mood: feels } = useSettings();
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, solid, children }: Props) {
+  const { theme, coords, mood: feels, view } = useSettings();
+  const [broken, setBroken] = useState(false), deep = !!solid && view === 'solid' && !onSquare && !broken;
+  const hands = useRef<SolidHandle>(null);
   const root = useRef<HTMLDivElement>(null);
   const [men, setMen] = useState<Man[]>(() => follow([], fen));
   const [shown, setShown] = useState(fen);
@@ -116,8 +122,19 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const f = FILES.indexOf(sq[0]), r = 8 - Number(sq[1]);
     return flipped ? { x: 7 - f, y: 7 - r } : { x: f, y: r };
   };
-  const squareAt = (x: number, y: number) => {
+  /** The middle of a square on the solid board. */
+  const spotOf = (sq: string) => { const { x, y } = at(sq); return { u: (x + 0.5) / 8 - 0.5, v: (y + 0.5) / 8 - 0.5 }; };
+  const groundAt = (x: number, y: number) => { const b = root.current!.getBoundingClientRect(); return ground((x - b.left) / b.width - 0.5, (y - b.top) / b.height - 0.5); };
+  const squareAt = (x: number, y: number, tall = false): string | null => {
     const b = root.current!.getBoundingClientRect();
+    if (deep) {
+      const { u, v } = groundAt(x, y), f = Math.floor((u + 0.5) * 8), r = Math.floor((v + 0.5) * 8);
+      const flat = f < 0 || f > 7 || r < 0 || r > 7 ? null : flipped ? FILES[7 - f] + (r + 1) : FILES[f] + (8 - r);
+      if (!tall || (flat && targets.has(flat))) return flat;
+      // Tall pieces hide the square behind them, so a tap on a piece means that piece.
+      const mine = men.filter((m) => canMove(m.sq) || targets.has(m.sq)), hit = under((x - b.left) / b.width - 0.5, (y - b.top) / b.height - 0.5, mine.map((m) => ({ ...spotOf(m.sq), code: m.code })));
+      return hit < 0 ? flat : mine[hit].sq;
+    }
     let f = Math.floor(((x - b.left) / b.width) * 8), r = Math.floor(((y - b.top) / b.height) * 8);
     if (f < 0 || f > 7 || r < 0 || r > 7) return null;
     if (flipped) { f = 7 - f; r = 7 - r; }
@@ -144,7 +161,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     swallow.current = false;
     zoom.current?.cancel();
     if (e.button !== 0 || promo || onSquare) return;
-    const sq = squareAt(e.clientX, e.clientY);
+    const sq = squareAt(e.clientX, e.clientY, true);
     if (!sq || !canMove(sq)) return;
     press.current = { sq, x: e.clientX, y: e.clientY, moved: false, was: picked };
     root.current!.setPointerCapture(e.pointerId);
@@ -157,7 +174,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     p.moved = true;
     const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
     const b = root.current!.getBoundingClientRect();
-    if (man) {
+    if (deep) { const g = groundAt(e.clientX, e.clientY), held = men.find((m) => m.sq === p.sq); if (held) hands.current?.hold(held.id, g.u, g.v); }
+    else if (man) {
       const lift = e.pointerType === 'touch' ? b.width / 14 : 0;
       man.style.transform = `translate(${((e.clientX - b.left) / b.width) * 800 - 50}%, ${((e.clientY - b.top - lift) / b.height) * 800 - 50}%) scale(1.18)`;
     }
@@ -171,6 +189,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
     if (man) { const { x, y } = at(p.sq); man.style.transform = `translate(${x * 100}%, ${y * 100}%)`; }
     dropped.current = p.moved;
+    // A dropped piece settles from where it was let go.
+    if (deep) setTimeout(() => hands.current?.hold(null), 40);
     setDrag(null);
     if (e.type === 'pointercancel') return setPicked(null);
     if (p.moved) {
@@ -214,7 +234,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const el = e.target as HTMLElement;
     if (el.closest('.promo') || promo) return;
     if (swallow.current) { swallow.current = false; return; }
-    const sq = e.detail === 0 ? el.closest<HTMLElement>('[data-sq]')?.dataset.sq : squareAt(e.clientX, e.clientY);
+    const sq = e.detail === 0 ? el.closest<HTMLElement>('[data-sq]')?.dataset.sq : squareAt(e.clientX, e.clientY, true);
     if (sq) activate(sq);
   };
 
@@ -234,13 +254,17 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const interactive = !!onSquare || (!!movable && !!onMove);
   const rows = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const cols = flipped ? [...FILES].reverse() : [...FILES];
-  const spot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
+  const flatSpot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
 
-  return (
-    <div className="board" data-theme={look ?? theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
-      aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
-      data-live={interactive || undefined}>
+  const spot = (sq: string) => {
+    if (!deep) return flatSpot(sq);
+    const { u, v } = spotOf(sq), p = project(u, v, (TALL[pieces[sq]?.toLowerCase()] ?? 0) * 0.09);
+    return { left: `${(p.x + 0.5) * 100 - 6.25}%`, top: `${(p.y + 0.5) * 100 - 6.25}%` };
+  };
+  const solidMen = useMemo(() => (deep ? men.filter((m) => !sight || sight.has(m.sq)).map((m) => { const f = FILES.indexOf(m.sq[0]), r = 8 - Number(m.sq[1]); return { id: m.id, code: m.code, u: ((flipped ? 7 - f : f) + 0.5) / 8 - 0.5, v: ((flipped ? 7 - r : r) + 0.5) / 8 - 0.5 }; }) : []), [deep, men, sight, flipped]);
+  const idAt = (sq?: string | null) => (sq ? men.find((m) => m.sq === sq)?.id : undefined);
+  const base = (
+    <>
       {rows.map((r, y) => (
         <div role={interactive ? 'row' : undefined} className="rank" key={r}>
           {cols.map((f, x) => {
@@ -271,9 +295,9 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       ))}
 
       {mood !== undefined && feels && <Mood share={flipped ? 100 - mood : mood} />}
-      {beat > 0 && last && last.from !== last.to && pieces[last.to] && see(last.from) && see(last.to) && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...spot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
+      {beat > 0 && last && last.from !== last.to && pieces[last.to] && see(last.from) && see(last.to) && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...flatSpot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
       {beat > 0 && last && last.from !== last.to && see(last.from) && see(last.to) && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
-      {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={spot(checked)} aria-hidden />}
+      {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={flatSpot(checked)} aria-hidden />}
       <div className="men" aria-hidden>
         {taken && (() => { const { x, y } = at(taken.sq); return (
           <div key={`cut${beat}`} className="cut" style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }}>
@@ -298,6 +322,15 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       )}
 
       {badge?.rating === 'blunder' && <Crack key={`crack${beat}`} {...at(badge.square)} />}
+    </>
+  );
+
+  return (
+    <div className="board" data-solid={deep || undefined} data-theme={look ?? theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
+      aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
+      data-live={interactive || undefined}>
+      {deep ? <><div className="ground" style={{ transform: CSS_CAMERA }}>{base}</div><Solid ref={hands} men={solidMen} flipped={flipped} picked={idAt(picked)} fallen={mated ? idAt(checked) : undefined} slow={slow} onFail={() => setBroken(true)} /></> : base}
       {mated && <div key={`mate${beat}`} className="mate" aria-hidden><b>Checkmate</b></div>}
       {badge && (
         <div key={`${badge.square}${badge.rating}${fen}`} className="stamp" data-r={badge.rating} style={spot(badge.square)}>

@@ -179,6 +179,10 @@ Tower|البرج
 Puzzles|ألغاز
 This part is closed|هذا القسم مغلق
 Kids mode has no online play and no strangers. A grown-up can open it in the settings.|في وضع الأطفال لا لعب أونلاين ولا غرباء. يقدر شخص كبير أن يفتحه من الإعدادات.
+Board view|طريقة عرض الرقعة
+Flat|مسطحة
+Solid, in #D|مجسمة ثلاثية الأبعاد
+In #D, pieces that you drew keep their colours but not their shape.|في الشكل المجسم تبقى ألوان القطع التي رسمتها، أما شكلها فلا.
 Back to the lessons|رجوع إلى الدروس
 `;
 export const LINES_LESSONS: [RegExp, string][] = [

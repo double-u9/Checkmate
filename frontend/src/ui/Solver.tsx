@@ -119,7 +119,7 @@ export function Solver({ puzzle: p, title, note, onSolved, next, blind, children
   return (
     <div className="walk puzzle">
       <div className="stage" data-blind={(!sight && !done && !slip) || undefined}>
-        <Board fen={shown} flipped={p.side === 'b'} movable={!slip && !intro && s.stage === 'try' ? p.side : null} onMove={onMove}
+        <Board solid fen={shown} flipped={p.side === 'b'} movable={!slip && !intro && s.stage === 'try' ? p.side : null} onMove={onMove}
           last={slip ? cut(slip.uci) : intro ? null : last} label={`Puzzle, ${colour} to move`}
           badge={slip?.said ? { square: slip.uci.slice(2, 4), rating: slip.said.rating } : done && said && !s.shown && s.line.length === 1 ? { square: s.line[0].slice(2, 4), rating: said.rating } : null}
           marks={s.hints === 2 && !slip && !done ? { [want.from]: 'var(--red)' } : {}}

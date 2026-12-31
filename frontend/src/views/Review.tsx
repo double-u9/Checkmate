@@ -231,7 +231,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
         <Strip game={game} side={flipped ? 'w' : 'b'} fen={fen} accuracy={review[flipped ? 'white' : 'black'].accuracy} />
         <div className="boardwrap">
           <EvalBar score={hidden ? (ply > 1 ? review.moves[ply - 2].evalAfter : review.startEval) : ply ? move!.evalAfter : review.startEval} flipped={flipped} mated={!hidden && move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined} />
-          <Board fen={fen} flipped={flipped} last={last} badge={badge} arrows={arrows} marks={marks}
+          <Board solid fen={fen} flipped={flipped} last={last} badge={badge} arrows={arrows} marks={marks}
             movable={retry && retry.stage === 'try' ? target!.side : other?.stage === 'pick' ? move!.side : null} onMove={retry ? answer : other ? whatIf : undefined}
             camera mood={best || line || other || retry ? undefined : whiteShare(ply ? move!.evalAfter : review.startEval, move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined)}
             label={retry ? 'Find the better move' : other ? 'Try another move' : 'Game board'} />

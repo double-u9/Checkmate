@@ -87,7 +87,7 @@ export function LiveTable({ t }: { t: Table }) {
       <div className="stage" ref={stage}>
         <Seat t={t} side={foe}>{t.away && !t.over ? 'Connection lost' : ''}</Seat>
         <div className="live-board">
-          <Board fen={fen} flipped={me === 'b'} movable={mine ? me : null} onMove={(a, b, p) => { d?.move(a + b + (p ?? '')); }} last={last} label={`Online game against ${rival}`} />
+          <Board solid fen={fen} flipped={me === 'b'} movable={mine ? me : null} onMove={(a, b, p) => { d?.move(a + b + (p ?? '')); }} last={last} label={`Online game against ${rival}`} />
           {fresh && <div className="versus" aria-hidden>
             {[foe, me].map((c, i) => <div key={c} data-side={c}><span><Piece code={c === 'w' ? 'N' : 'n'} /></span><b>{i && !looking && !four ? 'You' : t.names[c].name}</b></div>)}<i /><em>{t.base / 60}+{t.inc}{t.stake ? <small>{t.stake}</small> : null}</em>
           </div>}

@@ -103,7 +103,7 @@ export function BoardView({ start: given }: { start?: string }) {
     <div className="walk">
       <div className="stage"><div className="boardwrap">
         <EvalBar score={score || undefined} flipped={flipped} mated={here.isCheckmate() ? here.turn() : undefined} />
-        <Board fen={fen} flipped={flipped} movable={over ? null : 'both'} onMove={move} last={at ? moves[at - 1] : null} arrows={arrows} marks={marks} label="Analysis board" />
+        <Board solid fen={fen} flipped={flipped} movable={over ? null : 'both'} onMove={move} last={at ? moves[at - 1] : null} arrows={arrows} marks={marks} label="Analysis board" />
       </div></div>
       <div className="side">
         <h1 className="status" role="status">{here.isCheckmate() ? `Checkmate. ${here.turn() === 'w' ? 'Black' : 'White'} won` : over ? 'Draw' : `${here.turn() === 'w' ? 'White' : 'Black'} to move`}</h1>

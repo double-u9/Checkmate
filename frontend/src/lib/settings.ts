@@ -8,8 +8,8 @@ import { setFaces } from '@/ui/art';
 export type BoardTheme = 'red' | 'ink' | 'paper' | 'wine' | 'ember' | 'print';
 /** Looks that are earned, with the level that opens each. */
 export const EARNED: [BoardTheme, string, number][] = [['wine', 'Wine', 3], ['ember', 'Ember', 6], ['print', 'Old print', 10]];
-export interface Settings { /** For children: pieces with faces, lessons first, and no strangers. */ kids: boolean; theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep'; live: boolean; lang: Lang; voice: Voice; motion: 'full' | 'calm'; /** The board shows who is winning: its light and its cracks. */ mood: boolean; music: boolean; sight: 'red' | 'blue'; hand: 'off' | 'right' | 'left' }
-const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard', live: true, lang: 'en', voice: 'written', motion: 'full', mood: true, music: false, sight: 'red', hand: 'off', kids: false };
+export interface Settings { view: 'flat' | 'solid'; /** For children: pieces with faces, lessons first, and no strangers. */ kids: boolean; theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep'; live: boolean; lang: Lang; voice: Voice; motion: 'full' | 'calm'; /** The board shows who is winning: its light and its cracks. */ mood: boolean; music: boolean; sight: 'red' | 'blue'; hand: 'off' | 'right' | 'left' }
+const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard', live: true, lang: 'en', voice: 'written', motion: 'full', mood: true, music: false, sight: 'red', hand: 'off', kids: false, view: 'flat' };
 export const NODES = { quick: 80_000, standard: 220_000, deep: 800_000 };
 const KEY = 'checkmate.settings.v2';
 let current: Settings | null = null;

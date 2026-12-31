@@ -96,6 +96,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
         <Kids />
         <Looks />
+        <Choice name="view" title="Board view" options={[['flat', 'Flat'], ['solid', 'Solid, in 3D']]} note="In 3D, pieces that you drew keep their colours but not their shape." />
         <a className="btn" href="#/pieces" onClick={onClose}><Brush size={18} />Design your own pieces</a>
         <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
         <Choice name="sight" title="Colour" options={[['red', 'Red'], ['blue', 'Blue, for colour blindness']]} />

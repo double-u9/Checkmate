@@ -186,7 +186,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest, e
   return (
     <div className="walk">
       <div className="stage" ref={stage}>
-        <Board camera={!fog} sight={sight} mood={share} fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={foe || twin ? `Game against ${L.name}` : `Game against the engine, ${L.name}`} />
+        <Board solid camera={!fog} sight={sight} mood={share} fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={foe || twin ? `Game against ${L.name}` : `Game against the engine, ${L.name}`} />
       </div>
       <div className="side">
         {foe && <blockquote className="foe" key={`${says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}`}><i aria-hidden><Piece code={side === 'w' ? foe.piece : foe.piece.toUpperCase()} /></i><p><b>{foe.name}</b>{says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}</p>{foe.last && !over && <small>{Math.min(mineCount, foe.last)}/{foe.last}</small>}</blockquote>}
