@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Clapperboard, FlipVertical2, Lightbulb, RotateCcw, Share2, Smartphone, Swords } from 'lucide-react';
+import { AudioLines, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Clapperboard, FlipVertical2, Lightbulb, RotateCcw, Route, Share2, Smartphone, Split, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameReview, Rating, ReviewedMove } from '@/core/types';
 import { material, parseBoard } from '@/core/board';
@@ -10,13 +10,15 @@ import { ask, engineMessage } from '@/lib/engine';
 import type { Game, Saved } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { Together } from './Together';
+import { hush, sayAloud, useVoice } from '@/lib/say';
 import { cueFor, play, playRating } from '@/lib/sound';
-import { NODES, updateSettings, useSettings, type Settings } from '@/lib/settings';
+import { isCalm, NODES, updateSettings, useSettings, type Settings } from '@/lib/settings';
 import { useReview } from '@/lib/useReview';
 import { Badge } from '@/ui/Badge';
 import { Board, type Arrow } from '@/ui/Board';
 import { EvalBar, EvalGraph } from '@/ui/Eval';
 import { MoveList } from '@/ui/MoveList';
+import { Pulse } from '@/ui/Pulse';
 import { Report } from '@/ui/Report';
 import { RATING_LABEL } from '@/ui/art';
 import { go } from '@/lib/route';
@@ -85,6 +87,11 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   const [share, setShare] = useState(false);
   const [reel, setReel] = useState(false);
   const [line, setLine] = useState<{ steps: { fen: string; from: string; to: string; san: string }[]; i: number } | null>(null);
+  /** Another move from the same position, and where it leads. */
+  const [other, setOther] = useState<{ stage: 'pick' | 'thinking' | 'shown'; fen?: string; last?: { from: string; to: string }; note?: string } | null>(null);
+  const [plan, setPlan] = useState(false);
+  const canSay = useVoice();
+  const [aloud, setAloud] = useKept('aloud', false);
   const [practice, setRetry] = useKept<Try | null>(`review:${game.id}:retry`, null);
   // A move that was still being checked when the page closed is simply asked for again.
   const [fresh] = useState(practice);
@@ -96,7 +103,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
 
   const jump = useCallback((to: number, quiet = false) => {
     const p = Math.max(0, Math.min(n, to));
-    setLine(null); setRetry(null); setBest(false);
+    setLine(null); setRetry(null); setBest(false); setOther(null); setPlan(false);
     setPly(p);
     if (p) setTab('coach');
     const m = review.moves[p - 1];
@@ -119,6 +126,27 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
     return () => window.removeEventListener('keydown', key);
   }, [jump, ply, n, film, share, reel, move, setFlipped]);
 
+  // With the voice on, each move is explained aloud as you come to it.
+  useEffect(() => { if (aloud && canSay && tab === 'coach' && move && !film && !reel) sayAloud(move.explanation); return hush; }, [aloud, canSay, tab, move, film, reel]);
+
+  const whatIf = async (from: string, to: string, promotion?: string) => {
+    if (!move) return;
+    const g = new Chess(move.before), m = g.move({ from, to, promotion });
+    play(cueFor(m.san));
+    setOther({ stage: 'thinking', fen: m.after, last: { from, to } });
+    try {
+      const steps = [{ fen: move.before, from: '', to: '', san: '' }, { fen: m.after, from, to, san: m.san }];
+      let chance = g.isCheckmate() ? 100 : 50;
+      if (!g.isGameOver()) {
+        const l = (await ask(m.after, { nodes: 400_000 })).lines[0]; chance = 100 - winOf(l);
+        for (const u of l.pv.slice(0, 6)) { const r = g.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); steps.push({ fen: r.after, from: r.from, to: r.to, san: r.san }); }
+      }
+      const gap = chance - move.winAfter, now = Math.round(chance), then = Math.round(move.winAfter);
+      const note = m.lan === move.uci ? 'That is the move from the game. Try a different one.' : gap >= 5 ? `Better. Your chances would be ${now} percent, not ${then}.` : gap <= -5 ? `Worse. Your chances would be ${now} percent, not ${then}.` : `About the same: ${now} percent.`;
+      setOther((o) => (o?.stage === 'thinking' ? { stage: 'shown', note } : o)); setLine({ steps, i: 1 });
+    } catch (e) { setOther({ stage: 'pick', note: engineMessage(e) }); }
+  };
+
   // The best line plays itself out on the board.
   useEffect(() => {
     if (!line || line.i >= line.steps.length - 1) return;
@@ -138,7 +166,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   };
 
   const slips = useMemo(() => review.moves.filter((m) => RETRY.includes(m.rating) && m.best && m.best.san !== m.san), [review]);
-  const startRetry = (p: number) => { setLine(null); setBest(false); setPly(p); setTab('coach'); setFlipped(review.moves[p - 1].side === 'b'); setRetry({ ply: p, stage: 'try', note: '' }); };
+  const startRetry = (p: number) => { setOther(null); setPlan(false); setLine(null); setBest(false); setPly(p); setTab('coach'); setFlipped(review.moves[p - 1].side === 'b'); setRetry({ ply: p, stage: 'try', note: '' }); };
   const nextSlip = retry && slips.find((m) => m.ply > retry.ply && m.side === review.moves[retry.ply - 1].side);
 
   const answer = async (from: string, to: string, promotion?: string) => {
@@ -162,17 +190,23 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
 
   const step = line?.steps[line.i];
   const before = best && move ? move.before : undefined;
-  const fen = retry ? retry.fen ?? review.moves[retry.ply - 1].before : step?.fen ?? before ?? move?.after ?? review.moves[0].before;
+  const fen = retry ? retry.fen ?? review.moves[retry.ply - 1].before : step?.fen ?? (other ? other.fen ?? move!.before : undefined) ?? before ?? move?.after ?? review.moves[0].before;
   const target = retry ? review.moves[retry.ply - 1] : undefined;
-  const last = retry ? retry.last : step ? (step.from ? step : null) : best ? null : move ?? null;
-  const badge = !retry && !line && !best && move ? { square: move.to, rating: move.rating } : null;
+  const last = retry ? retry.last : step ? (step.from ? step : null) : other ? other.last ?? null : best ? null : move ?? null;
+  const badge = !retry && !line && !best && !other && move ? { square: move.to, rating: move.rating } : null;
   const arrows: Arrow[] = [];
-  if (best && move?.best && !line) {
+  if (best && plan && move?.best && !line) {
+    // Your own next moves in the best line. What the other side does in between is left out.
+    const g = new Chess(move.before);
+    move.best.line.slice(0, 5).forEach((san, i) => { const m = g.move(san); if (i % 2 === 0) arrows.push({ from: m.from, to: m.to, kind: i ? 'plan' : 'best', n: i / 2 + 1 }); });
+  } else if (best && move?.best && !line) {
     if (move.best.uci !== move.uci) arrows.push({ from: move.from, to: move.to, kind: 'play' });
     arrows.push({ from: move.best.uci.slice(0, 2), to: move.best.uci.slice(2, 4), kind: 'best' });
   }
   const marks: Record<string, string> = retry?.hint && target?.best ? { [target.best.uci.slice(0, 2)]: 'var(--red)' } : {};
 
+  /** On a phone the buttons stand below the board. What they start happens on it. */
+  const look = () => { const b = top.current?.getBoundingClientRect(); if (b && b.top < -40) top.current!.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' }); };
   const onReport = (rating: string, side: 'w' | 'b') => {
     const list = review.moves.filter((m) => m.rating === rating && m.side === side);
     jump((list.find((m) => m.ply > ply) ?? list[0]).ply);
@@ -187,8 +221,8 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
         <div className="boardwrap">
           <EvalBar score={ply ? move!.evalAfter : review.startEval} flipped={flipped} mated={move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined} />
           <Board fen={fen} flipped={flipped} last={last} badge={badge} arrows={arrows} marks={marks}
-            movable={retry && retry.stage === 'try' ? target!.side : null} onMove={retry ? answer : undefined}
-            label={retry ? 'Find the better move' : 'Game board'} />
+            movable={retry && retry.stage === 'try' ? target!.side : other?.stage === 'pick' ? move!.side : null} onMove={retry ? answer : other ? whatIf : undefined}
+            label={retry ? 'Find the better move' : other ? 'Try another move' : 'Game board'} />
         </div>
         <Strip game={game} side={flipped ? 'b' : 'w'} fen={fen} accuracy={review[flipped ? 'black' : 'white'].accuracy} />
       </div>
@@ -211,15 +245,30 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
                   <button className="btn" onClick={() => jump(retry.ply, true)}>Back to the game</button>
                 </div>
               </article>
+            ) : move && other ? (
+              <article className="coach" aria-live="polite">
+                <header><Split size={28} aria-hidden /><div><h2>What if?</h2><small>{`Instead of ${numbered(move.before, [move.san])}`}</small></div></header>
+                <p>{other.note ?? (other.stage === 'thinking' ? 'Looking into the future…' : 'Play any other move on the board, and see where it leads.')}</p>
+                {line && <p className="played"><b dir="ltr">{numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san))}</b></p>}
+                <div className="row">
+                  {other.stage === 'shown' && <button className="btn red" onClick={() => { setLine(null); setOther({ stage: 'pick' }); look(); }}>Try another move</button>}
+                  {other.stage === 'shown' && line && line.i >= line.steps.length - 1 && <button className="btn" onClick={() => setLine({ ...line, i: 0 })}>Play it again</button>}
+                  {step && <button className="btn" onClick={() => go(`board/${encodeURIComponent(step.fen)}`)}><Swords size={16} />Explore</button>}
+                  <button className="btn" onClick={() => { setLine(null); setOther(null); }}>Back to the game</button>
+                </div>
+              </article>
             ) : move ? (
               <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
                 <header key={move.ply} className="arrive"><Badge rating={move.rating} size={44} />
-                  <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
+                  <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div>
+                  {canSay && <button type="button" className="icon aloud" aria-pressed={aloud} aria-label="Read it to me" title="Read it to me" onClick={() => setAloud(!aloud)}><AudioLines size={20} /></button>}</header>
                 <p lang={line ? 'en' : undefined}>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
-                  {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
-                  {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
+                  {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); look(); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
+                  {best && !line && move.best && move.best.line.length > 2 && <button className="btn" aria-pressed={plan} onClick={() => { setPlan((v) => !v); look(); }}><Route size={16} />The plan</button>}
+                  {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => { if (line) setLine(null); else showLine(); look(); }}>{line ? 'Back to the game' : 'Play the best line'}</button>}
                   {RETRY.includes(move.rating) && move.best && <button className="btn" onClick={() => startRetry(move.ply)}><RotateCcw size={16} />Retry</button>}
+                  <button className="btn" onClick={() => { setLine(null); setBest(false); setPlan(false); setOther({ stage: 'pick' }); look(); }}><Split size={16} />What if?</button>
                   <button className="btn" onClick={() => go(`board/${encodeURIComponent(fen)}`)}><Swords size={16} />Explore</button>
                 </div>
               </article>
@@ -243,6 +292,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
               {slips.length > 0 && <button className="btn" onClick={() => startRetry(slips[0].ply)}><RotateCcw size={18} />Retry the mistakes ({slips.length})</button>}
             </div>
             <Report game={game} review={review} onJump={onReport} />
+            <Pulse review={review} pgn={game.pgn} names={[game.white, game.black]} onPick={(p) => jump(p, true)} />
             {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
             {(saved === 'none' || saved === 'plain') && <p className="error" role="status">There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.</p>}
             <p className="foot">

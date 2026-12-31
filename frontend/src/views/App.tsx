@@ -47,6 +47,12 @@ function open(id: string, code?: string): { game?: Game; error?: string } {
   catch (e) { return { error: e instanceof ImportError ? e.message : 'This game could not be opened.' }; }
 }
 
+/** A link may name a move as well. The game opens there. */
+function at(found: { game?: Game; error?: string }, ply?: string) {
+  if (found.game && ply && /^\d{1,3}$/.test(ply)) { keep(`review:${found.game.id}:ply`, Math.min(Number(ply), found.game.plies)); keep(`review:${found.game.id}:tab`, 'coach'); }
+  return found;
+}
+
 /** Browsers that can install the app hand over this event. It works once. */
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
 function useInstall() {
@@ -74,7 +80,7 @@ export function App() {
   const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '';
   useEffect(wakeUp, []);
   const install = useInstall();
-  const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
+  const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? at(open('', rest[0]), rest[1]) : null), [view, arg, rest[0], rest[1]]);
 
   // The opening plays once, when the page loads. Later visits to a screen start at once.
   useEffect(() => { const t = setTimeout(() => { document.documentElement.dataset.ready = ''; }, 1500); return () => clearTimeout(t); }, []);

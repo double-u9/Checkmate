@@ -15,6 +15,8 @@ export interface Puzzle {
   /** Your move, the answer, your move, and so on. It starts and ends with yours. */
   line: string[];
   goal: 'mate' | 'win' | 'better';
+  /** More than one move can be right, so the engine decides. */
+  open?: boolean;
   level?: 1 | 2 | 3;
   /** For a puzzle from your own game: what you played then, and in which game. */
   was?: { san: string; uci: string; rating: Rating; loss: number; before: number; game: string; ply: number; against: string; date?: string };
@@ -69,6 +71,12 @@ export function fromGames(games: Played[], me: string[]): Puzzle[] {
   }
   // The same slip in two games is one puzzle.
   return out.filter((p, i) => out.findIndex((q) => q.id === p.id) === i);
+}
+
+/** A position sent by a friend: the board, and the move to find. Nothing when either makes no sense. */
+export function fromFriend(code: string): Puzzle | null {
+  const [fen = '', uci = ''] = code.split('/').length === 2 ? code.split('/').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } }) : [];
+  try { const g = new Chess(fen), side = g.turn(); play(g, uci); return { id: `f:${fen}`, fen, side, line: [uci], goal: g.isCheckmate() ? 'mate' : 'better', open: true }; } catch { return null; }
 }
 
 /** Whether a move answers the puzzle. Any mate is as good as the one in the book. */

@@ -7,7 +7,7 @@ import { isCalm, useSettings } from '@/lib/settings';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
 
-export interface Arrow { from: string; to: string; kind: 'best' | 'threat' | 'play' }
+export interface Arrow { from: string; to: string; kind: 'best' | 'threat' | 'play' | 'plan'; /** Its place in a plan. */ n?: number }
 interface Props {
   fen: string;
   flipped?: boolean;
@@ -275,6 +275,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       {arrows.length > 0 && (
         <svg className="arrows" viewBox="0 0 800 800" aria-hidden>
           {arrows.map((a) => <ArrowPath key={`${a.from}${a.to}${a.kind}`} a={at(a.from)} b={at(a.to)} kind={a.kind} />)}
+          {arrows.filter((a) => a.n).map((a) => { const p = at(a.to); return <g key={`n${a.n}`} className="plan-n"><circle cx={p.x * 100 + 78} cy={p.y * 100 + 22} r={20} /><text x={p.x * 100 + 78} y={p.y * 100 + 31}>{a.n}</text></g>; })}
         </svg>
       )}
 

@@ -2,7 +2,7 @@
 import { Chess } from 'chess.js';
 import { CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { answers, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
+import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { isArabic, tr } from '@/i18n';
 import { loadGames } from '@/lib/games';
 import { useKept } from '@/lib/keep';
@@ -52,6 +52,7 @@ export function Today() {
 export function TrainView({ what }: { what?: string }) {
   const { all, failed, retry } = useBank();
   if (what === 'mine') return <Mine />;
+  if (what?.startsWith('friend/')) return <Friend code={what.slice(7)} />;
   if (failed) return <div className="notice" role="alert"><h1>The puzzles did not load</h1><p>Check your connection and try again.</p><button className="btn red" onClick={retry}>Try again</button></div>;
   if (!all) return <div className="notice"><p>Setting up the puzzles…</p></div>;
   if (what === 'daily') return <Daily all={all} />;
@@ -108,6 +109,13 @@ function Set_({ all, n }: { all: Puzzle[]; n: number }) {
   const [order] = useState(() => { const q = queue(set, p.memory, today); return q.length ? q : set; });
   const [i, setI] = useState(0), x = order[i % order.length];
   return <Solver key={x.id} puzzle={x} title={n === 1 ? 'Mate in one' : `Mate in ${n}`} note={`${set.filter((q) => p.memory[q.id]?.step).length} of ${set.length} solved`} onSolved={(r) => credit(x, r)} next={{ label: 'Next', go: () => setI(i + 1) }} />;
+}
+
+/** A position that a friend sent in a link. */
+function Friend({ code }: { code: string }) {
+  const [x] = useState(() => fromFriend(code));
+  if (!x) return <div className="notice" role="alert"><h1>This puzzle did not come through whole</h1><p>Ask your friend to send the link again.</p><a className="btn red" href="#/train">More puzzles</a></div>;
+  return <Solver puzzle={x} title="Can you solve it?" note="A friend sent you this position." onSolved={(r) => { if (!r.shown) progress(oneMore); }} next={{ label: 'More puzzles', go: () => go('train') }} />;
 }
 
 function Mine() {

@@ -81,7 +81,7 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
     try {
       const m = await rateMove(fen, uci, s.at === 0 ? p.lead : undefined);
       // In your own games more than one move can be right. The engine decides.
-      if (p.was && uci !== p.was.uci && GOOD.includes(m.rating) && m.loss <= 5) { setSlip(null); return forward(uci, true); }
+      if ((p.was ? uci !== p.was.uci : p.open) && GOOD.includes(m.rating) && m.loss <= 5) { setSlip(null); return forward(uci, true); }
       play('wrong');
       set((v) => ({ ...v, wrong: v.wrong + 1 })); setSlip({ uci, san, fen: after, said: m });
     } catch (e) { play('wrong'); set((v) => ({ ...v, wrong: v.wrong + 1 })); setSlip({ uci, san, fen: after, error: engineMessage(e) }); }
@@ -102,7 +102,7 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
   const want = cut(p.line[Math.min(s.at, p.line.length - 1)]);
   const head = done ? (s.shown ? 'The answer' : s.wrong ? 'Solved' : s.hints ? 'Solved with a hint' : 'Solved at first sight')
     : slip ? (slip.said || slip.error ? 'Not that one' : 'Checking your move…') : `${colour} to move`;
-  const ask = p.was ? 'Find a better move than the one you played.' : n ? (n === 1 ? 'Mate in one.' : `Mate in ${n}.`) : 'Find the move that wins.';
+  const ask = p.was ? 'Find a better move than the one you played.' : p.goal === 'better' ? 'Find the best move.' : n ? (n === 1 ? 'Mate in one.' : `Mate in ${n}.`) : 'Find the move that wins.';
   const sans = (() => { const c = new Chess(p.fen); return numbered(p.fen, s.line.map((u) => c.move(cut(u)).san)); })();
   const shown = slip?.fen ?? (intro ? p.lead!.fen : fen);
 

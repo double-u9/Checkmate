@@ -114,9 +114,51 @@ Played like|لعب بمستوى
 a rough guess from one game|تقدير تقريبي من لعبة واحدة
 Search your games|ابحث في ألعابك
 A name, a date, an opening, or 1-0|اسم أو تاريخ أو افتتاح أو 1-0
+A calm game|لعبة هادئة
+Hardly a wave from start to end.|بلا موجة تُذكر من أولها إلى آخرها.
+A lively game|لعبة حيّة
+It had its moments.|كانت فيها لحظات مشوقة.
+A wild game|لعبة مجنونة
+Nobody was safe.|لم يكن أحد بأمان.
+The lead changed hands # times.|تبدلت الأفضلية بين اللاعبين # مرات.
+The lead changed hands once.|تبدلت الأفضلية بين اللاعبين مرة واحدة.
+Drama # of #|الإثارة # من #
+Go to the biggest wave|اذهب إلى أكبر موجة
+Time on each move|الوقت على كل نقلة
+Red bars are the moves that went wrong.|الأعمدة الحمراء هي النقلات التي ساءت.
+One mistake was rushed.|غلطة واحدة سببها الاستعجال.
+# mistakes were rushed.|# غلطة سببها الاستعجال.
+A long think ended in a mistake.|تفكير طويل انتهى بغلطة.
+What if?|ماذا لو؟
+Looking into the future…|ننظر إلى المستقبل…
+Play any other move on the board, and see where it leads.|العب أي نقلة أخرى على الرقعة، وانظر إلى أين تقود.
+Try another move|جرّب نقلة أخرى
+Play it again|أعدها
+That is the move from the game. Try a different one.|هذه نقلة اللعبة نفسها. جرّب غيرها.
+Better. Your chances would be # percent, not #.|أفضل. كانت فرصتك ستصبح #٪ بدل #٪.
+Worse. Your chances would be # percent, not #.|أسوأ. كانت فرصتك ستصبح #٪ بدل #٪.
+About the same: # percent.|تقريباً مثلها: #٪.
+The plan|الخطة
+Read it to me|اقرأها لي
+Dare a friend with this position|تحدَّ صديقك بهذا الموقف
+Copied. Send it to a friend.|نُسخ. أرسله إلى صديقك.
+Can you find the best move?|هل تجد أفضل نقلة؟
+Can you solve it?|هل تحلها؟
+A friend sent you this position.|أرسل لك صديق هذا الموقف.
+Find the best move.|جد أفضل نقلة.
+This puzzle did not come through whole|لم يصل اللغز كاملاً
+Ask your friend to send the link again.|اطلب من صديقك إرسال الرابط مرة أخرى.
 No game of yours matches that.|لا توجد لعبة تطابق ما كتبته.
 `;
 export const LINES_ME: [RegExp, string][] = [
+  [/^Copy a link to (.+)$/, 'انسخ رابطاً للنقلة \u2066$1\u2069'],
+  [/^Instead of (.+)$/, 'بدل \u2066$1\u2069'],
+  [/^The longest think: (.+), ([\d:.]+)s$/, 'أطول تفكير: \u2066$1\u2069، $2 ثانية'],
+  [/^The longest think: (.+), (\d+:\d+)$/, 'أطول تفكير: \u2066$1\u2069، $2 دقيقة'],
+  [/^([\d.]+)s a move$/, '$1 ثانية للنقلة'],
+  [/^(\d+:\d+) a move$/, '$1 دقيقة للنقلة'],
+  [/^, ([\d.]+)s on the moves that went wrong$/, '، و$1 ثانية على النقلات التي ساءت'],
+  [/^, (\d+:\d+) on the moves that went wrong$/, '، و$1 دقيقة على النقلات التي ساءت'],
   [/^Against (.+)$/, 'ضد \u2068@1\u2069'],
   [/^The most is lost on (\w\d)$/, 'أكثر الخسارة على المربع \u2066$1\u2069'],
   [/^The one thing to work on: (.+)\.$/, 'شيء واحد تعمل عليه: @1.'],

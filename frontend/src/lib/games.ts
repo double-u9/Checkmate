@@ -115,7 +115,7 @@ export async function fetchGames(site: Site, user: string, max = 30, signal?: Ab
   let skipped = 0;
   const take = (texts: string[]) => { for (const t of texts) { if (games.length >= max) return; try { games.push(fromPgn(t)); } catch { skipped++; } } };
   if (site === 'lichess') {
-    const r = await get(`https://lichess.org/api/games/user/${name}?max=${max}&opening=false&clocks=false&evals=false`, 'application/x-chess-pgn', signal, patience);
+    const r = await get(`https://lichess.org/api/games/user/${name}?max=${max}&opening=false&clocks=true&evals=false`, 'application/x-chess-pgn', signal, patience);
     take(splitPgn(await r.text()));
   } else {
     const list = await (await get(`https://api.chess.com/pub/player/${name.toLowerCase()}/games/archives`, undefined, signal, patience)).json() as { archives?: string[] };
@@ -138,7 +138,7 @@ export function gameLink(text: string): string | null {
   return m ? m[1] : null;
 }
 export async function fetchLichessGame(id: string): Promise<Game> {
-  const r = await get(`https://lichess.org/game/export/${id}?clocks=false&evals=false`, 'application/x-chess-pgn');
+  const r = await get(`https://lichess.org/game/export/${id}?clocks=true&evals=false`, 'application/x-chess-pgn');
   return fromPgn(await r.text());
 }
 
@@ -185,14 +185,14 @@ export function removeGame(id: string): boolean {
 const TOLD = ['White', 'Black', 'WhiteElo', 'BlackElo', 'Result', 'Date', 'Event', 'SetUp', 'FEN'];
 /** A link that carries the whole game in its hash, so it needs no server. It holds the moves, the names and the result.
  *  Notes, clocks and other tags stay behind: they make it long, and nobody expects them in there. */
-export function gameToLink(game: Game): string {
+export function gameToLink(game: Game, ply = 0): string {
   const full = new Chess(); full.loadPgn(game.pgn);
   const tags = full.getHeaders(), lean = new Chess(tags.FEN);
   for (const k of TOLD) if (tags[k]) lean.setHeader(k, tags[k]);
   full.history().forEach((m) => lean.move(m));
   let bin = '';
   for (const b of new TextEncoder().encode(lean.pgn())) bin += String.fromCharCode(b);
-  return `${location.origin}${location.pathname}#/g/${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  return `${location.origin}${location.pathname}#/g/${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}${ply ? `/${ply}` : ''}`;
 }
 export function gameFromCode(code: string): Game {
   try {
