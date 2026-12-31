@@ -28,18 +28,29 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 <td><b>Every game has its ending.</b><br /><br />Win, and a shock wave throws the other side off the board. Lose, and the lights go out until only your king is lit. Draw, and the board splits in two. Then you see your accuracy and where the game slipped, with the review one tap away.<br /><br />On a phone, slide a finger along the glass dock to move between sections. Every section stays as you left it, even after a reload.</td>
 </tr></table>
 
+<p align="center">
+  <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a pawn with a face, the Red Tower, the opening coach, a knight fork in a lesson, and a mate lesson in Arabic." width="100%" />
+</p>
+<p align="center"><sub>Learn it from zero, climb a tower of ten opponents, build your openings, in English or Arabic.</sub></p>
+
 ## What you can do
 
 | | |
 | --- | --- |
 | **Review** | Paste a PGN or FEN, open a file, or look up games by chess.com or Lichess username. You get an evaluation bar and graph, accuracy for both players, the key moments, best-move arrows and a reason for each move. |
 | **Retry** | Go back to each mistake and find the better move on the board, with a hint if you want one. |
-| **Scan** | Turn a screenshot or a photo of a board diagram into a position you can analyse or play. |
-| **Play** | Six levels, from Pawn to King. One tap reviews the game afterwards. |
+| **Scan** | Turn a screenshot, a photo of a board diagram or a moment in a video into a position you can analyse or play. Paste it, drop several at once, or share it to the app from your phone. |
+| **Learn** | Lessons from zero, taught by the six pieces and played on the board, from the first rook move to the first mate. **Kids mode** gives the pieces faces, reads the lessons aloud where the device has a voice, and closes online play. |
+| **Train** | A puzzle of the day, a race, survival, mates in one to three, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
+| **Openings** | Three questions find the openings that suit you. Learn each line by playing it, add your own, and repeat them on the day they are due. |
+| **Play** | Six levels, from Pawn to King, an opponent built from your own games, and fog of war. Start from a famous position, say your moves aloud, or ask for a hint in three steps. |
+| **The Red Tower** | A story of ten opponents, each with a way of playing, a rule and a tongue of their own. |
+| **My chess** | Your weak spots, a map of where you lose pieces, a plan for today, your levels and badges, and your year in chess. |
 | **Online** | Play a friend by link (one tap to WhatsApp), challenge anyone who is on the site by name, or let it find an opponent. Clocks, reactions, draws, rematch and a record between you and each friend. A dropped connection or a reload picks the game up again. Play at one move a day when you are never free together. Let friends watch by link, put points on a game just for fun, and review a finished game together on the same move. One link also seats four: two against two on one board, or a small cup where everyone plays everyone. Sign in with Lichess to play its players on this board. No engine help during a game. |
 | **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
-| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board look, motion, sound and review strength. In Arabic, the move explanations come in written Arabic or Iraqi. |
-| **Film and poster** | Watch a game play itself with its best moments, or save a picture of the result. A share link carries the whole game inside it. |
+| **Your look** | Change the colours of the pieces, draw them with your finger or use pictures. Put a board on any website with one line of code. |
+| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board looks, motion, sound, colours for colour blindness, a one-hand mode, review strength and a backup file. In Arabic, the move explanations come in written Arabic or Iraqi. |
+| **Film and poster** | Watch a game play itself with its best moments, save it as a short video, a story in five pictures, a moving picture or a poster. A share link carries the whole game inside it. |
 
 <p align="center">
   <img src="docs/screenshots/phones.png" alt="Four phone screens: a Brilliant move, a mistake to retry, a scanned board, and Film mode." width="100%" />
