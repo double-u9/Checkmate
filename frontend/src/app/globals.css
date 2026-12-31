@@ -407,3 +407,11 @@ main { overflow-x: clip; } [data-ready] main[data-way]:not(:has(.steps)) > * { a
 @media (min-width: 701px) { .today-tower { grid-column: 1 / -1; } }
 
 [dir='rtl'] .door > svg:last-child { transform: scaleX(-1); }
+/* The game as a story */
+.reel { position: relative; width: 100vw; height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; background: #000; } .film[open]:has(.reel) { display: block; }
+.reel-screen { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100vw; align-self: center; max-height: calc(100vw * 16 / 9); } .reel canvas { width: 100%; height: 100%; display: block; }
+.reel-bars { position: absolute; top: 12px; inset-inline: 12px; display: flex; gap: 5px; } .reel-bars span { flex: 1; height: 4px; background: rgba(243, 239, 232, .35); overflow: hidden; } .reel-bars i { display: block; height: 100%; background: var(--paper, #f3efe8); transform: scaleX(0); transform-origin: left; } [dir='rtl'] .reel-bars i { transform-origin: right; }
+.reel-back, .reel-next { position: absolute; top: 0; bottom: 0; width: 36%; opacity: 0; } .reel-back { inset-inline-start: 0; } .reel-next { inset-inline-end: 0; width: 64%; } .reel :is(.reel-back, .reel-next):focus-visible { opacity: 1; outline-offset: -6px; }
+.reel-wait { position: absolute; inset: 0; display: grid; place-items: center; }
+.reel-tools { width: 100%; max-width: 760px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); } .reel-tools p { flex: 1; min-width: 180px; font-size: 16px; } .reel-tools .btn { min-height: 44px; }
+@media (max-width: 480px) { .reel-tools .btn { font-size: 14px; padding-inline: 10px; } }

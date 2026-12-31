@@ -13,6 +13,17 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** While a video is being made, the same sounds also go into it. */
+let mix: { all: GainNode; tape: MediaStreamAudioDestinationNode } | null = null;
+const out = (a: AudioContext): AudioNode => mix?.all ?? a.destination;
+export function startTape(): MediaStreamTrack | null {
+  const a = audio(); if (!a) return null;
+  const all = a.createGain(), tape = a.createMediaStreamDestination();
+  all.connect(a.destination); all.connect(tape); mix = { all, tape };
+  return tape.stream.getAudioTracks()[0] ?? null;
+}
+export const stopTape = () => { mix = null; };
+
 function knock(a: AudioContext, at: number, pitch: number, gain: number) {
   const len = 0.09, buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate);
   const d = buf.getChannelData(0);
@@ -20,7 +31,7 @@ function knock(a: AudioContext, at: number, pitch: number, gain: number) {
   const src = a.createBufferSource(); src.buffer = buf;
   const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = pitch * 5; f.Q.value = 1.1;
   const g = a.createGain(); g.gain.value = gain * 1.3;
-  src.connect(f).connect(g).connect(a.destination); src.start(at);
+  src.connect(f).connect(g).connect(out(a)); src.start(at);
   tone(a, at, pitch, 0.08, gain, 'sine', pitch * 0.6);
 }
 function tone(a: AudioContext, at: number, freq: number, len: number, gain: number, type: OscillatorType = 'sine', end = freq) {
@@ -28,7 +39,7 @@ function tone(a: AudioContext, at: number, freq: number, len: number, gain: numb
   o.type = type; o.frequency.setValueAtTime(freq, at); o.frequency.exponentialRampToValueAtTime(end, at + len);
   g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(gain, at + 0.006);
   g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  o.connect(g).connect(a.destination); o.start(at); o.stop(at + len + 0.02);
+  o.connect(g).connect(out(a)); o.start(at); o.stop(at + len + 0.02);
 }
 
 /** A touch of vibration on phones that have it. It follows the sound switch. */
@@ -39,6 +50,7 @@ function buzz(pattern: number | number[]) {
 export type Cue = 'move' | 'capture' | 'check' | 'castle' | 'end' | 'wrong' | 'right';
 export function play(cue: Cue) {
   if (cue === 'capture') buzz(14);
+  if (cue === 'check') buzz([18, 40, 18]);
   if (cue === 'end') buzz([30, 50, 90]);
   const a = audio(); if (!a) return;
   const t = a.currentTime + 0.005;

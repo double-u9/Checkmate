@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Clapperboard, FlipVertical2, Lightbulb, RotateCcw, Share2, Swords } from 'lucide-react';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Clapperboard, FlipVertical2, Lightbulb, RotateCcw, Share2, Smartphone, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameReview, Rating, ReviewedMove } from '@/core/types';
 import { material, parseBoard } from '@/core/board';
@@ -21,6 +21,7 @@ import { Report } from '@/ui/Report';
 import { RATING_LABEL } from '@/ui/art';
 import { go } from '@/lib/route';
 import { Film } from './Film';
+import { ReelView } from './Reel';
 import { ShareSheet } from './Share';
 
 const MADE: Record<Settings['depth'], string> = { quick: 'quick review', standard: 'standard review', deep: 'deep review' };
@@ -82,6 +83,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   const [best, setBest] = useState(false);
   const [film, setFilm] = useKept(`review:${game.id}:film`, false);
   const [share, setShare] = useState(false);
+  const [reel, setReel] = useState(false);
   const [line, setLine] = useState<{ steps: { fen: string; from: string; to: string; san: string }[]; i: number } | null>(null);
   const [practice, setRetry] = useKept<Try | null>(`review:${game.id}:retry`, null);
   // A move that was still being checked when the page closed is simply asked for again.
@@ -102,7 +104,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   }, [n, review.moves, setPly, setTab, setRetry]);
 
   useEffect(() => {
-    if (film || share) return;
+    if (film || share || reel) return;
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.altKey || e.ctrlKey || e.metaKey || t.closest('input,textarea,select')) return;
@@ -115,7 +117,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [jump, ply, n, film, share, move, setFlipped]);
+  }, [jump, ply, n, film, share, reel, move, setFlipped]);
 
   // The best line plays itself out on the board.
   useEffect(() => {
@@ -237,6 +239,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
             <div className="actions">
               <button className="btn red" onClick={() => jump(1)}><ChevronRight size={18} />Walk through the game</button>
               {review.keyMoments.length > 0 && <button className="btn" onClick={() => setFilm(true)}><Clapperboard size={18} />Watch the film</button>}
+              {n > 3 && <button className="btn" onClick={() => setReel(true)}><Smartphone size={18} />As a story</button>}
               {slips.length > 0 && <button className="btn" onClick={() => startRetry(slips[0].ply)}><RotateCcw size={18} />Retry the mistakes ({slips.length})</button>}
             </div>
             <Report game={game} review={review} onJump={onReport} />
@@ -266,6 +269,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
         </nav>
       </div>
       {film && <Film game={game} review={review} flipped={flipped} onClose={() => setFilm(false)} />}
+      {reel && <ReelView game={game} review={review} onClose={() => setReel(false)} />}
       {share && <ShareSheet game={game} review={review} ply={ply} onClose={() => setShare(false)} />}
     </div>
   );
