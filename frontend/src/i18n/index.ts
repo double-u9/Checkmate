@@ -1,12 +1,13 @@
 import { AR, LINES as BASE } from './ar';
 import { AR_STORY, LINES_STORY } from './ar-story';
+import { AR_ME, LINES_ME } from './ar-me';
 import { AR_ONLINE, LINES_ONLINE } from './ar-online';
 
 import { sayInArabic, type Voice } from './moves';
 
 export type Lang = 'en' | 'ar';
-const LINES = [...LINES_ONLINE, ...LINES_STORY, ...BASE];
-const words = new Map(`${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
+const LINES = [...LINES_ONLINE, ...LINES_ME, ...LINES_STORY, ...BASE];
+const words = new Map(`${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR_ME.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
 let lang: Lang = 'en', voice: Voice = 'written';
 export const setLang = (l: Lang, v: Voice = 'written') => { lang = l; voice = v; };
 export const isArabic = () => lang === 'ar';

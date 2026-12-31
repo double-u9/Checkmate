@@ -2,7 +2,7 @@
 /** Puzzles and progress in training. Progress stays in this browser, and a backup file carries it along. */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Chess } from 'chess.js';
-import { fromStored, type Memory, type Puzzle, type Stored } from '@/core/puzzles';
+import { dayOf, fromStored, type Memory, type Puzzle, type Stored } from '@/core/puzzles';
 import { reviewGame, toMoves } from '@/core/review';
 import type { ReviewedMove } from '@/core/types';
 import { BASE_PATH, JUDGE } from './engine';
@@ -15,10 +15,12 @@ export interface Progress {
   daily: Record<string, { wrong: number; hints: number; shown?: boolean }>;
   best: { race: number; survival: number };
   solved: number;
+  /** How many were solved on the latest day. */
+  tally: { day: number; n: number };
   /** Floors of the tower won, with their stars. */
   tower: Record<string, number>;
 }
-const KEY = 'checkmate.train.v1', EMPTY: Progress = { me: [], memory: {}, daily: {}, best: { race: 0, survival: 0 }, solved: 0, tower: {} };
+const KEY = 'checkmate.train.v1', EMPTY: Progress = { me: [], memory: {}, daily: {}, best: { race: 0, survival: 0 }, solved: 0, tally: { day: 0, n: 0 }, tower: {} };
 let now: Progress | null = null;
 const subs = new Set<() => void>();
 function read(): Progress {
@@ -30,6 +32,8 @@ export function progress(patch: (p: Progress) => Partial<Progress>) {
   try { localStorage.setItem(KEY, JSON.stringify(now)); } catch { /* it lasts until the page closes */ }
   subs.forEach((f) => f());
 }
+/** One more puzzle solved, today. */
+export const oneMore = (p: Progress): Partial<Progress> => { const day = dayOf(new Date()); return { solved: p.solved + 1, tally: { day, n: p.tally.day === day ? p.tally.n + 1 : 1 } }; };
 export const useProgress = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, read, () => EMPTY);
 
 let bank: Promise<Puzzle[]> | null = null, ready: Puzzle[] | null = null;

@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer } from 'lucide-react';
+import { CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { isArabic, tr } from '@/i18n';
@@ -8,13 +8,13 @@ import { loadGames } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
-import { progress, useBank, useProgress, type Progress } from '@/lib/train';
+import { oneMore, progress, useBank, useProgress, type Progress } from '@/lib/train';
 import { Board } from '@/ui/Board';
 import { Solver, type Result } from '@/ui/Solver';
 
-const solvedDays = (p: Progress) => Object.entries(p.daily).filter(([, d]) => !d.shown).map(([d]) => Number(d));
+export const solvedDays = (p: Progress) => Object.entries(p.daily).filter(([, d]) => !d.shown).map(([d]) => Number(d));
 /** The date of today, and it moves on when the app stays open past midnight. */
-function useToday() {
+export function useToday() {
   const [today, set] = useState(() => dayOf(new Date()));
   useEffect(() => { const t = setInterval(() => set(dayOf(new Date())), 30_000); return () => clearInterval(t); }, []);
   return today;
@@ -42,7 +42,8 @@ export function Today() {
         </a>
         <a href="#/train/mine"><Target size={22} aria-hidden /><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : 'Made from the games you review'}</small></a>
         <a href="#/train"><Timer size={22} aria-hidden /><b>All puzzles</b><small>Mates, a race against time, and survival</small></a>
-        <a className="today-tower" href="#/tower"><Castle size={22} aria-hidden /><b>The Red Tower</b><small>{climbed ? `${climbed} of 10 floors climbed` : 'A story of ten opponents, each with their own rules'}</small></a>
+        <a href="#/me"><UserRound size={22} aria-hidden /><b>My chess</b><small>Your weak spots, your plan for today and your badges</small></a>
+        <a href="#/tower"><Castle size={22} aria-hidden /><b>The Red Tower</b><small>{climbed ? `${climbed} of 10 floors climbed` : 'A story of ten opponents, each with their own rules'}</small></a>
       </div>
     </section>
   );
@@ -78,7 +79,7 @@ function Hub({ all }: { all: Puzzle[] }) {
   );
 }
 
-const credit = (x: Puzzle, r: Result) => progress((p) => ({ solved: p.solved + (r.shown ? 0 : 1), memory: { ...p.memory, [x.id]: remember(p.memory[x.id], !r.wrong && !r.hints && !r.shown, dayOf(new Date())) } }));
+const credit = (x: Puzzle, r: Result) => progress((p) => ({ ...(r.shown ? {} : oneMore(p)), memory: { ...p.memory, [x.id]: remember(p.memory[x.id], !r.wrong && !r.hints && !r.shown, dayOf(new Date())) } }));
 
 function Daily({ all }: { all: Puzzle[] }) {
   const p = useProgress(), today = useToday(), x = all[dailyIndex(today, all.length)], did = p.daily[today], run = streak(solvedDays(p), today);
@@ -170,6 +171,7 @@ function Run({ all, mode }: { all: Puzzle[]; mode: 'race' | 'survival' }) {
       return;
     }
     setFlash({ fen: m.after, uci: m.lan, ok }); play(ok ? 'right' : 'wrong');
+    if (ok) progress(oneMore);
     const then: Going = { ...run, i: run.i + 1, at: 0, line: [], score: run.score + (ok ? 1 : 0), wrong: run.wrong + (ok ? 0 : 1) };
     timer.current = setTimeout(() => { setFlash(null); if (!race && then.wrong >= 3) finish(then); else setRun(then); }, ok ? 380 : 800);
   };

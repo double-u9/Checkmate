@@ -18,11 +18,12 @@ import { PlayView } from './Play';
 import { ReviewView } from './Review';
 import { ScanView } from './Scan';
 import { ScoutView } from './Scout';
+import { MeView } from './Me';
 import { TowerView } from './Tower';
 import { TrainView } from './Train';
 
 const TABS = [
-  { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g'] },
+  { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me'] },
   { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
@@ -107,6 +108,7 @@ export function App() {
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
               : view === 'train' ? <TrainView what={arg || undefined} key={arg} />
+              : view === 'me' ? <MeView />
               : view === 'tower' ? <TowerView floor={arg || undefined} />
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
                 : view === 'scan' ? <ScanView />

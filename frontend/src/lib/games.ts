@@ -1,7 +1,8 @@
 'use client';
 /** Getting games in: pasted text, files, links, and the public chess.com and Lichess APIs. */
+import { forgetGame, noteGame } from './mine.ts';
 import { Chess, validateFen } from 'chess.js';
-import type { GameReview } from '@/core/types';
+import type { GameReview, Rating } from '@/core/types';
 
 export interface Game {
   id: string;
@@ -162,11 +163,22 @@ export function storeGames(games: Game[], id = games[0]?.id): Saved {
 }
 export function saveGame(game: Game): Saved {
   opened.set(game.id, game);
+  if (game.review) noteGame(game);
   return storeGames([game, ...loadGames().filter((g) => g.id !== game.id)]);
 }
 export function findGame(id: string) { return opened.get(id) ?? loadGames().find((g) => g.id === id); }
+/** Games in which every word turns up: in a name, the date, the event, the result, the opening or a rating. */
+export function searchGames(games: Game[], text: string): Game[] {
+  const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return games;
+  return games.filter((g) => {
+    const r = g.review, hay = [g.white, g.black, g.date, g.event, g.result, g.result === '1/2-1/2' ? 'draw تعادل ½' : '', r?.opening?.name, r?.opening?.eco, ...(r ? Object.keys(r.white.counts).filter((k) => r.white.counts[k as Rating] || r.black.counts[k as Rating]) : [])].join(' ').toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
 export function removeGame(id: string): boolean {
   opened.delete(id);
+  forgetGame(id);
   try { localStorage.setItem(KEY, JSON.stringify(loadGames().filter((g) => g.id !== id))); return true; } catch { return false; }
 }
 

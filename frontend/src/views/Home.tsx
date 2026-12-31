@@ -1,10 +1,10 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, Camera, FileUp, Trash2 } from 'lucide-react';
+import { ArrowRight, Camera, FileUp, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
-import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Found, type Game, type Site } from '@/lib/games';
+import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, searchGames, type Found, type Game, type Site } from '@/lib/games';
 import { tr } from '@/i18n';
 import { keep, useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
@@ -41,6 +41,8 @@ export function Home() {
   const [error, setError] = useState('');
   const [list, setList] = useKept<{ games: Game[]; note: string } | null>('home:list', null);
   const [saved, setSaved] = useState<Game[]>(loadGames);
+  const [find, setFind] = useKept('home:find', '');
+  const found = useMemo(() => searchGames(saved, saved.length > 5 ? find : ''), [saved, find]);
   const [over, setOver] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLElement>(null);
@@ -114,7 +116,9 @@ export function Home() {
       {saved.length > 0 && (
         <section className="shelf">
           <h2>Your games</h2>
-          <ul className="games">{saved.map((g) => (
+          {saved.length > 5 && <div className="find"><Search size={18} aria-hidden /><input type="search" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search your games" placeholder="A name, a date, an opening, or 1-0" /></div>}
+          {found.length === 0 && <p className="dim" role="status">No game of yours matches that.</p>}
+          <ul className="games">{found.map((g) => (
             <li key={g.id}><GameRow game={g} /><button className="icon" aria-label={`Remove ${g.white} against ${g.black}`} onClick={() => { if (!removeGame(g.id)) setError('This browser did not allow the change.'); setSaved(loadGames()); }}><Trash2 size={16} /></button></li>
           ))}</ul>
         </section>
