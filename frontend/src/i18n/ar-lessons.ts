@@ -179,6 +179,22 @@ Tower|البرج
 Puzzles|ألغاز
 This part is closed|هذا القسم مغلق
 Kids mode has no online play and no strangers. A grown-up can open it in the settings.|في وضع الأطفال لا لعب أونلاين ولا غرباء. يقدر شخص كبير أن يفتحه من الإعدادات.
+Starting position|وضعية البداية
+The usual one|المعتادة
+Shuffle|اخلط
+Number|الرقم
+The back rank is shuffled, so nobody knows the opening. To castle, tap your king and then your own rook. The king and the rook land where they do in ordinary chess.|ترتيب القطع خلف البيادق مخلوط، فلا أحد يحفظ الافتتاح. للتبييت اضغط على ملكك ثم على قلعتك. يقف الملك والقلعة حيث يقفان في الشطرنج العادي.
+Game over. Look through it move by move.|انتهت اللعبة. تصفحها نقلة بنقلة.
+Look through the game|تصفح اللعبة
+Copy the game|انسخ اللعبة
+Copied|نُسخت
+Back to the game|رجوع إلى اللعبة
+Same position again|نفس الوضعية مرة ثانية
+Another shuffle|خلطة جديدة
+You can castle. Tap your king, then your rook.|تقدر تبيّت. اضغط على ملكك ثم على قلعتك.
+You castle. The king is safer and the rook comes into play.|بيّتَّ. صار الملك أأمن ودخلت القلعة اللعب.
+The engine sees nothing better.|المحرك لا يرى أفضل منها.
+Another move was better here.|كانت هنا نقلة أفضل.
 Board view|طريقة عرض الرقعة
 Flat|مسطحة
 Solid, in #D|مجسمة ثلاثية الأبعاد
@@ -186,6 +202,8 @@ In #D, pieces that you drew keep their colours but not their shape.|في الش�
 Back to the lessons|رجوع إلى الدروس
 `;
 export const LINES_LESSONS: [RegExp, string][] = [
+  [/^Position (\d+)$/, 'الوضعية رقم $1'],
+  [/^Back rank ([A-Z]+)$/, 'الصف الخلفي \u2066$1\u2069'],
   [/^Next: (.+)$/, 'التالي: @1'],
   [/^Star on ([a-h][1-8])$/, 'نجمة على \u2066$1\u2069'],
   [/^Step (\d+) of (\d+)$/, 'الخطوة $1 من $2'],

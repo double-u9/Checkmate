@@ -31,6 +31,8 @@ interface Props {
   slow?: boolean;
   /** In the fog, the only squares that are shown. */
   sight?: Set<string>;
+  /** Moves that the ordinary rules do not know, such as castling in Chess960. */
+  more?: { from: string; to: string }[];
   /** May be shown as a solid board, when the reader chose that. */
   solid?: boolean;
   /** A look other than the reader's own. */
@@ -76,7 +78,7 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, solid, children }: Props) {
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, solid, more, children }: Props) {
   const { theme, coords, mood: feels, view } = useSettings();
   const [broken, setBroken] = useState(false), deep = !!solid && view === 'solid' && !onSquare && !broken;
   const hands = useRef<SolidHandle>(null);
@@ -112,8 +114,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   };
   const targets = useMemo(() => {
     if (!picked || !game) return new Map<string, boolean>();
-    return new Map(game.moves({ square: picked as Square, verbose: true }).map((m) => [m.to as string, !!m.captured]));
-  }, [picked, game]);
+    return new Map(game.moves({ square: picked as Square, verbose: true }).map((m) => [m.to as string, !!m.captured] as [string, boolean]).concat((more ?? []).filter((m) => m.from === picked).map((m) => [m.to, !!pieces[m.to]])));
+  }, [picked, game, more, pieces]);
   const mated = !onSquare && !!last && !!game?.isCheckmate();
   const see = (sq: string) => !sight || sight.has(sq);
   const inCheck = game?.inCheck() ? Object.keys(pieces).find((s) => pieces[s] === (turn === 'w' ? 'K' : 'k')) : undefined, checked = inCheck && see(inCheck) ? inCheck : undefined;
@@ -142,7 +144,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   };
 
   const attempt = (from: string, to: string) => {
-    if (!targets.has(to) && !game?.moves({ square: from as Square, verbose: true }).some((m) => m.to === to)) return false;
+    if (!targets.has(to) && !game?.moves({ square: from as Square, verbose: true }).some((m) => m.to === to) && !more?.some((m) => m.from === from && m.to === to)) return false;
     if (pieces[from]?.toLowerCase() === 'p' && /[18]/.test(to[1])) { setPromo({ from, to }); return true; }
     setPicked(null);
     onMove?.(from, to);
@@ -162,7 +164,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     zoom.current?.cancel();
     if (e.button !== 0 || promo || onSquare) return;
     const sq = squareAt(e.clientX, e.clientY, true);
-    if (!sq || !canMove(sq)) return;
+    // A tap on the rook finishes castling when the king was picked first.
+    if (!sq || !canMove(sq) || more?.some((m) => m.from === picked && m.to === sq)) return;
     press.current = { sq, x: e.clientX, y: e.clientY, moved: false, was: picked };
     root.current!.setPointerCapture(e.pointerId);
     setPicked(sq);

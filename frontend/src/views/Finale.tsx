@@ -27,7 +27,7 @@ interface Props {
   quest?: { says: string; stars: number; onUp?: () => void };
   /** The move that gave mate, for the slow replay. */
   mate?: LastMove;
-  onReview: () => void;
+  onReview: () => void; look?: string;
   onAgain: () => void; again?: string;
   onClose: () => void;
 }
@@ -36,7 +36,7 @@ const SHOW = ['brilliant', 'great', 'best', 'excellent', 'tricky', 'inaccuracy',
 
 /** The end of a game against the engine. A win sends a shock wave out from the fallen king and throws the enemy
  *  off the board. A loss puts out the lights until only your king is lit. A draw cuts the board in two equal halves. */
-export function Finale({ outcome, how, fen, side, flipped, rated, over, title, quest, mate, onReview, onAgain, again = 'Play again', onClose }: Props) {
+export function Finale({ outcome, how, fen, side, flipped, rated, over, title, quest, mate, onReview, look = 'Review this game', onAgain, again = 'Play again', onClose }: Props) {
   const { theme } = useSettings();
   const [box] = useState(() => { const r = over(); return r ? { left: r.left, top: r.top, width: r.width } : { left: 0, top: 60, width: Math.min(innerWidth, innerHeight) }; });
   const calm = useMemo(() => isCalm(), []);
@@ -105,7 +105,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, title, q
           {quest && <p className="fin-says">{quest.says}</p>}
           {rated.length > 0 && <div className="fin-stats"><b>{accuracy.toFixed(0)}<small>Your accuracy</small></b>{counts.map(([r, n]) => <span key={r} title={RATING_LABEL[r]}><Badge rating={r} size={26} label />{n}</span>)}</div>}
           {story && <p className="fin-story"><Badge rating={story.rating} size={30} /><span><b>{`${outcome === 'win' ? 'Your finest move' : 'Where it slipped'}: ${story.before.split(' ')[5]}${story.side === 'w' ? '.' : '…'} ${story.san}`}</b>{story.explanation}</span></p>}
-          <div className="fin-row">{quest?.onUp ? <button ref={first} className="btn red big" onClick={quest.onUp}>Up the stairs</button> : null}<button ref={quest?.onUp ? undefined : first} className={`btn big${quest?.onUp ? '' : ' red'}`} onClick={onReview}>Review this game</button><button className="btn big" onClick={onAgain}>{again}</button></div>
+          <div className="fin-row">{quest?.onUp ? <button ref={first} className="btn red big" onClick={quest.onUp}>Up the stairs</button> : null}<button ref={quest?.onUp ? undefined : first} className={`btn big${quest?.onUp ? '' : ' red'}`} onClick={onReview}>{look}</button><button className="btn big" onClick={onAgain}>{again}</button></div>
           <div className="fin-links">{mate && !calm && <button className="link" onClick={() => setSlow(true)}>The mate, slowly</button>}<button className="link" onClick={onClose}>See the final position</button></div>
         </div>
       )}

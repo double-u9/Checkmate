@@ -542,3 +542,8 @@ html[data-embed], html[data-embed] body { background: #0b0b0c; overflow: hidden;
 /* The solid board */
 .ground { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(8, 1fr); box-shadow: 0 0 0 1.4cqi #17171a, 0 0 0 1.7cqi var(--red); } .solid { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; } .ground .men { visibility: hidden; }
 .board[data-solid] { background: radial-gradient(ellipse 70% 40% at 50% 60%, #26262b, transparent); } .board[data-solid] .mate { z-index: 6; } .board[data-solid] .stamp { z-index: 5; }
+
+/* Chess960 */
+.shuffled { display: grid; gap: 10px; margin-top: 10px; } .shuffled > small { display: block; line-height: 1.5; } .shuffled-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); background: var(--sq-dark, #17171a); box-shadow: inset 0 0 0 1px #ffffff1a; } .shuffled-row > * { width: 100%; aspect-ratio: 1; animation: deal .34s var(--ease) both; } .shuffled-row > :nth-child(odd) { background: var(--sq-light, #f4eee3); }
+@keyframes deal { from { transform: translateY(-26%) rotate(-8deg); opacity: 0; } } [data-motion='calm'] .shuffled-row > * { animation: none; }
+.shuffled-no { display: flex; align-items: center; gap: 10px; font-weight: 650; } .shuffled-no input { width: 84px; min-height: 44px; padding: 0 10px; font: inherit; color: inherit; background: #17171a; border: 1px solid #ffffff2e; }

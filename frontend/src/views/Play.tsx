@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, ArrowUp, Castle, Check, Crown, Flag, Lightbulb, RotateCcw, Shield, Target, Undo2 } from 'lucide-react';
+import { ArrowRight, ArrowUp, Castle, Check, Crown, Flag, Lightbulb, RotateCcw, Shield, Shuffle, Target, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seen } from '@/core/fog';
 import { choose, says, stars, type Foe } from '@/core/story';
@@ -13,6 +13,8 @@ import { useKept } from '@/lib/keep';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { cueFor, play, playRating, tension } from '@/lib/sound';
 import { useProgress } from '@/lib/train';
+import { backRank } from '@/core/c960';
+import { LEVELS } from '@/core/levels';
 import { loadTwin, twinGames } from '@/lib/twin';
 import { loadBook } from '@/lib/useReview';
 import { winOf } from '@/core/winprob';
@@ -24,20 +26,19 @@ import { MicMove } from '@/ui/Mic';
 import { MoveList } from '@/ui/MoveList';
 import { Finale, type Outcome } from './Finale';
 import { open } from './Home';
+import { Match960 } from './Match960';
 
-const LEVELS = [
-  { name: 'Pawn', skill: 0, ms: 40, slip: 0.45 }, { name: 'Knight', skill: 1, ms: 60, slip: 0.22 }, { name: 'Bishop', skill: 4, ms: 100, slip: 0.08 },
-  { name: 'Rook', skill: 9, ms: 200, slip: 0 }, { name: 'Queen', skill: 14, ms: 400, slip: 0 }, { name: 'King', skill: 20, ms: 1200, slip: 0 },
-];
 const TWIN = { name: 'Twin', skill: 20, ms: 350, slip: 0 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function PlayView({ start }: { start?: string }) {
-  const [setup, setSetup] = useKept<{ level: number; side: Side; fen?: string; id: string; twin?: boolean; fog?: boolean } | null>(`play:${start ?? ''}`, null);
+  const [setup, setSetup] = useKept<{ level: number; side: Side; fen?: string; id: string; twin?: boolean; fog?: boolean; nine?: number } | null>(`play:${start ?? ''}`, null);
   const newId = () => Date.now().toString(36);
   const [level, setLevel] = useState(1);
   const [side, setSide] = useState<Side | 'r'>('w'), [twin, setTwin] = useState(false), [fog, setFog] = useState(false), { me } = useProgress(), [games] = useState(() => twinGames(me)), ready = games >= TWIN_NEEDS;
   const { live, music: wanted, sound } = useSettings();
+  const [nine, setNine] = useState<number | null>(null), number = nine ?? 518;
+  if (setup?.nine !== undefined) return <Match960 key={setup.id} id={setup.id} level={setup.level} side={setup.side} n={setup.nine} onNew={() => setSetup(null)} onAgain={(n) => setSetup({ ...setup, nine: n, id: newId() })} />;
   if (setup) return <Match key={setup.id} {...setup} onNew={() => setSetup(null)} onAgain={() => setSetup({ ...setup, id: newId() })} />;
   return (
     <div className="setup">
@@ -47,7 +48,7 @@ export function PlayView({ start }: { start?: string }) {
       {!start && <a className="door" href="#/tower"><Castle size={22} aria-hidden /><span><b>Or climb the Red Tower</b><small>A story of ten opponents, each with their own rules</small></span><ArrowRight size={18} aria-hidden /></a>}
       <fieldset><legend>Opponent</legend><div className="levels two">
         <label data-on={!twin || undefined}><input type="radio" name="foe" checked={!twin} onChange={() => setTwin(false)} />The engine</label>
-        <label data-on={twin || undefined} aria-disabled={!ready}><input type="radio" name="foe" checked={twin} disabled={!ready} onChange={() => setTwin(true)} />Your twin</label>
+        <label data-on={twin || undefined} aria-disabled={!ready || nine !== null}><input type="radio" name="foe" checked={twin} disabled={!ready || nine !== null} onChange={() => setTwin(true)} />Your twin</label>
       </div><small className="dim">{ready ? twin ? `It learned from ${games} games of yours: it repeats your own moves, and elsewhere it plays by your habits and slips as often as you do.` : 'Your twin plays the way you do.' : 'Your twin plays the way you do. It needs three games of yours: play them here, or bring them in and say which name is yours in “My chess”.'}</small></fieldset>
       {!twin && <fieldset><legend>Strength</legend><div className="levels">
         {LEVELS.map((l, i) => <label key={l.name} data-on={level === i || undefined}><input type="radio" name="level" checked={level === i} onChange={() => setLevel(i)} /><b>{i + 1}</b>{l.name}</label>)}
@@ -55,11 +56,19 @@ export function PlayView({ start }: { start?: string }) {
       <fieldset><legend>Your side</legend><div className="levels three">
         {([['w', 'White'], ['r', 'Either'], ['b', 'Black']] as const).map(([v, n]) => <label key={v} data-on={side === v || undefined}><input type="radio" name="side" checked={side === v} onChange={() => setSide(v)} />{n}</label>)}
       </div></fieldset>
-      <label className="check"><input type="checkbox" checked={fog} onChange={(e) => setFog(e.target.checked)} />Fog of war</label>
+      {!start && <fieldset><legend>Starting position</legend><div className="levels two">
+        <label data-on={nine === null || undefined}><input type="radio" name="nine" checked={nine === null} onChange={() => setNine(null)} />The usual one</label>
+        <label data-on={nine !== null || undefined}><input type="radio" name="nine" checked={nine !== null} onChange={() => { setNine(Math.floor(Math.random() * 960)); setTwin(false); setFog(false); }} />Chess960</label>
+      </div>{nine !== null && <div className="shuffled">
+        <div className="shuffled-row" role="img" aria-label={`Back rank ${backRank(number)}`} dir="ltr">{[...backRank(number)].map((c, i) => <Piece key={`${number}${i}`} code={c} />)}</div>
+        <div className="row"><button type="button" className="btn" onClick={() => setNine(Math.floor(Math.random() * 960))}><Shuffle size={18} />Shuffle</button><label className="shuffled-no">Number <input type="number" inputMode="numeric" min={0} max={959} value={nine} onChange={(e) => setNine(Math.max(0, Math.min(959, Math.floor(Number(e.target.value)) || 0)))} /></label></div>
+        <small className="dim">The back rank is shuffled, so nobody knows the opening. To castle, tap your king and then your own rook. The king and the rook land where they do in ordinary chess.</small>
+      </div>}</fieldset>}
+      {nine === null && <label className="check"><input type="checkbox" checked={fog} onChange={(e) => setFog(e.target.checked)} />Fog of war</label>}
       {fog ? <small className="dim">You see only your own pieces and the squares they reach, and any piece that gives you check. The rules stay the same. The opponent sees the whole board.</small> :
       <label className="check"><input type="checkbox" checked={live} onChange={(e) => updateSettings({ live: e.target.checked })} />Rate my moves as I play</label>}
       {start && <p className="dim">The game starts from the position on your board.</p>}
-      <button className="btn red big" onClick={() => setSetup({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, id: newId(), twin, fog })}>Start</button>
+      <button className="btn red big" onClick={() => setSetup({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, id: newId(), twin, fog, nine: nine ?? undefined })}>Start</button>
     </div>
   );
 }

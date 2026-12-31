@@ -31,11 +31,12 @@ export function createPool(): Pool {
 }
 
 /** One engine for the board, the opponent and the retry exercises. It is started again if it dies. */
-let single: { uci: Uci; skill: number } | null = null;
-export async function ask(fen: string, opts: SearchOptions & { skill?: number }, signal?: AbortSignal) {
-  single ??= { uci: spawn(), skill: 20 };
-  const engine = single, { skill = 20, ...search } = opts;
+let single: { uci: Uci; skill: number; nine: boolean } | null = null;
+export async function ask(fen: string, opts: SearchOptions & { skill?: number; /** Chess960, where castling is the king taking its rook. */ nine?: boolean }, signal?: AbortSignal) {
+  single ??= { uci: spawn(), skill: 20, nine: false };
+  const engine = single, { skill = 20, nine = false, ...search } = opts;
   if (engine.skill !== skill) { engine.skill = skill; void engine.uci.option('Skill Level', skill).catch(() => undefined); }
+  if (engine.nine !== nine) { engine.nine = nine; void engine.uci.option('UCI_Chess960', String(nine)).catch(() => undefined); }
   try { return await engine.uci.analyse(fen, search, signal); }
   catch (e) {
     if (!(e instanceof DOMException) && single === engine) { engine.uci.close(); single = null; }
