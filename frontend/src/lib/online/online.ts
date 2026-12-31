@@ -7,6 +7,7 @@ import { AWAY, Duel, GONE, replay, type Colour, type DuelState, type Snap, type 
 import * as li from './lichess';
 import { hex, Lock, myId, shared, wire, type Note } from './nostr';
 import { Daily, listenDaily, loadDaily, saveDaily, dailyTag } from './daily';
+import { Gang, type GangKind, type GangSaved, type GangView } from './gang';
 import type { Driver, Table } from './table';
 
 export const TIMES = ['1+0', '3+2', '5+0', '10+0', '15+10'];
@@ -23,13 +24,13 @@ export interface Online {
   invite: { code: string; tc: string; stake: number } | null; joining: { code: string; at: number } | null;
   out: { to: string; name: string; tc: string; ch: string; stake?: number } | null; inbox: Ask | null; note: string;
   purse: number; won: number; together: Together | null; watch: { code: string; names: string[] } | null;
-  daily: Table[]; table: Table | null; foes: Record<string, Score>;
+  gang: GangView | null; daily: Table[]; table: Table | null; foes: Record<string, Score>;
   lichess: { in: boolean; me: li.Me | null; busy: boolean };
 }
 const NAMES = ['Red Knight', 'Black Rook', 'White Bishop', 'Iron Pawn', 'Paper King', 'Night Queen'];
 const clean = (s: string) => s.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 18);
 const secs = (tc: string) => { const [m, i] = tc.split('+').map(Number); return { base: m * 60, inc: i }; };
-const START: Online = { open: false, elsewhere: false, up: 0, round: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', purse: 1000, won: 0, together: null, watch: null, daily: [], table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
+const START: Online = { open: false, elsewhere: false, up: 0, round: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', purse: 1000, won: 0, together: null, watch: null, gang: null, daily: [], table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
 
 let state = START;
 const subs = new Set<() => void>();
@@ -45,11 +46,12 @@ const told = new Set<string>();
 function refresh() {
   if (!driver) return;
   const t = driver.table(), was = state.table;
+  if (t.over && t.cup && !t.watching) gang?.report(t.cup - 1, t.over.won ?? 'd');
   if (was && t.key === was.key && t.line.length > was.line.length && t.line.length % 2 === (t.me === 'w' ? 0 : 1)) buzz(20);
   if (t.over && !t.watching && !told.has(t.key)) {
     told.add(t.key);
-    if (t.via === 'checkmate' && t.over.by !== 'aborted' && was?.key === t.key && !was.over) {
-      const id = t.rival!, foe = t.names[t.me === 'w' ? 'b' : 'w'].name, old = state.foes[id] ?? { w: 0, l: 0, d: 0 };
+    if (t.via === 'checkmate' && t.rival && t.over.by !== 'aborted' && was?.key === t.key && !was.over) {
+      const id = t.rival, foe = t.names[t.me === 'w' ? 'b' : 'w'].name, old = state.foes[id] ?? { w: 0, l: 0, d: 0 };
       const k = t.over.won === null ? 'd' : t.over.won === t.me ? 'w' : 'l';
       const foes = { ...state.foes, [id]: { ...old, name: foe, at: Date.now(), [k]: old[k] + 1 } };
       try { localStorage.setItem(FOES, JSON.stringify(foes)); } catch { /* this visit only */ } set({ foes });
@@ -92,7 +94,7 @@ class Friend implements Driver {
     driver = this; keep('online:invite', null); set({ invite: null, joining: null, out: null, seek: null, inbox: null, note: '' });
     this.save(); this.duel.send(); refresh(); presence(); if (!from) { play('castle'); buzz(60); if (location.hash !== '#/online') location.hash = '#/online'; }
   }
-  private save() { if (this.duel) keep('online:seat', { room: this.room, peer: this.peer, host: this.host, terms: this.terms, seat: this.seat, duel: this.duel.s } satisfies Partial<Saved>); }
+  private save() { if (this.duel && driver === this) keep('online:seat', { room: this.room, peer: this.peer, host: this.host, terms: this.terms, seat: this.seat, duel: this.duel.s } satisfies Partial<Saved>); }
   private async tell(w: Word) { wire.send([['t', this.tag]], await this.lock.shut(w)); }
   private async hear(n: Note) {
     if (n.pubkey === myId()) return;
@@ -113,9 +115,9 @@ class Friend implements Driver {
   table(): Table {
     const d = this.duel!, s = d.s, foe: Colour = d.me === 'w' ? 'b' : 'w';
     return {
-      key: `${this.tag}:${s.g}`, rival: this.peer, stake: this.terms!.stake, eyes: Math.max(this.eyes, state.watch?.names.length ?? 0), via: 'checkmate', me: d.me, names: { [d.me]: { name: state.name }, [foe]: { name: s.peer } } as Table['names'], line: s.line,
+      key: `${this.tag}:${s.g}`, rival: this.peer, stake: this.terms!.stake, cup: this.terms!.cup, eyes: Math.max(this.eyes, state.watch?.names.length ?? 0), via: 'checkmate', me: d.me, names: { [d.me]: { name: state.name }, [foe]: { name: s.peer } } as Table['names'], line: s.line,
       clock: { w: s.clock[0], b: s.clock[1] }, since: d.ticking ? s.since : null, base: this.terms!.base, inc: this.terms!.inc, over: s.over, offer: d.offered,
-      again: s.again ? 'mine' : s.theirAgain ? 'theirs' : null, away: d.quiet > AWAY, claim: !s.over && s.line.length > 1 && d.quiet > GONE, connected: wire.up > 0,
+      again: s.again ? 'mine' : s.theirAgain ? 'theirs' : null, away: d.quiet > AWAY, claim: !s.over && (s.line.length > 1 || !!this.terms!.cup) && d.quiet > GONE, connected: wire.up > 0,
       fault: s.fault ? 'A move that breaks the rules was refused.' : '', said: { [d.me]: s.said, [foe]: s.heard },
     };
   }
@@ -136,6 +138,7 @@ export function invite(tc: string, stake = 0) {
 }
 export function join(raw: string) {
   const [head, tail] = raw.trim().toLowerCase().split('/').pop()!.split('-'), code = head.replace(/[^a-z0-9]/g, '');
+  if (tail === '2v2' || tail === 'cup') { joinGang(`${code}-${tail}`); return; }
   if (tail === 'day') { joinDaily(`${code}-day`); return; }
   if (code.length !== 12) { set({ note: 'That code is not complete. Paste the whole link.' }); return; }
   if (state.invite?.code === code) { set({ note: 'This is your own link. Send it to a friend.' }); return; }
@@ -144,7 +147,8 @@ export function join(raw: string) {
 export function cancel() { shut(); keep('online:invite', null); set({ invite: null, joining: null }); }
 export function leaveTable() {
   if (state.together?.mine && driver instanceof Friend) driver.look(0, 0);
-  closeStage(); driver?.leave(); if (driver === waiting) waiting = null; driver = null;
+  // After a cup game this side stays on the line a little, so that the other one surely hears how it ended.
+  const old = driver, cup = !!state.table?.cup; closeStage(); if (cup && old) setTimeout(() => old.leave(), 20_000); if (old === waiting) waiting = null; driver = null; if (!cup) old?.leave();
   keep('online:seat', null); keep('online:invite', null); set({ table: null, together: null, won: 0, note: '' }); presence(true);
 }
 
@@ -172,6 +176,31 @@ export function joinDaily(raw: string) {
 }
 export function openDaily(code: string) { const d = days.find((x) => x.code === code); if (!d || playing()) return; shut(); if (driver && driver !== d) driver.leave(); driver = d; set({ note: '', invite: null, joining: null, together: null }); refresh(); if (location.hash !== '#/online') location.hash = '#/online'; }
 export function dropDaily(code: string) { days = days.filter((d) => d.code !== code); if (driver instanceof Daily && driver.code === code) { driver = null; set({ table: null }); } follow(); daysChanged(); }
+
+/* A room for four */
+let gang: Gang | null = null;
+const GANG = /^([a-z0-9]{12})-(2v2|cup)$/;
+export const gangLink = (code: string, kind: GangKind) => `${location.origin}${location.pathname}#/online/${code}-${kind}`;
+export const gangIn = (code: string) => GANG.exec(code)?.[2] as GangKind | undefined;
+export const gangDo = () => gang;
+function setGang(v: GangSaved, kind: GangKind) {
+  let saved = '';
+  const g: Gang = new Gang(v, kind, {
+    name: () => state.name,
+    changed: () => { if (gang !== g) return; const now = g.view(); if (JSON.stringify(now) !== JSON.stringify(state.gang)) set({ gang: now }); const v = JSON.stringify(g.v); if (v !== saved) { saved = v; keep('online:gang', JSON.parse(v)); } refresh(); },
+    board: (d) => { if (driver && driver !== d) { closeStage(); driver.leave(); } driver = d; queueMicrotask(() => { refresh(); presence(); play('castle'); buzz(60); }); if (location.hash !== '#/online') location.hash = '#/online'; },
+    playing: (i) => driver instanceof Friend && driver.duel?.terms.cup === i + 1,
+    match: (room, i, peer, name, side, tc) => { shut(); waiting = new Friend({ room, host: side === 'w', peer, peerName: name, terms: { ...secs(tc), first: 'w', cup: i + 1 }, seat: side }); },
+    ended: () => leaveGang(),
+  });
+  gang = g; keep('online:gang', { ...v }); set({ gang: g.view(), note: '' }); g.begin();
+}
+export function makeGang(kind: GangKind, tc: string) { shut(); stopSeek(); gang?.leave(); setGang(Gang.fresh(newCode(), true, kind, tc, state.name), kind); }
+export function joinGang(raw: string) { const m = GANG.exec(raw); if (!m) { set({ note: 'That code is not complete. Paste the whole link.' }); return; } if (gang?.v.code === m[1]) return; shut(); stopSeek(); gang?.leave(); setGang(Gang.fresh(m[1], false, m[2] as GangKind, '', state.name), m[2] as GangKind); }
+export function leaveGang() {
+  const g = gang; if (!g) return; gang = null; g.leave(); const d = driver; driver = null; closeStage(); if (d instanceof Friend) { if (!d.duel?.s.over) d.duel?.resign(); setTimeout(() => d.leave(), 5_000); } waiting = null;
+  keep('online:gang', null); keep('online:seat', null); set({ gang: null, table: null, note: '' }); presence(true); if (location.hash !== '#/online') location.hash = '#/online';
+}
 
 /* Looking at the finished game together */
 export function together(ply: number) { const t = state.table; if (!t?.over || !(driver instanceof Friend)) return; driver.look(ply); if (!state.together?.mine) set({ together: { ply, at: 0, here: false, ...state.together, key: t.key, mine: true } }); }
@@ -226,7 +255,7 @@ export function watchGame(code: string) { if (driver instanceof Watcher && drive
 /* The lobby */
 function presence(hi = false, bye = false) {
   if (!state.open) return;
-  const busy = playing();
+  const busy = playing() || !!gang;
   wire.send([['t', LOBBY]], JSON.stringify({ n: state.name, ...(state.seek && !busy && { tc: state.seek }), ...(busy && { b: 1 }), ...(hi && { hi: 1 }), ...(bye && { bye: 1 }) }));
 }
 const locks = new Map<string, Lock>();
@@ -271,7 +300,7 @@ async function post(n: Note) {
   else if (m.k === 'no' && state.out?.ch === m.ch) { const auto = !!state.seek; if (auto) skip(n.pubkey); set({ out: null, note: auto ? '' : `${name} said not now.` }); if (auto) pair(); }
   else if (m.k === 'stop' && state.inbox?.ch === m.ch) set({ inbox: null });
   else if (m.k === 'ask' && TIMES.includes(m.tc ?? '')) {
-    const free = !playing() && !(state.out && state.out.to < n.pubkey && !m.auto);
+    const free = !playing() && !gang && !(state.out && state.out.to < n.pubkey && !m.auto);
     if (m.auto ? free && state.seek === m.tc : false) { void mail(n.pubkey, { k: 'yes', ch: m.ch }); meet(n.pubkey, name, m.ch, m.tc!, false); }
     else if (m.auto || !free || state.inbox || blocked.has(n.pubkey)) void mail(n.pubkey, { k: 'no', ch: m.ch });
     else { set({ inbox: { from: { id: n.pubkey, name, at: Date.now() }, tc: m.tc!, ch: m.ch, stake: stakeOf(m.st) } }); play('check'); buzz(90); }
@@ -335,7 +364,7 @@ export function enter(steal = false) {
   void navigator.locks.request('checkmate-online', steal ? { steal } : { ifAvailable: true }, (lock) => {
     if (!lock) { set({ open: false, elsewhere: true }); return; }
     begin(); return new Promise<void>(() => undefined);
-  }).catch(() => { stage?.stop(); stage = null; shut(); driver?.leave(); driver = null; clearInterval(beat); days = []; wire.stop(); hush?.(); hush = null; set({ ...START, elsewhere: true }); });
+  }).catch(() => { stage?.stop(); stage = null; shut(); driver?.leave(); driver = null; gang?.leave(false); gang = null; clearInterval(beat); days = []; wire.stop(); hush?.(); hush = null; set({ ...START, elsewhere: true }); });
 }
 let beat: ReturnType<typeof setInterval>;
 const bye = () => presence(false, true);
@@ -353,11 +382,12 @@ function begin() {
   if (s?.duel && s.duel.over) keep('online:seat', null);
   if (s?.duel && !s.duel.over) { waiting = new Friend({ ...s, from: s.duel }); const w = recall<string>('online:stage'); if (w) openStage(w); }
   else if (i && Date.now() - i.at < 3_600_000) { waiting = new Friend({ room: i.code, host: true, terms: { ...secs(i.tc), first: 'w', stake: i.stake }, seat: i.seat }); set({ invite: { code: i.code, tc: i.tc, stake: i.stake ?? 0 } }); }
+  const room = recall<GangSaved>('online:gang'); if (room?.code && Date.now() - room.at < 12 * 3_600_000 && (room.r || room.host)) setGang(room, room.r?.k ?? 'cup');
   days = []; for (const g of loadDaily().reverse()) addDaily(g); follow(); days.forEach((d) => d.open()); daysChanged();
   void lichessOn();
 }
 /** On every page load: finish a Lichess sign-in, and pick up a game that a reload interrupted. */
 export function wakeUp() {
   if (li.returning()) void li.finishSignIn().then((ok) => { enter(); if (ok) void lichessOn(); else set({ note: 'Lichess did not sign you in. Try again.' }); }).catch(() => { enter(); set({ note: 'Lichess could not be reached. Try again.' }); });
-  else { const d = recall<Saved>('online:seat')?.duel; if ((d && !d.over) || loadDaily().some((g) => !g.duel.over)) enter(); }
+  else { const d = recall<Saved>('online:seat')?.duel; if ((d && !d.over) || recall<GangSaved>('online:gang')?.r || loadDaily().some((g) => !g.duel.over)) enter(); }
 }

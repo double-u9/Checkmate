@@ -45,8 +45,44 @@ It is your move in our game:|دورك في لعبتنا:
 You can close the page. The game waits for your friend.|يمكنك إغلاق الصفحة. اللعبة تنتظر صديقك.
 You have a day for this move.|لديك يوم كامل لهذه النقلة.
 Your move is waiting for them. You can close the page.|نقلتك بانتظار خصمك. يمكنك إغلاق الصفحة.
+Saving the game…|جارٍ حفظ اللعبة…
 Sending your move…|جارٍ إرسال نقلتك…
 Tell them on WhatsApp|أخبره على واتساب
+Two against two|اثنان ضد اثنين
+A cup for four|كأس لأربعة
+Partners take turns on one board|شريكان يتناوبان على رقعة واحدة
+Everyone plays everyone|الكل يلعب ضد الكل
+Come and play chess, two against two:|تعال نلعب شطرنج، اثنان ضد اثنين:
+Come and play in our chess cup for four:|تعال العب معنا كأس الشطرنج لأربعة:
+All four chairs are taken|الكراسي الأربعة محجوزة
+Ask your friends for a new link, or make a room of your own.|اطلب من أصدقائك رابطاً جديداً، أو أنشئ غرفتك.
+One board, two teams. Partners take turns and share a clock, and may not tell each other what to play.|رقعة واحدة وفريقان. الشريكان يتناوبان ولهما ساعة واحدة، ولا يجوز أن يقول أحدهما للآخر ماذا يلعب.
+Everyone plays everyone, three games each. A win is one point, a draw is half.|الكل يلعب ضد الكل، ثلاث ألعاب لكل لاعب. الفوز نقطة والتعادل نصف.
+Free chair|كرسي فارغ
+Looking for the room. Whoever made it must have the page open.|نبحث عن الغرفة. يجب أن تكون الصفحة مفتوحة عند من أنشأها.
+Link to the room|رابط الغرفة
+The same link seats three friends. Tap a free chair to change sides.|الرابط نفسه لثلاثة أصدقاء. اضغط على كرسي فارغ لتغيّر فريقك.
+The same link seats three friends.|الرابط نفسه لثلاثة أصدقاء.
+Start|ابدأ
+Waiting for someone to come back|بانتظار عودة أحدهم
+Everyone is here. Whoever made the room starts it.|الجميع هنا. من أنشأ الغرفة هو من يبدأ.
+Leave the room|غادر الغرفة
+Leave the cup|غادر الكأس
+A shared cup|كأس مشتركة
+The cup is yours|الكأس لك
+Your game is done. The next round starts when the other one ends.|انتهت لعبتك. تبدأ الجولة التالية حين تنتهي اللعبة الأخرى.
+You have White|تلعب بالأبيض
+You have Black|تلعب بالأسود
+I am ready|أنا جاهز
+Take the point|خذ النقطة
+Another cup, same four|كأس أخرى بنفس الأربعة
+Whoever made the room can start another cup.|من أنشأ الغرفة يمكنه بدء كأس أخرى.
+Your friends want you for two against two|أصدقاؤك يريدونك في لعبة اثنين ضد اثنين
+Your friends want you in their cup|أصدقاؤك يريدونك في كأسهم
+Come in|ادخل
+Your friends are in the room. Go back to them|أصدقاؤك في الغرفة. ارجع إليهم
+Both of them have been gone for a while.|غاب الاثنان منذ فترة.
+Back to the cup|ارجع إلى الكأس
 Where to play|مكان اللعب
 Lichess players|لاعبو Lichess
 Clock, minutes + seconds per move|الساعة: دقائق + ثوانٍ لكل نقلة
@@ -162,7 +198,14 @@ export const LINES_ONLINE: [RegExp, string][] = [
   [/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/, 'فاز \u2068$1\u2069 @2'],
   [/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/, '@1 @2'],
   [/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/, '@1 @2، بعد $3 نقلة ضد \u2068$4\u2069.'],
-  [/^Waiting for (.+)$/, 'بانتظار \u2068$1\u2069'],
+  [/^(.+) takes the cup$/, 'الكأس من نصيب \u2068$1\u2069'],
+  [/^Round (\d) of 3$/, 'الجولة $1 من 3'],
+  [/^Round (\d)$/, 'الجولة $1'],
+  [/^You play (.+)$/, 'تلعب ضد \u2068$1\u2069'],
+  [/^(.+) is not here\.$/, '\u2068$1\u2069 ليس هنا.'],
+  [/^(\d) of 3 played$/, 'لعب $1 من 3'],
+  [/^Move for (.+)$/, 'العب بدل \u2068$1\u2069'],
+  [/^Rematch, (\d) of 4$/, 'إعادة المباراة، $1 من 4'],
   [/^(.+) is thinking…$/, '\u2068$1\u2069 يفكر…'],
   [/^(.+) offers a draw$/, '\u2068$1\u2069 يعرض التعادل'],
   [/^(.+) wants a rematch$/, '\u2068$1\u2069 يريد إعادة المباراة'],

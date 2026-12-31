@@ -4,7 +4,9 @@ import { replay, type Colour, type Result } from './duel';
 
 export interface Player { name: string; rating?: number }
 export interface Table {
-  /** The other player's id, for the record between the two. */ rival?: string; /** One move a day. */ daily?: boolean; code?: string; /** The last change is with the relays. */ sent?: boolean; /** Nobody sits opposite yet. */ waiting?: boolean; stake?: number; /** How many friends are looking on. */ eyes?: number; /** You are one of them. */ watching?: boolean; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
+  /** The other player's id, for the record between the two. */ rival?: string; /** One move a day. */ daily?: boolean; code?: string; /** The last change is with the relays. */ sent?: boolean; /** Nobody sits opposite yet. */ waiting?: boolean; /** The number of this game in a cup, from 1. */ cup?: number;
+  /** Two against two: the chairs of each side in the order they move, who is on the move, and whether that is you. */ four?: { teams: Record<Colour, number[]>; names: string[]; me: number; next: number; can: boolean; away: boolean[]; again: number };
+  stake?: number; /** How many friends are looking on. */ eyes?: number; /** You are one of them. */ watching?: boolean; key: string; via: 'checkmate' | 'lichess'; me: Colour; names: Record<Colour, Player>;
   /** Moves as from-to squares. */
   line: string[];
   clock: Record<Colour, number>; since: number | null; base: number; inc: number;

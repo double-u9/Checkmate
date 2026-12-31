@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
 export type Colour = 'w' | 'b';
 export type Ending = 'mate' | 'stalemate' | 'repetition' | 'material' | 'fifty' | 'resign' | 'time' | 'agreed' | 'left' | 'aborted';
 export interface Result { won: Colour | null; by: Ending }
-export interface Terms { base: number; inc: number; first: Colour; /** Points for fun, from the loser to the winner. */ stake?: number; /** One move a day: every move gives a whole new day. */ daily?: boolean }
+export interface Terms { base: number; inc: number; first: Colour; /** Points for fun, from the loser to the winner. */ stake?: number; /** One move a day: every move gives a whole new day. */ daily?: boolean; /** A game in a cup: White's clock runs from the start, and it cannot be called off. */ cup?: number }
 /** What travels. g: game number, m: moves, c: clocks, d: draw offered at, e: draw declined at, x: wants a rematch, s: reaction. */
 export interface Snap { g: number; m: string; c: [number, number]; /** When the clock of the side to move started. */ at?: number; r?: Result; d?: number; e?: number; x?: 1; s?: [number, number]; n: string }
 export interface DuelState {
@@ -15,7 +15,7 @@ export interface DuelState {
   said: [number, number]; heard: [number, number]; seen: number; peer: string; fault: string;
 }
 export const AWAY = 9_000, GONE = 45_000, GRACE = 2_500;
-const other = (c: Colour): Colour => (c === 'w' ? 'b' : 'w');
+export const other = (c: Colour): Colour => (c === 'w' ? 'b' : 'w');
 const at = (c: Colour) => (c === 'w' ? 0 : 1);
 
 export function replay(line: string[]): Chess {
@@ -23,7 +23,7 @@ export function replay(line: string[]): Chess {
   for (const m of line) c.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] });
   return c;
 }
-function natural(c: Chess): Result | null {
+export function natural(c: Chess): Result | null {
   if (c.isCheckmate()) return { won: other(c.turn()), by: 'mate' };
   if (c.isStalemate()) return { won: null, by: 'stalemate' };
   if (c.isInsufficientMaterial()) return { won: null, by: 'material' };
@@ -54,7 +54,7 @@ export class Duel {
   get me(): Colour { return this.s.g % 2 ? this.seat : other(this.seat); }
   get turn(): Colour { return this.s.line.length % 2 ? 'b' : 'w'; }
   /** Clocks start once both players have moved. */
-  get ticking() { return !this.s.over && this.s.line.length >= 2; }
+  get ticking() { return !this.s.over && (this.s.line.length >= 2 || !!this.terms.cup); }
   left(c: Colour): number { return this.s.clock[at(c)] - (this.ticking && this.turn === c ? this.now() - this.s.since : 0); }
   get offered(): 'mine' | 'theirs' | null {
     const n = this.s.line.length;
@@ -82,10 +82,10 @@ export class Duel {
     return true;
   }
   resign() { this.settle('resign', other(this.me)); }
-  abort() { if (this.s.line.length < 2) this.settle('aborted', null); }
+  abort() { if (!this.terms.cup && this.s.line.length < 2) this.settle('aborted', null); }
   offer() { if (this.offered === 'theirs') this.settle('agreed', null); else if (!this.s.over && this.s.line.length > 1) this.set({ offer: this.s.line.length + 1 }); }
   decline() { if (this.offered === 'theirs') this.set({ declined: this.s.theirOffer }); }
-  claim() { if (this.terms.daily) { if (this.ticking && this.turn !== this.me && this.left(this.turn) <= 0) this.settle('time', this.me); return; } if (this.quiet > GONE && this.s.line.length > 1) this.settle('left', this.me); }
+  claim() { if (this.terms.daily) { if (this.ticking && this.turn !== this.me && this.left(this.turn) <= 0) this.settle('time', this.me); return; } if (this.quiet > GONE && (this.s.line.length > 1 || this.terms.cup)) this.settle('left', this.me); }
   say(what: number) { this.set({ said: [this.s.said[0] + 1, what] }); }
   rematch() { if (this.s.over && !this.s.again) { this.set({ again: true }); if (this.s.theirAgain) this.next(); } }
   private next() { this.set({ ...this.fresh(this.s.g + 1) }); }
@@ -136,9 +136,9 @@ export class Duel {
   private fair(r: Result, gap: number): boolean {
     const me = this.me, len = this.s.line.length;
     if (r.by === 'resign') return r.won === me;
-    if (r.by === 'aborted') return len < 2 && r.won === null;
+    if (r.by === 'aborted') return !this.terms.cup && len < 2 && r.won === null;
     if (r.by === 'agreed') return r.won === null && this.s.offer > 0 && len <= this.s.offer + 1;
-    if (r.by === 'time') return r.won === me || (len > 1 && (this.turn === me ? this.left(me) < 3_000 : gap > 5_000));
+    if (r.by === 'time') return r.won === me || ((len > 1 || !!this.terms.cup) && (this.turn === me ? this.left(me) < 3_000 : gap > 5_000));
     if (r.by === 'left') return r.won === me || gap > GONE / 2;
     return false; // the rest is read off the board
   }
