@@ -53,7 +53,7 @@ export function ScoutView() {
         <input ref={file} type="file" accept=".pgn,.txt,text/plain" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void read(async () => { const p = parseText(await f.text()); if (p.kind === 'fen') throw new ImportError('That file holds a position, not games.'); return { games: p.games, note: p.skipped ? `${p.games.length} games, ${p.skipped} could not be read` : undefined }; }); }} />
       </form>
       {which && (
-        <section className="who" role="group" aria-label="Who is the report about?"><h2>Who is the report about?</h2>
+        <section className="whose" role="group" aria-label="Who is the report about?"><h2>Who is the report about?</h2>
           <div className="row">{namesIn(which.games).slice(0, 12).map((p) => <button key={p.name} className="btn" onClick={() => void read(async () => ({ ...which, player: p.name }))}><bdi>{p.name}</bdi> <small>{p.games}</small></button>)}</div></section>
       )}
       {found && !which && <Sheet {...found} />}
@@ -65,7 +65,7 @@ function Sheet({ s, games, note }: { s: Scouting; games: Game[]; note?: string }
   return (
     <section className="dossier" aria-label={`Report on ${s.player}`}>
       <h2>{s.player}</h2>
-      <p className="lead">{s.games} {s.games === 1 ? 'game' : 'games'}, {s.averageMoves} moves on average.{s.games < ENOUGH * 2 && ' That is a small sample, so read this as a hint, not a pattern.'}</p>
+      <p className="lead">{s.games} {s.games === 1 ? 'game' : 'games'}, {s.averageMoves} moves on average.{' '}{s.games < ENOUGH * 2 && <span>That is a small sample, so read this as a hint, not a pattern.</span>}</p>
       {note && <p className="dim">{note}.{s.unfinished > 0 && ` ${s.unfinished} had no result, so they are not in the scores.`}</p>}
       {s.notes.length > 0 && <ul className="notes">{s.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
       <div className="cols">

@@ -146,7 +146,7 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
         {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { setError(''); setTry((v) => v + 1); }}>Try again</button></p>}
         {live && history.moves.length > 0 && (
           <section className="coach live" data-tone={yours?.rating === 'brilliant' ? 'win' : undefined} aria-live="polite" key={yours ? `${yours.san}${yours.after}` : 'none'}>
-            {yours ? <><header><Badge rating={yours.rating} size={44} /><div><h2>{RATING_LABEL[yours.rating]}</h2><small>Your move, {yours.san}</small></div></header><p>{yours.explanation}</p></>
+            {yours ? <><header><Badge rating={yours.rating} size={44} /><div><h2>{RATING_LABEL[yours.rating]}</h2><small>Your move, {yours.san}</small></div></header><p>{yours.explanation}</p><small className="dim">Quick rating. The review afterwards looks deeper.</small></>
               : <p>Each move you play is rated here.</p>}
           </section>
         )}

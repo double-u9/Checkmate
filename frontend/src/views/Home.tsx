@@ -9,6 +9,7 @@ import { tr } from '@/i18n';
 import { keep, useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
+import { Method } from './Method';
 import { Ratings } from './Ratings';
 import { isCalm } from '@/lib/settings';
 
@@ -126,6 +127,7 @@ export function Home() {
           ))}
         </ul>
       </section>
+      <Method />
       <footer>
         <p>Free, with no account and no ads. The engine is Stockfish 19 lite, under the GPL. Opening names come from the Lichess opening table. Checkmate is not connected to chess.com or Lichess.</p>
       </footer>

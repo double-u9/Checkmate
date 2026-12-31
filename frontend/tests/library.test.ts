@@ -59,7 +59,8 @@ test('a site that does not answer is given up on', async () => {
 test('a backup brings games, settings and progress to another browser, and refuses other files', async () => {
   const { makeBackup, readBackup } = await import('../src/lib/backup.ts');
   saveGame(fromPgn(A)); store.setItem('checkmate.settings.v2', '{"lang":"ar"}'); store.setItem('other', 'x');
-  const file = makeBackup(); assert.ok(!file.includes('"other"'));
+  store.setItem('checkmate.lichess.token', 'SECRET'); store.setItem('checkmate.online.key', 'SECRET'); store.setItem('checkmate.keep.online:seat', '"SECRET"');
+  const file = makeBackup(); assert.ok(!file.includes('"other"')); assert.ok(!file.includes('SECRET'), 'a sign-in never leaves this browser');
   store.clear(); saveGame(fromPgn(B));
   assert.equal(readBackup(file), 2); assert.equal(store.getItem('checkmate.settings.v2'), '{"lang":"ar"}');
   assert.throws(() => readBackup('{"a":1}'), /not a Checkmate backup/); assert.throws(() => readBackup('hello'), /not a Checkmate backup/);

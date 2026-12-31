@@ -2,11 +2,13 @@
 import { fromPgn, loadGames, storeGames, type Game } from './games.ts';
 
 const PREFIX = 'checkmate.', GAMES = 'checkmate.games.v2';
+/** A seat at a table or a sign-in belongs to this browser alone, so it never goes into a file that may be passed on. */
+const ours = (k: string) => k.startsWith(PREFIX) && !/online|lichess|token/i.test(k);
 interface Backup { app: 'checkmate'; version: 1; savedAt: string; data: Record<string, string> }
 
 export function makeBackup(now = new Date()): string {
   const data: Record<string, string> = {};
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(PREFIX)) data[k] = localStorage.getItem(k)!; }
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (ours(k)) data[k] = localStorage.getItem(k)!; }
   return JSON.stringify({ app: 'checkmate', version: 1, savedAt: now.toISOString(), data } satisfies Backup);
 }
 
@@ -27,7 +29,7 @@ export function readBackup(text: string): number {
   } catch { throw new Error('This file is not a Checkmate backup.'); }
   const mine = loadGames(), all = [...mine, ...games.filter((g) => !mine.some((m) => m.id === g.id))].sort((x, y) => y.savedAt - x.savedAt);
   if (storeGames(all) === 'none') throw new Error('There is no room left in this browser. Remove some games first.');
-  try { for (const [k, v] of Object.entries(b.data)) if (k.startsWith(PREFIX) && k !== GAMES && typeof v === 'string') { JSON.parse(v); localStorage.setItem(k, v); } }
+  try { for (const [k, v] of Object.entries(b.data)) if (ours(k) && k !== GAMES && typeof v === 'string') { JSON.parse(v); localStorage.setItem(k, v); } }
   catch { /* the games matter most, and they are in */ }
   return Math.min(all.length, 40);
 }

@@ -56,7 +56,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     <Dialog title="Settings" onClose={onClose}>
       <div className="settings">
         <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية']]} />
-        {lang === 'ar' && <p className="dim">Move explanations are still in English.</p>}
+        {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
         <Choice name="theme" title="Board look" options={[['red', 'Red'], ['ink', 'Ink'], ['paper', 'Paper']]} />
         <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
         <Choice name="depth" title="Review strength" options={[['quick', 'Quick'], ['standard', 'Standard'], ['deep', 'Deep']]} />
