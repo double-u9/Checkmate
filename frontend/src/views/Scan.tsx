@@ -6,7 +6,7 @@ import { homography, type Corners } from '@/core/vision';
 import { BASE_PATH } from '@/lib/engine';
 import { keep, recall, useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
-import { loadPicture, Scanner, type Picture } from '@/lib/scan';
+import { loadPicture, pictureBefore, pictureNow, Scanner, showPicture, type Picture } from '@/lib/scan';
 import { Dialog } from '@/ui/Dialog';
 import { Editor, EMPTY } from '@/ui/Editor';
 
@@ -14,7 +14,8 @@ const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 const CORNER = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
 
 export function ScanView() {
-  const [pic, setPic] = useKept<Picture | null>('scan:picture', null);
+  const [pic, setShown] = useState<Picture | null | undefined>(pictureNow);
+  const setPic = useCallback((p: Picture | null) => { showPicture(p); setShown(pictureNow()); }, []);
   const [corners, setCorners] = useKept<Corners | null>('scan:corners', null);
   const [sure, setSure] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -23,7 +24,7 @@ export function ScanView() {
   const [board, setBoard] = useKept('scan:board', { squares: EMPTY, doubt: [] as number[], turn: 'w' as 'w' | 'b', castling: '', flipped: false });
   const scanner = useRef<Scanner | null>(null);
   const latest = useRef(0);
-  useEffect(() => () => scanner.current?.close(), []);
+  useEffect(() => () => { latest.current++; scanner.current?.close(); scanner.current = null; }, []);
 
   const read = useCallback(async (p: Picture, at?: Corners) => {
     const me = ++latest.current;
@@ -38,12 +39,17 @@ export function ScanView() {
     if (me === latest.current) setBusy(false);
   }, [setBoard, setCorners]);
   // Someone who left before the reading was done finds it done after coming back.
-  const unread = useRef(pic && !corners ? pic : null);
-  useEffect(() => { if (unread.current) { const p = unread.current; unread.current = null; void read(p); } }, [read]);
+  const unread = useRef(!corners);
+  useEffect(() => {
+    let live = true;
+    keep('scan:picture', null); // where the picture was kept before it had a place of its own
+    void pictureBefore().then((p) => { if (!live) return; setShown((now) => now ?? p); if (p && unread.current) { unread.current = false; void read(p); } });
+    return () => { live = false; };
+  }, [read]);
   const take = useCallback(async (file?: Blob | null) => {
     if (!file) return;
     setError('');
-    try { const p = await loadPicture(file); setPic({ url: p.url, w: p.w, h: p.h }); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', castling: '', flipped: false }); await read(p); }
+    try { const p = await loadPicture(file); unread.current = false; setPic(p); setCorners(null); setBoard({ squares: EMPTY, doubt: [], turn: 'w', castling: '', flipped: false }); await read(p); }
     catch (e) { setError((e as Error).message); }
   }, [read, setBoard, setCorners, setPic]);
   useEffect(() => {
@@ -76,6 +82,7 @@ export function ScanView() {
     </>
   );
 
+  if (pic === undefined) return null;
   if (!pic) return (
     <div className="scanner" data-over={over || undefined} {...drop}>
       <div className="scan-text">

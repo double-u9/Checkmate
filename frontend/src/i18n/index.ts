@@ -1,11 +1,13 @@
 import { AR, LINES as BASE } from './ar';
 import { AR_ONLINE, LINES_ONLINE } from './ar-online';
 
+import { sayInArabic, type Voice } from './moves';
+
 export type Lang = 'en' | 'ar';
 const LINES = [...LINES_ONLINE, ...BASE];
 const words = new Map(`${AR_ONLINE.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
-let lang: Lang = 'en';
-export const setLang = (l: Lang) => { lang = l; };
+let lang: Lang = 'en', voice: Voice = 'written';
+export const setLang = (l: Lang, v: Voice = 'written') => { lang = l; voice = v; };
 export const isArabic = () => lang === 'ar';
 
 const PLURAL: Record<string, [one: string, two: string, few: string]> = { 'نقلة': ['نقلة واحدة', 'نقلتين', 'نقلات'], 'لعبة': ['لعبة واحدة', 'لعبتان', 'ألعاب'], 'نقطة': ['نقطة واحدة', 'نقطتين', 'نقاط'] };
@@ -21,7 +23,8 @@ export function tr(text: string): string {
   const shape = numbers && words.get(core.replace(/\d+(\.\d+)?/g, '#'));
   if (shape) { let i = 0; return counted(shape.replace(/#/g, () => numbers[i++])); }
   for (const [find, put] of LINES) { const m = core.match(find); if (m) return counted(put.replace(/[$@](\d)/g, (s, n) => (s[0] === '@' ? words.get(m[n]) ?? m[n] : m[n]))); }
-  return text;
+  const said = core.endsWith('.') && sayInArabic(core, voice);
+  return said ? text.replace(core, () => counted(said)) : text;
 }
 
 const SPOKEN = ['title', 'aria-label', 'placeholder', 'alt', 'label'];

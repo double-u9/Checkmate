@@ -59,7 +59,7 @@ function useInstall() {
 
 export function App() {
   const route = useRoute();
-  const { sound, lang } = useSettings();
+  const { sound, lang, voice } = useSettings();
   const [tuning, setTuning] = useState(false);
   const [view, ...rest] = (route ?? '').split('/');
   const arg = rest.join('/');
@@ -98,7 +98,7 @@ export function App() {
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
       <OnlineLayer here={view === 'online' || view === 'watch'} />
-      <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang}`} data-view={view || 'home'}>
+      <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice}`} data-view={view || 'home'}>
         {route === null ? null : shut ? <Closed />
           : view === 'online' ? <OnlineView code={arg || undefined} />
           : view === 'watch' ? <WatchView code={arg} />

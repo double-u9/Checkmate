@@ -66,4 +66,6 @@ export interface GameReview {
   /** Plies worth stopping at, in game order. */
   keyMoments: number[];
   startEval: { cp?: number; mate?: number };
+  /** What made this review, so that two reviews can be compared fairly. Reviews from before December 2026 have none. */
+  made?: { engine: string; nodes: number; at: number };
 }

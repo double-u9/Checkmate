@@ -38,7 +38,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Play** | Six levels, from Pawn to King. One tap reviews the game afterwards. |
 | **Online** | Play a friend by link (one tap to WhatsApp), challenge anyone who is on the site by name, or let it find an opponent. Clocks, reactions, draws, rematch and a record between you and each friend. A dropped connection or a reload picks the game up again. Play at one move a day when you are never free together. Let friends watch by link, put points on a game just for fun, and review a finished game together on the same move. Sign in with Lichess to play its players on this board. No engine help during a game. |
 | **Scout** | Load a player's games and see what they open with, where they lose and what to aim for. |
-| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board look, motion, sound and review strength. Move explanations are in English for now. |
+| **Settings** | English or Arabic, with the page turned right to left and the board kept as it is. Board look, motion, sound and review strength. In Arabic, the move explanations come in written Arabic or Iraqi. |
 | **Film and poster** | Watch a game play itself with its best moments, or save a picture of the result. A share link carries the whole game inside it. |
 
 <p align="center">

@@ -7,11 +7,11 @@ import { material, parseBoard } from '@/core/board';
 import { numbered } from '@/core/explain';
 import { winOf } from '@/core/winprob';
 import { ask, engineMessage } from '@/lib/engine';
-import type { Game } from '@/lib/games';
+import type { Game, Saved } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { Together } from './Together';
 import { cueFor, play, playRating } from '@/lib/sound';
-import { updateSettings, useSettings } from '@/lib/settings';
+import { NODES, updateSettings, useSettings, type Settings } from '@/lib/settings';
 import { useReview } from '@/lib/useReview';
 import { Badge } from '@/ui/Badge';
 import { Board, type Arrow } from '@/ui/Board';
@@ -23,6 +23,7 @@ import { go } from '@/lib/route';
 import { Film } from './Film';
 import { ShareSheet } from './Share';
 
+const MADE: Record<Settings['depth'], string> = { quick: 'quick review', standard: 'standard review', deep: 'deep review' };
 const RETRY: Rating[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
 
 export function ReviewView({ game }: { game: Game }) {
@@ -38,7 +39,7 @@ export function ReviewView({ game }: { game: Game }) {
     );
   }
   if (state.status === 'working') return <Working game={game} fens={[moves[0].before, ...moves.map((m) => m.after)]} done={state.done} total={state.total} />;
-  return <Walk game={game} review={state.review} again={again} />;
+  return <Walk game={game} review={state.review} again={again} saved={state.saved} />;
 }
 
 function Working({ game, fens, done, total }: { game: Game; fens: string[]; done: number; total: number }) {
@@ -71,7 +72,7 @@ function Strip({ game, side, fen, accuracy }: { game: Game; side: 'w' | 'b'; fen
 
 type Try = { ply: number; stage: 'try' | 'thinking' | 'right' | 'wrong' | 'shown'; note: string; fen?: string; last?: { from: string; to: string }; hint?: boolean };
 
-function Walk({ game, review, again }: { game: Game; review: GameReview; again: () => void }) {
+function Walk({ game, review, again, saved }: { game: Game; review: GameReview; again: () => void; saved?: Saved }) {
   const n = review.moves.length;
   // The place in the game is kept, so that Explore and the way back lead to the same move.
   const [place, setPly] = useKept(`review:${game.id}:ply`, 0);
@@ -212,7 +213,7 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
               <article className="coach" data-tone={move.rating === 'brilliant' ? 'win' : undefined} aria-live="polite">
                 <header key={move.ply} className="arrive"><Badge rating={move.rating} size={44} />
                   <div><h2>{RATING_LABEL[move.rating]}</h2><small>{numbered(move.before, [move.san])}</small></div></header>
-                <p lang="en">{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
+                <p lang={line ? 'en' : undefined}>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
                   {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
                   {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => (line ? setLine(null) : showLine())}>{line ? 'Back to the game' : 'Play the best line'}</button>}
@@ -240,8 +241,10 @@ function Walk({ game, review, again }: { game: Game; review: GameReview; again: 
             </div>
             <Report game={game} review={review} onJump={onReport} />
             {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
+            {(saved === 'none' || saved === 'plain') && <p className="error" role="status">There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.</p>}
             <p className="foot">
-              Reviewed on this device. Strength:{' '}
+              {review.made && <span>{review.made.engine}, {MADE[Object.keys(NODES).find((k) => NODES[k as Settings['depth']] === review.made!.nodes) as Settings['depth']] ?? ''}, <bdi>{new Date(review.made.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric', year: 'numeric' })}</bdi>. </span>}
+              Next review:{' '}
               <select aria-label="Review strength" value={depth} onChange={(e) => updateSettings({ depth: e.target.value as typeof depth })}>
                 <option value="quick">Quick</option><option value="standard">Standard</option><option value="deep">Deep</option>
               </select>{' '}

@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { openingLookup } from '@/core/openings';
 import { reviewGame, toMoves } from '@/core/review';
 import type { GameMove, GameReview } from '@/core/types';
-import { BASE_PATH, createPool, engineMessage } from './engine';
-import { saveGame, type Game } from './games';
+import { BASE_PATH, createPool, ENGINE, engineMessage } from './engine';
+import { saveGame, type Game, type Saved } from './games';
 import { NODES, type Settings } from './settings';
 
 type Book = ReturnType<typeof openingLookup>;
@@ -19,7 +19,7 @@ export function loadBook(): Promise<Book | undefined> {
 
 export type ReviewState =
   | { status: 'working'; done: number; total: number }
-  | { status: 'ready'; review: GameReview }
+  | { status: 'ready'; review: GameReview; saved?: Saved }
   | { status: 'error'; message: string };
 
 /** The review being worked out. It belongs to the app and not to a screen, so it goes on while you look at something else. */
@@ -38,13 +38,14 @@ function startJob(game: Game, moves: GameMove[], depth: Settings['depth']) {
   job = mine; tell();
   void (async () => {
     try {
-      const review = await reviewGame(moves, pool, {
+      const review: GameReview = await reviewGame(moves, pool, {
         nodes: NODES[depth], book: await loadBook(), signal: stop.signal, result: game.result,
         onProgress: (done, total) => set({ status: 'working', done, total }),
       });
       if (stop.signal.aborted) return;
-      saveGame({ ...game, review, savedAt: Date.now() });
-      set({ status: 'ready', review });
+      review.made = { engine: ENGINE, nodes: NODES[depth], at: Date.now() };
+      const saved = saveGame({ ...game, review, savedAt: Date.now() });
+      set({ status: 'ready', review, saved });
     } catch (e) { set({ status: 'error', message: engineMessage(e) }); }
     finally { pool.close(); }
   })();
