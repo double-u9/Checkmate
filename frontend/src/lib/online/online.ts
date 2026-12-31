@@ -15,7 +15,7 @@ export interface Person { id: string; name: string; tc?: string; busy?: boolean;
 export interface Score { name: string; w: number; l: number; d: number; at: number }
 export interface Ask { from: Person; tc: string; ch: string; dare?: li.Dare }
 export interface Online {
-  open: boolean; elsewhere: boolean; up: number; name: string; people: Person[]; seek: string | null; since: number;
+  open: boolean; elsewhere: boolean; up: number; round: number; name: string; people: Person[]; seek: string | null; since: number;
   invite: { code: string; tc: string } | null; joining: { code: string; at: number } | null;
   out: { to: string; name: string; tc: string; ch: string } | null; inbox: Ask | null; note: string;
   table: Table | null; foes: Record<string, Score>;
@@ -24,7 +24,7 @@ export interface Online {
 const NAMES = ['Red Knight', 'Black Rook', 'White Bishop', 'Iron Pawn', 'Paper King', 'Night Queen'];
 const clean = (s: string) => s.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 18);
 const secs = (tc: string) => { const [m, i] = tc.split('+').map(Number); return { base: m * 60, inc: i }; };
-const START: Online = { open: false, elsewhere: false, up: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
+const START: Online = { open: false, elsewhere: false, up: 0, round: 0, name: '', people: [], seek: null, since: 0, invite: null, joining: null, out: null, inbox: null, note: '', table: null, foes: {}, lichess: { in: false, me: null, busy: false } };
 
 let state = START;
 const subs = new Set<() => void>();
@@ -253,7 +253,7 @@ function begin() {
   let foes: Online['foes'] = {}; try { foes = JSON.parse(localStorage.getItem(FOES) ?? '{}'); } catch { /* starts empty */ }
   set({ name, foes, lichess: { ...state.lichess, in: !!li.token() } });
   if (!clean(name)) settleName();
-  wire.start(); wire.watch(() => { const was = state.up; set({ up: wire.up }); if (!was && wire.up) presence(true); });
+  wire.start(); wire.watch(() => { const was = state.up; set({ up: wire.up, round: wire.round }); if (!was && wire.up) presence(true); });
   wire.listen('lobby', { '#t': [LOBBY] }, lobby); wire.listen('mail', { '#p': [myId()] }, (n) => void post(n));
   beat = setInterval(() => { presence(); const people = state.people.filter((p) => Date.now() - p.at < BEAT * 2.6); if (people.length !== state.people.length) set({ people }); pair(); }, BEAT);
   addEventListener('pagehide', bye);

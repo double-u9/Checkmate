@@ -33,7 +33,7 @@ export class Lock {
 }
 
 type Filter = Record<string, unknown>;
-interface Line { url: string; ws: WebSocket | null; tries: number; heard: number; timer?: ReturnType<typeof setTimeout> }
+interface Line { url: string; ws: WebSocket | null; tries: number; heard: number; /** Turned our notes away. */ shut?: boolean; /** Handed one of our own notes back: it carries both ways. */ round?: boolean; timer?: ReturnType<typeof setTimeout> }
 class Wire {
   private lines: Line[] = [];
   private subs = new Map<string, { filter: Filter; on: (n: Note) => void }>();
@@ -51,7 +51,8 @@ class Wire {
     document.addEventListener('visibilitychange', wake); addEventListener('online', () => this.lines.forEach((l) => this.dial(l)));
     addEventListener('offline', () => this.lines.forEach((l) => l.ws?.close()));
   }
-  get up() { return this.lines.filter((l) => l.ws?.readyState === 1).length; }
+  get up() { return this.lines.filter((l) => l.ws?.readyState === 1 && !l.shut).length; }
+  get round() { return this.lines.filter((l) => l.round && l.ws?.readyState === 1).length; }
   watch(f: () => void) { this.watchers.add(f); return () => this.watchers.delete(f); }
   stop() { this.lines.forEach((l) => { clearTimeout(l.timer); if (l.ws) { l.ws.onclose = l.ws.onmessage = l.ws.onopen = null; l.ws.close(); } }); this.lines = []; this.subs.clear(); this.watchers.clear(); }
   private tell() { this.watchers.forEach((f) => f()); }
@@ -63,13 +64,15 @@ class Wire {
     let ws: WebSocket;
     try { ws = new WebSocket(l.url); } catch { return; }
     l.ws = ws; l.heard = Date.now();
-    ws.onopen = () => { l.tries = 0; l.heard = Date.now(); this.subs.forEach((s, id) => ws.send(JSON.stringify(['REQ', id, s.filter]))); this.waiting.forEach((m) => ws.send(m)); this.waiting = []; this.tell(); };
-    ws.onmessage = (e) => { l.heard = Date.now(); this.read(String(e.data)); };
+    ws.onopen = () => { l.tries = 0; l.shut = l.round = false; l.heard = Date.now(); this.subs.forEach((s, id) => ws.send(JSON.stringify(['REQ', id, s.filter]))); this.waiting.forEach((m) => ws.send(m)); this.waiting = []; this.tell(); };
+    ws.onmessage = (e) => { l.heard = Date.now(); this.read(String(e.data), l); };
     ws.onclose = () => { this.tell(); l.timer = setTimeout(() => this.dial(l), Math.min(15_000, 700 * 2 ** l.tries++)); };
   }
-  private read(text: string) {
+  private read(text: string, l: Line) {
     let m: unknown[]; try { m = JSON.parse(text); } catch { return; }
+    if ((m[0] === 'OK' && m[2] === false && !/^(rate-limited|duplicate)/.test(String(m[3]))) || m[0] === 'CLOSED') { l.shut = true; this.tell(); return; }
     if (m[0] !== 'EVENT') return;
+    if (!l.round && (m[2] as Note)?.pubkey === myId()) { l.round = true; l.shut = false; this.tell(); }
     const n = m[2] as Note, sub = this.subs.get(String(m[1]));
     if (!sub || !n || this.known.has(n.id + m[1])) return;
     if (n.kind !== KIND || n.content.length > 20_000 || Math.abs(Date.now() / 1000 - n.created_at) > 900) return;

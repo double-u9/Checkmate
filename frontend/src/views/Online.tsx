@@ -87,7 +87,7 @@ export function OnlineView({ code }: { code?: string }) {
   return (
     <div className="online">
       <header className="online-head"><h1>Play people</h1>
-        <p role="status">{!o.up ? 'Connecting…' : o.people.length === 0 ? 'You are the first one here.' : `${o.people.length} ${o.people.length === 1 ? 'player is' : 'players are'} here now`}</p></header>
+        <p role="status" title={`${o.round}/${o.up}`}>{!o.up ? 'Connecting…' : o.people.length === 0 ? 'You are the first one here.' : `${o.people.length} ${o.people.length === 1 ? 'player is' : 'players are'} here now`}</p></header>
       <Hall people={o.people} searching={!!o.seek || o.lichess.busy} onPick={(p) => !p.busy && !o.out && ask(p, tc)} />
       <div className="online-body">
         <fieldset className="pick where"><legend className="sr">Where to play</legend><div>
