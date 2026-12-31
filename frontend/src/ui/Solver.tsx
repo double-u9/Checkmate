@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, ExternalLink, Lightbulb, Puzzle as Piece } from 'lucide-react';
+import { ArrowRight, ExternalLink, Eye, Lightbulb, Puzzle as Piece } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { answers, mateIn, type Puzzle } from '@/core/puzzles';
 import type { ReviewedMove } from '@/core/types';
@@ -30,9 +30,12 @@ function clue(p: Puzzle, fen: string, at: number): string {
 const secret = (text: string) => text.split(/(?<=\.) (?=[A-Za-h])/).filter((x) => !/ was stronger/.test(x)).join(' ') || 'There is something better here.';
 
 /** One puzzle on the board. A wrong try is rated, explained and taken back. */
-export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
+export function Solver({ puzzle: p, title, note, onSolved, next, blind, children }: {
   puzzle: Puzzle; title: string; note?: string; onSolved: (r: Result) => void; next?: { label: string; go: () => void }; children?: React.ReactNode;
+  /** Seconds to look at the pieces before they disappear. */
+  blind?: number;
 }) {
+  const [look, setLook] = useState(blind ?? 0), [looks, setLooks] = useState(1);
   const [s, set] = useKept<State>(`solve:${title}:${p.id}`, START);
   const [intro, setIntro] = useState(!!p.lead && s.at === 0 && s.stage === 'try' && !s.wrong);
   /** A wrong try, shown until it is taken back. */
@@ -50,6 +53,13 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
     const t = setTimeout(() => { setIntro(false); play('move'); }, 900);
     return () => clearTimeout(t);
   }, [intro]);
+
+  const sight = !blind || look > 0;
+  useEffect(() => {
+    if (!blind || look <= 0 || intro || s.stage === 'done') return;
+    const t = setTimeout(() => setLook(look - 1), 1000);
+    return () => clearTimeout(t);
+  }, [blind, look, intro, s.stage]);
 
   // The answer to your move.
   useEffect(() => {
@@ -108,7 +118,7 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
 
   return (
     <div className="walk puzzle">
-      <div className="stage">
+      <div className="stage" data-blind={(!sight && !done && !slip) || undefined}>
         <Board fen={shown} flipped={p.side === 'b'} movable={!slip && !intro && s.stage === 'try' ? p.side : null} onMove={onMove}
           last={slip ? cut(slip.uci) : intro ? null : last} label={`Puzzle, ${colour} to move`}
           badge={slip?.said ? { square: slip.uci.slice(2, 4), rating: slip.said.rating } : done && said && !s.shown && s.line.length === 1 ? { square: s.line[0].slice(2, 4), rating: said.rating } : null}
@@ -118,6 +128,7 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
       <div className="side">
         <h1 className="status">{title}</h1>
         {note && <p className="dim">{note}</p>}
+        {blind && !done && <p className="blind-note" role="status">{sight ? <><b>{look}</b>Remember where everything stands.</> : 'The pieces are still there. You just cannot see them.'}</p>}
         <article className="coach" data-tone={done && !s.shown ? 'win' : undefined} aria-live="polite">
           <header>{slip?.said ? <Badge rating={slip.said.rating} size={44} /> : <Piece size={28} aria-hidden />}
             <div><h2>{head}</h2>{slip?.said ? <small>{RATING_LABEL[slip.said.rating]}, {slip.san}</small> : p.was ? <small>You played {p.was.san} against {p.was.against}</small> : p.level ? <small>{['Easy', 'Medium', 'Hard'][p.level - 1]}</small> : null}</div></header>
@@ -132,10 +143,12 @@ export function Solver({ puzzle: p, title, note, onSolved, next, children }: {
             </> : <>
               {slip && (slip.said || slip.error) && <button className="btn red" onClick={() => setSlip(null)}>Try again</button>}
               {!slip && s.hints < 3 && <button className="btn" disabled={s.stage !== 'try'} onClick={() => set({ ...s, hints: s.hints + 1 })}><Lightbulb size={16} />{s.hints ? 'Another hint' : 'Hint'}</button>}
+              {!sight && !slip && <button className="btn" onClick={() => { setLook(5); setLooks(looks + 1); }}><Eye size={16} />Look again</button>}
               {(s.wrong > 0 || s.hints > 0) && <button className="btn" disabled={!!slip && !slip.said && !slip.error} onClick={show}>Show the answer</button>}
             </>}
           </div>
         </article>
+        {blind && done && <p className="dim">{looks === 1 ? 'You looked once.' : `You looked ${looks} times.`}</p>}
         {children}
       </div>
     </div>

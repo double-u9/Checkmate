@@ -1,8 +1,9 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, ArrowUp, Castle, Flag, Lightbulb, RotateCcw, Target, Undo2 } from 'lucide-react';
+import { ArrowRight, ArrowUp, Castle, Check, Crown, Flag, Lightbulb, RotateCcw, Shield, Target, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { choose, says, stars, type Foe } from '@/core/story';
+import type { Task } from '@/core/drills';
 import type { ReviewedMove, Side } from '@/core/types';
 import { ask, engineMessage, JUDGE } from '@/lib/engine';
 import { fromPgn } from '@/lib/games';
@@ -53,7 +54,10 @@ export function PlayView({ start }: { start?: string }) {
 /** A floor of the tower, when the game belongs to the story. */
 export interface Quest { foe: Foe; onWon: (stars: number) => void; onUp: () => void }
 
-export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }: { id: string; level?: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void; quest?: Quest }) {
+/** A position to win or to hold, out of the drills. */
+export interface Exercise { task: Task; onDone: () => void; onNext?: () => void }
+
+export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest, exercise }: { id: string; level?: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void; quest?: Quest; exercise?: Exercise }) {
   const [line, setLine] = useKept<string[]>(`match:${id}`, []);
   const g = useMemo(() => { const c = new Chess(from); line.forEach((s) => c.move(s)); return c; }, [from, line]);
   const fen = g.fen();
@@ -61,7 +65,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
   const [error, setError] = useState('');
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [try_, setTry] = useState(0);
-  const foe = quest?.foe, L = foe ?? LEVELS[level];
+  const foe = quest?.foe, L = foe ?? LEVELS[level], task = exercise?.task, limit = foe?.last ?? task?.last;
   /** Taking back or asking for a hint costs a star in the story. */
   const [helped, setHelped] = useKept(`match:${id}:helped`, false);
   const { live } = useSettings();
@@ -70,7 +74,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
   const known = useRef(rated);
   const history = useMemo(() => ({ moves: toMoves(g), over: g.isGameOver(), turn: g.turn() }), [g]);
   const mineCount = history.moves.filter((m) => m.side === side).length;
-  const lasted = !!foe?.last && mineCount >= foe.last && !g.isCheckmate();
+  const lasted = !!limit && mineCount >= limit && !g.isCheckmate();
   const over = history.over || resigned || lasted;
   const mine = history.turn === side;
   const last = history.moves[history.moves.length - 1];
@@ -116,6 +120,9 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
   const accuracy = mineRated.length ? mineRated.reduce((a, m) => a + m.accuracy, 0) / mineRated.length : undefined;
   // A draw is not enough for the story, except where lasting was the task.
   const passed = !!foe && over && (outcome === 'win' || (!!foe.last && outcome === 'draw')), got = passed ? stars(helped, accuracy) : 0;
+  const solved = !!task && over && (outcome === 'win' || (!!task.hold && outcome === 'draw')), done = exercise?.onDone;
+  const noted = useRef(false);
+  useEffect(() => { if (solved && !noted.current) { noted.current = true; done?.(); } if (!over) noted.current = false; }, [solved, over, done]);
   const told = useRef(false), won = quest?.onWon;
   useEffect(() => { if (passed && !told.current) { told.current = true; won?.(got); } if (!over) told.current = false; }, [passed, over, got, won]);
   // The ending plays once, when the game ends in front of you, and not when you come back to a finished game.
@@ -145,7 +152,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
   const review = () => {
     const g = new Chess(from); line.forEach((s) => g.move(s));
     g.setHeader('White', side === 'w' ? 'You' : foe ? foe.name : `Engine, ${L.name}`); g.setHeader('Black', side === 'b' ? 'You' : foe ? foe.name : `Engine, ${L.name}`);
-    g.setHeader('Date', new Date().toISOString().slice(0, 10).replace(/-/g, '.')); g.setHeader('Event', foe ? 'The Red Tower' : 'Game against the engine');
+    g.setHeader('Date', new Date().toISOString().slice(0, 10).replace(/-/g, '.')); g.setHeader('Event', foe ? 'The Red Tower' : task ? task.name : 'Game against the engine');
     if (resigned) g.setHeader('Result', side === 'w' ? '0-1' : '1-0');
     open(fromPgn(g.pgn()));
   };
@@ -158,6 +165,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
       </div>
       <div className="side">
         {foe && <blockquote className="foe" key={`${says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}`}><i aria-hidden><Piece code={side === 'w' ? foe.piece : foe.piece.toUpperCase()} /></i><p><b>{foe.name}</b>{says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}</p>{foe.last && !over && <small>{Math.min(mineCount, foe.last)}/{foe.last}</small>}</blockquote>}
+        {task && <blockquote className="foe task" data-done={solved || undefined}><i aria-hidden>{solved ? <Check size={34} /> : task.hold ? <Shield size={32} /> : <Crown size={32} />}</i><p><b>{task.name}</b>{task.tip}</p>{limit && !over && <small>{Math.min(mineCount, limit)}/{limit}</small>}</blockquote>}
         <h1 className="status" role="status" data-out={over ? outcome : undefined}>{text}</h1>
         {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { setError(''); setTry((v) => v + 1); }}>Try again</button></p>}
         {live && history.moves.length > 0 && (
@@ -166,16 +174,16 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }:
               : <p>Each move you play is rated here.</p>}
           </section>
         )}
-        {over && <div className="row">{passed && <button className="btn red big" onClick={quest!.onUp}><ArrowUp size={20} />Up the stairs</button>}{history.moves.length > 0 && <button className={`btn big${passed ? '' : ' red'}`} onClick={review}>Review this game</button>}<button className="btn" onClick={onAgain}><RotateCcw size={18} />Play again</button></div>}
+        {over && <div className="row">{solved && exercise!.onNext && <button className="btn red big" onClick={exercise!.onNext}>Next<ArrowRight size={20} /></button>}{passed && <button className="btn red big" onClick={quest!.onUp}><ArrowUp size={20} />Up the stairs</button>}{history.moves.length > 0 && <button className={`btn big${passed || (solved && exercise!.onNext) ? '' : ' red'}`} onClick={review}>Review this game</button>}<button className="btn" onClick={onAgain}><RotateCcw size={18} />Play again</button></div>}
         <div className="row">
           {!over && <button className="btn" onClick={help} disabled={!mine}><Lightbulb size={18} />Hint</button>}
           <button className="btn" onClick={undo} disabled={history.moves.length < (side === 'w' ? 1 : 2) || (!mine && !over)}><Undo2 size={18} />Take back</button>
           {!over && <button className="btn" onClick={() => setResigned(true)} disabled={!history.moves.length}><Flag size={18} />Resign</button>}
-          <button className="btn" onClick={onNew}>{foe ? 'Back to the tower' : 'New game'}</button>
+          <button className="btn" onClick={onNew}>{foe ? (foe.id.startsWith('boss') ? 'Back' : 'Back to the tower') : task ? 'Back to the list' : 'New game'}</button>
         </div>
         {history.moves.length > 0 && <MoveList moves={shown} ply={history.moves.length} onPick={() => undefined} />}
       </div>
-      {ending && over && <Finale outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={mineRated} title={lasted ? 'You held out' : undefined} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} quest={foe && { says: says(foe, history.moves, passed ? 'win' : 'loss'), stars: got, onUp: passed ? quest!.onUp : undefined }} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}
+      {ending && over && <Finale outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={mineRated} title={lasted ? 'You held out' : solved && outcome === 'draw' ? 'You held the draw' : undefined} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} quest={foe && { says: says(foe, history.moves, passed ? 'win' : 'loss'), stars: got, onUp: passed ? quest!.onUp : undefined }} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}
     </div>
   );
 }

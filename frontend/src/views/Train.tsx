@@ -9,6 +9,7 @@ import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
 import { oneMore, progress, useBank, useProgress, type Progress } from '@/lib/train';
+import { DrillShelf, DrillView, isDrill } from './Drills';
 import { Board } from '@/ui/Board';
 import { Solver, type Result } from '@/ui/Solver';
 
@@ -52,6 +53,7 @@ export function Today() {
 export function TrainView({ what }: { what?: string }) {
   const { all, failed, retry } = useBank();
   if (what === 'mine') return <Mine />;
+  if (what && isDrill(what)) return <DrillView what={what} />;
   if (what?.startsWith('friend/')) return <Friend code={what.slice(7)} />;
   if (failed) return <div className="notice" role="alert"><h1>The puzzles did not load</h1><p>Check your connection and try again.</p><button className="btn red" onClick={retry}>Try again</button></div>;
   if (!all) return <div className="notice"><p>Setting up the puzzles…</p></div>;
@@ -71,16 +73,17 @@ function Hub({ all }: { all: Puzzle[] }) {
       <ul className="legends">
         <li><button onClick={() => go('train/daily')}><time>{run}</time><b>Puzzle of the day</b><span>{run === 1 ? 'day in a row' : 'days in a row'}</span><em>{p.daily[today] ? 'Done for today.' : 'Waiting for you.'}</em></button></li>
         <li><button onClick={() => go('train/mine')}><time>{now.length}</time><b>Your own mistakes</b><span>From the games you reviewed</span><em>{done ? `${done} learned for good.` : 'Each one comes back until it stays.'}</em></button></li>
-        <li><button onClick={() => go('train/race')}><time>3:00</time><b>Race</b><span>As many as you can in three minutes</span><em>Your best: {p.best.race}</em></button></li>
-        <li><button onClick={() => go('train/survival')}><time>3</time><b>Survival</b><span>Three mistakes and it is over</span><em>Your best: {p.best.survival}</em></button></li>
+        <li><button onClick={() => go('train/race')}><time>3:00</time><b>Race</b><span>As many as you can in three minutes</span><em>Your best: {p.best.race ?? 0}</em></button></li>
+        <li><button onClick={() => go('train/survival')}><time>3</time><b>Survival</b><span>Three mistakes and it is over</span><em>Your best: {p.best.survival ?? 0}</em></button></li>
         {[1, 2, 3].map((n) => { const set = all.filter((x) => mateIn(x) === n); return set.length > 0 && <li key={n}><button onClick={() => go(`train/mate-${n}`)}><time>{n}</time><b>{n === 1 ? 'Mate in one' : `Mate in ${n}`}</b><span>{set.length} puzzles</span><em>{set.filter((x) => p.memory[x.id]?.step).length} solved</em></button></li>; })}
       </ul>
+      <DrillShelf />
       <p className="dim">The engine found these positions in its own games. They come from no other site.</p>
     </div>
   );
 }
 
-const credit = (x: Puzzle, r: Result) => progress((p) => ({ ...(r.shown ? {} : oneMore(p)), memory: { ...p.memory, [x.id]: remember(p.memory[x.id], !r.wrong && !r.hints && !r.shown, dayOf(new Date())) } }));
+export const credit = (x: Puzzle, r: Result) => progress((p) => ({ ...(r.shown ? {} : oneMore(p)), memory: { ...p.memory, [x.id]: remember(p.memory[x.id], !r.wrong && !r.hints && !r.shown, dayOf(new Date())) } }));
 
 function Daily({ all }: { all: Puzzle[] }) {
   const p = useProgress(), today = useToday(), x = all[dailyIndex(today, all.length)], did = p.daily[today], run = streak(solvedDays(p), today);
@@ -147,15 +150,15 @@ function Mine() {
 const LONG = 180;
 interface Going { order: string[]; i: number; at: number; line: string[]; score: number; wrong: number; until: number; over: boolean; best: boolean }
 /** Quick puzzles in a row: against the clock, or until three mistakes. A wrong move ends that puzzle. */
-function Run({ all, mode }: { all: Puzzle[]; mode: 'race' | 'survival' }) {
+export function Run({ all, mode }: { all: Puzzle[]; mode: 'race' | 'survival' | 'steady' }) {
   const p = useProgress(), by = useMemo(() => new Map(all.map((x) => [x.id, x])), [all]);
   const [run, setRun] = useKept<Going | null>(`run:${mode}`, null);
   const [flash, setFlash] = useState<{ fen: string; uci: string; ok: boolean } | null>(null);
   const [clock, setClock] = useState(() => Date.now());
-  const race = mode === 'race', left = run ? Math.max(0, Math.ceil((run.until - clock) / 1000)) : LONG;
+  const race = mode === 'race', steady = mode === 'steady', name = race ? 'Race' : steady ? 'Do not blunder' : 'Survival', left = run ? Math.max(0, Math.ceil((run.until - clock) / 1000)) : LONG;
   const start = () => { setClock(Date.now()); setRun({ order: raceOrder(all, Math.random).map((x) => x.id), i: 0, at: 0, line: [], score: 0, wrong: 0, until: Date.now() + LONG * 1000, over: false, best: false }); };
   const finish = useCallback((r: Going) => {
-    const record = r.score > p.best[mode];
+    const record = r.score > (p.best[mode] ?? 0);
     if (record) progress((q) => ({ best: { ...q.best, [mode]: r.score } }));
     setRun({ ...r, over: true, best: record }); play('end');
   }, [mode, p.best, setRun]);
@@ -186,11 +189,11 @@ function Run({ all, mode }: { all: Puzzle[]; mode: 'race' | 'survival' }) {
 
   if (!run || run.over) return (
     <div className="setup hub">
-      <h1>{race ? 'Race' : 'Survival'}</h1>
-      {run ? <><p className="score-big" data-best={run.best || undefined}><b>{run.score}</b><span>{run.best ? 'A new best' : `Your best: ${p.best[mode]}`}</span></p><p className="lead">{run.wrong === 1 ? '1 mistake' : `${run.wrong} mistakes`}</p></>
-        : <p className="lead">{race ? 'Three minutes. Solve as many as you can. They start easy and get harder.' : 'No clock. The first three mistakes end the run.'}</p>}
+      <h1>{name}</h1>
+      {run ? <><p className="score-big" data-best={run.best || undefined}><b>{run.score}</b><span>{run.best ? 'A new best' : `Your best: ${(p.best[mode] ?? 0)}`}</span></p><p className="lead">{run.wrong === 1 ? '1 mistake' : `${run.wrong} mistakes`}</p></>
+        : <p className="lead">{race ? 'Three minutes. Solve as many as you can. They start easy and get harder.' : steady ? 'In each position one move holds and every other move loses. The first three slips end the run.' : 'No clock. The first three mistakes end the run.'}</p>}
       <div className="row"><button className="btn red big" onClick={start}>{run ? <><RotateCcw size={20} />Again</> : 'Start'}</button><a className="btn big" href="#/train">All puzzles</a></div>
-      {!run && <p className="dim">Your best: {p.best[mode]}</p>}
+      {!run && <p className="dim">Your best: {(p.best[mode] ?? 0)}</p>}
     </div>
   );
   return (
@@ -204,7 +207,7 @@ function Run({ all, mode }: { all: Puzzle[]; mode: 'race' | 'survival' }) {
           {race ? <time role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</time> : <span className="lives" aria-label={`${3 - run.wrong} lives left`}>{[0, 1, 2].map((k) => <HeartCrack key={k} size={26} data-lost={k < run.wrong || undefined} aria-hidden />)}</span>}
         </div>
         <h1 className="status" role="status">{x!.side === 'w' ? 'White to move' : 'Black to move'}</h1>
-        <p className="dim">{mateIn(x!) === 1 ? 'Mate in one.' : mateIn(x!) ? `Mate in ${mateIn(x!)}.` : 'Find the move that wins.'}</p>
+        <p className="dim">{steady ? 'One move holds. All the others lose.' : mateIn(x!) === 1 ? 'Mate in one.' : mateIn(x!) ? `Mate in ${mateIn(x!)}.` : 'Find the move that wins.'}</p>
         <div className="row"><button className="btn" onClick={() => finish(run)}>Stop</button></div>
       </div>
     </div>
