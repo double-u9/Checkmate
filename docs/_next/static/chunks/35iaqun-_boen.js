@@ -1340,7 +1340,7 @@ Checkmate. You lost|Şah mat. Kaybettin
 A story of ten opponents, each with their own rules|Her birinin kendi kuralı olan on rakibin hik\xe2yesi
 Or climb the Red Tower|Ya da Kızıl Kule'ye tırman
 # of # floors climbed|# / # kat \xe7ıkıldı
-Online|\xc7evrimi\xe7i
+Online|Canlı
 Play people|İnsanlarla oyna
 Connecting…|Bağlanıyor…
 You are the first one here.|Buradaki ilk kişisin.
