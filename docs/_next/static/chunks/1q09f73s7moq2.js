@@ -555,6 +555,122 @@ A story of ten opponents, each with their own rules|قصة بعشرة خصوم،
 Or climb the Red Tower|أو اصعد البرج الأحمر
 # of 10 floors climbed|صعدت # من 10 طوابق
 `,e=`
+My chess|شطرنجي
+Your weak spots, your plan for today and your badges|نقاط ضعفك وخطتك لليوم وشاراتك
+King|ملك
+Level #|المستوى #
+Way to the next level|الطريق إلى المستوى التالي
+# points to level #|بقيت # نقطة للمستوى #
+My player card|بطاقتي
+Your player card|بطاقتك
+Drawing the card…|نرسم البطاقة…
+Send the card|أرسل البطاقة
+Save the card|احفظ البطاقة
+Your ten minutes today|عشر دقائقك اليوم
+Done for today. Well played.|أنهيت خطة اليوم. أحسنت.
+The puzzle of the day|لغز اليوم
+One minute|دقيقة واحدة
+Five puzzles about mate|خمسة ألغاز عن كش مات
+Five quick puzzles|خمسة ألغاز سريعة
+Five puzzles without a hurry|خمسة ألغاز على مهلك
+# of # today|# من # اليوم
+One game, played and looked over|لعبة واحدة تلعبها وتراجعها
+The rest of the time|بقية الوقت
+Done|تم
+To do|لم يتم بعد
+Mark your name above, and your games are added up here.|اختر اسمك في الأعلى، فتُجمع ألعابك هنا.
+Your weak spots show up here after the first game you review. Play one, or bring one in.|تظهر نقاط ضعفك هنا بعد أول لعبة تراجعها. العب واحدة أو أضفها.
+From one game|من لعبة واحدة
+From # games|من # لعبة
+Accuracy|الدقة
+accuracy|الدقة
+You play like|تلعب بمستوى
+plays like|يلعب بمستوى
+Won, drawn, lost|فوز، تعادل، خسارة
+won, drawn, lost|فوز، تعادل، خسارة
+badges|شارات
+The strength is a rough guess from your last ten games, not an official rating.|المستوى تقدير تقريبي من آخر عشر ألعاب، وليس تصنيفاً رسمياً.
+Where you are strong|أين تكون قوياً
+Opening|الافتتاح
+Middlegame|الوسط
+Endgame|النهاية
+The opening is where you lose the most.|أكثر خسارتك في الافتتاح.
+The middlegame is where you lose the most.|أكثر خسارتك في وسط اللعبة.
+The endgame is where you lose the most.|أكثر خسارتك في نهاية اللعبة.
+One won game got away from you.|لعبة كنت فائزاً فيها وضاعت منك.
+# won games got away from you.|ضاعت منك # لعبة كنت فائزاً فيها.
+Where your pieces fall|أين تسقط قطعك
+Nothing lost yet|لم تخسر شيئاً بعد
+Points lost right after a weak move of yours. Your side is at the bottom, whichever colour you had.|النقاط التي خسرتها مباشرة بعد نقلة ضعيفة منك. جهتك في الأسفل دائماً، أياً كان لونك.
+You have not lost a piece to a weak move yet.|لم تخسر قطعة بسبب نقلة ضعيفة بعد.
+What keeps costing you games|ما الذي يتكرر ويخسّرك
+Nothing stands out yet. Lose a few first.|لا شيء يلفت النظر بعد. اخسر بضع ألعاب أولاً.
+A piece was left to be taken|تركت قطعة تؤخذ منك
+Before each move, look at what the other side attacks.|قبل كل نقلة، انظر ماذا يهاجم خصمك.
+Practise calm looks|تدرب على مهل
+You let a mate through|سمحت بكش مات
+Learn the patterns from the winning side.|تعلم الأشكال من جهة الفائز.
+Practise mates|تدرب على كش مات
+A win was passed over|فاتك فوز
+When something changes, look for checks and captures first.|حين يتغير شيء على اللوح، ابحث أولاً عن الكش والأخذ.
+Practise seeing it fast|تدرب على السرعة
+The opening went wrong|ساء الافتتاح
+Look at where your first moves leave the book.|انظر أين تخرج نقلاتك الأولى عن المعروف.
+Scout your own games|اكشف ألعابك أنت
+The endgame slipped|ضاعت النهاية
+Bring the king out early, and push the free pawn.|أخرج الملك مبكراً، وادفع البيدق الحر.
+Practise an ending|تدرب على النهايات
+A quiet move turned the game|نقلة هادئة قلبت اللعبة
+Ask what your move stops doing, not only what it does.|اسأل ماذا تترك نقلتك، لا ماذا تفعل فقط.
+Practise your own mistakes|تدرب على أخطائك
+Your last seven days|آخر سبعة أيام
+No game in the last seven days. One is enough to start again.|لا ألعاب في آخر سبعة أيام. واحدة تكفي لتعود.
+Games looked over: #. Won: #.|الألعاب التي راجعتها: #. فزت في: #.
+Your accuracy was #.|كانت دقتك #.
+Your accuracy stayed at #.|بقيت دقتك #.
+Your accuracy went up by # to #.|ارتفعت دقتك # ووصلت إلى #.
+Your accuracy went down by # to #.|نزلت دقتك # ووصلت إلى #.
+The best move of your life|أجمل نقلة في حياتك
+Best move|أجمل نقلة
+Open that game|افتح تلك اللعبة
+Badges, # of #|الشارات، # من #
+Earned|حصلت عليها
+First light|أول ضوء
+Review a game of your own|راجع لعبة من ألعابك
+Regular|زبون دائم
+Review 10 of your games|راجع 10 من ألعابك
+Archivist|أمين الأرشيف
+Review 50 of your games|راجع 50 من ألعابك
+Lightning|برق
+Play a Brilliant move|العب نقلة Brilliant
+Clean hands|يد نظيفة
+Win without a mistake, a miss or a blunder|فز بلا Mistake ولا Miss ولا Blunder
+Sharpshooter|قنّاص
+Reach an accuracy of 90|صل إلى دقة 90
+Locksmith|فاتح الأقفال
+Solve 25 puzzles|حل 25 لغزاً
+Master of keys|سيد المفاتيح
+Solve 100 puzzles|حل 100 لغز
+Three in a row|ثلاثة على التوالي
+Solve the daily puzzle three days running|حل لغز اليوم ثلاثة أيام متتالية
+A whole week|أسبوع كامل
+Solve the daily puzzle seven days running|حل لغز اليوم سبعة أيام متتالية
+Quick eyes|عين سريعة
+Solve 10 in a race|حل 10 في السباق
+Survivor|الناجي
+Solve 12 in survival|حل 12 في وضع البقاء
+Up the stairs|على الدرج
+Climb five floors of the Red Tower|اصعد خمسة طوابق من البرج الأحمر
+The new king|الملك الجديد
+Climb the whole tower|اصعد البرج كله
+Every star|كل النجوم
+Collect all 30 stars|اجمع النجوم الـ30 كلها
+Played like|لعب بمستوى
+a rough guess from one game|تقدير تقريبي من لعبة واحدة
+Search your games|ابحث في ألعابك
+A name, a date, an opening, or 1-0|اسم أو تاريخ أو افتتاح أو 1-0
+No game of yours matches that.|لا توجد لعبة تطابق ما كتبته.
+`,f=`
 Online|أونلاين
 Play people|العب ضد الناس
 Connecting…|جارٍ الاتصال…
@@ -742,14 +858,14 @@ Lichess could not be reached. Check your connection.|تعذّر الوصول إ�
 Lichess signed you out. Sign in again.|انتهى دخولك إلى Lichess. سجّل الدخول ثانيةً.
 Lichess asks for a pause. Try again in a minute.|يطلب Lichess التمهّل. حاول بعد دقيقة.
 Lichess did not accept that.|لم يقبل Lichess ذلك.
-`,f="(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?",g="pawn|knight|bishop|rook|queen|king",h={m:f,o:f,i:".+?",p:".+?",s:"a winning position|the better position|a level game|the worse position|a losing position",c:"White|Black",n:g,a:`a (?:${g})`,l:`(?:${g})(?:, (?:${g}))*(?: and (?:${g}))?`,q:"[a-h][1-8]",t:".+?",1:"\\d+",2:"\\d+",3:"\\d+",4:"\\d+"},i=a=>a.trim().split("\n").map(a=>{let[b,c,d]=a.split("|"),e=[],f=b.replace(/[.?()[\]^$*+]/g,"\\$&").replace(/\{(\w)\}/g,(a,b)=>(e.push(b),`(${h[b]})`));return{find:RegExp(`^${f}$`,"i"),keys:e,put:{written:c,iraqi:d}}}),j=i(`
+`,g="(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?",h="pawn|knight|bishop|rook|queen|king",i={m:g,o:g,i:".+?",p:".+?",s:"a winning position|the better position|a level game|the worse position|a losing position",c:"White|Black",n:h,a:`a (?:${h})`,l:`(?:${h})(?:, (?:${h}))*(?: and (?:${h}))?`,q:"[a-h][1-8]",t:".+?",1:"\\d+",2:"\\d+",3:"\\d+",4:"\\d+"},j=a=>a.trim().split("\n").map(a=>{let[b,c,d]=a.split("|"),e=[],f=b.replace(/[.?()[\]^$*+]/g,"\\$&").replace(/\{(\w)\}/g,(a,b)=>(e.push(b),`(${i[b]})`));return{find:RegExp(`^${f}$`,"i"),keys:e,put:{written:c,iraqi:d}}}),k=j(`
 is mate|تنهي اللعبة بكش مات|تخلّص اللعبة بكش مات
 forces mate in {1}|تفرض كش مات خلال {1} نقلة|تجبره على كش مات بـ {1} نقلة
 wins the queen|تكسب الوزير|تاخذ الوزير
 wins a rook|تكسب قلعة|تاخذ قلعة
 wins a piece|تكسب قطعة|تاخذ قطعة
 wins material|تكسب قطعاً أكثر مما تعطي|تربح قطع أكثر من اللي تنطيها
-wins a pawn|تكسب بيدقاً|تاخذ جندي`),k=i(`
+wins a pawn|تكسب بيدقاً|تاخذ جندي`),l=j(`
 it is checkmate|إنها كش مات|كش مات
 it forks the {l}|تهاجم معاً {l}|تضرب سوية {l}
 it threatens {m}|تهدد بـ {m}|تهدد بـ {m}
@@ -765,7 +881,7 @@ it takes the {n}|تأخذ {n}|تاخذ {n}
 it develops the {n}|تُخرج {n} إلى اللعب|تطلّع {n} للّعب
 it takes space in the centre|تأخذ مساحة في الوسط|تاخذ مساحة بالنص
 it puts the rook on the open {t}-file|تضع القلعة على العمود المفتوح {t}|تحط القلعة على العمود المفتوح {t}
-it {p}|{p}|{p}`),l=i(`
+it {p}|{p}|{p}`),m=j(`
 Checkmate.|كش مات.|كش مات.
 The only legal move, and it is checkmate.|النقلة القانونية الوحيدة، وهي كش مات.|ماكو غيرها، وطلعت كش مات.
 The only legal move.|النقلة القانونية الوحيدة.|ماكو نقلة غيرها أصلاً.
@@ -815,6 +931,7 @@ Scores least in the {t}: {1} wins in {2} games.|أقل نتائجه في {t}: ف
 {1} of {2} losses came before move 25.|{1} من {2} خسارات جاءت قبل النقلة 25.|{1} من {2} خسارات صارت قبل النقلة 25.
 Never castled in {1} of {2} games.|لم يبيّت في {1} من {2} لعبة.|ما بيّت بـ {1} من {2} لعبة.
 {1} games, {2} moves on average.|{1} لعبة، بمعدل {2} نقلة.|{1} لعبة، بمعدل {2} نقلة.
-1 game, {2} moves on average.|لعبة واحدة، بمعدل {2} نقلة.|لعبة وحدة، بمعدل {2} نقلة.`),m={written:{white:"الأبيض",black:"الأسود",pawn:"بيدق",knight:"حصان",bishop:"فيل",rook:"قلعة",queen:"وزير",king:"ملك","a pawn":"بيدقاً","a knight":"حصاناً","a bishop":"فيلاً","a rook":"قلعة","a queen":"وزيراً","a king":"ملكاً","a winning position":"وضع فائز","the better position":"وضع أفضل","a level game":"لعبة متكافئة","the worse position":"وضع أسوأ","a losing position":"وضع خاسر"},iraqi:{white:"الأبيض",black:"الأسود",pawn:"جندي",knight:"حصان",bishop:"فيل",rook:"قلعة",queen:"وزير",king:"ملك","a pawn":"جندي","a knight":"حصان","a bishop":"فيل","a rook":"قلعة","a queen":"وزير","a king":"ملك","a winning position":"موقف فايز","the better position":"موقف أحسن","a level game":"لعبة متعادلة","the worse position":"موقف أضعف","a losing position":"موقف خسران"}},n=a=>`⁦${a}⁩`;function o(a,b,c){for(let{find:d,keys:e,put:f}of a){let a=b.match(d);if(!a)continue;let g={},h=!0;if(e.forEach((b,d)=>{let e=function(a,b,c){let d=m[c],e=b.toLowerCase();switch(a){case"m":case"o":case"q":case"t":return n(b);case"i":return o(k,b,c);case"p":return o(j,b,c);case"n":return`ال${d[e]}`;case"l":return e.split(/, | and /).map(a=>`ال${d[a]}`).join(" و");case"c":case"a":case"s":return d[e];default:return b}}(b,a[d+1],c);void 0===e?h=!1:(g[b]??=[]).push(e)}),h)return f[c].replace(/\{(\w)\}/g,(a,b)=>g[b].length>1?g[b].shift():g[b][0]).replace(/([لب])ـ ال(?=[\u0600-\u06ff])/g,(a,b)=>"ل"===b?"لل":"بال").replace(/([لب])ـ (?=[\u0621-\u064a])/g,"$1")}}let p=[[/^(.+) let the day pass\.$/,"انقضى يوم ⁨$1⁩ بلا نقلة."],[/^, for (\d+) points$/,"، على $1 نقطة"],[/^(\+|-)?(\d+) points, now (\d+)$/,"⁦$1$2⁩ نقطة، ورصيدك $3"],[/^(.+) is looking through the game$/,"⁨$1⁩ يراجع اللعبة"],[/^You and (.+), on the same move$/,"أنت و⁨$1⁩ على النقلة نفسها"],[/^Waiting for (.+) to join$/,"ننتظر انضمام ⁨$1⁩"],[/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/,"فاز ⁨$1⁩ @2"],[/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/,"@1 @2"],[/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/,"@1 @2، بعد $3 نقلة ضد ⁨$4⁩."],[/^(.+) takes the cup$/,"الكأس من نصيب ⁨$1⁩"],[/^Round (\d) of 3$/,"الجولة $1 من 3"],[/^Round (\d)$/,"الجولة $1"],[/^You play (.+)$/,"تلعب ضد ⁨$1⁩"],[/^(.+) is not here\.$/,"⁨$1⁩ ليس هنا."],[/^(\d) of 3 played$/,"لعب $1 من 3"],[/^Move for (.+)$/,"العب بدل ⁨$1⁩"],[/^Rematch, (\d) of 4$/,"إعادة المباراة، $1 من 4"],[/^(.+) is thinking…$/,"⁨$1⁩ يفكر…"],[/^(.+) offers a draw$/,"⁨$1⁩ يعرض التعادل"],[/^(.+) wants a rematch$/,"⁨$1⁩ يريد إعادة المباراة"],[/^(.+) challenges you$/,"⁨$1⁩ يتحداك"],[/^(.+) did not answer\.$/,"لم يرد ⁨$1⁩."],[/^(.+) said not now\.$/,"قال ⁨$1⁩: ليس الآن."],[/^(.+) has been gone for a while\.$/,"غاب ⁨$1⁩ منذ مدة."],[/^Waiting for (.+) to come back\.$/,"ننتظر عودة ⁨$1⁩."],[/^Waiting for (.+)$/,"ننتظر ⁨$1⁩"],[/^Send the link to a friend\. The game starts by itself when they sit down, $/,"أرسل الرابط إلى صديق. تبدأ اللعبة وحدها عندما يجلس، "],[/^Clock of (.+)$/,"ساعة ⁨$1⁩"],[/^Online game against (.+)$/,"لعبة أونلاين ضد ⁨$1⁩"],[/^Won (\d+), lost (\d+), drawn (\d+)$/,"فوز $1، خسارة $2، تعادل $3"],[/^(\w+) is thinking…$/,"@1 يفكر…"],[/^Game against (\w+)$/,"لعبة ضد @1"],[/^You lasted (\d+) moves? against (\w+)\.$/,"صمدت $1 نقلة أمام @2."],[/^Against 1\. (\S+)$/,"ضد ⁦$1⁩"],[/^Best was (\S+)$/,"الأفضل ⁦$1⁩"],[/^You resigned after (\d+) moves?\.$/,"انسحبت بعد $1 نقلة."],[/^Checkmate after (\d+) moves? against (\w+)\.$/,"كش مات بعد $1 نقلة ضد @2."],[/^By stalemate, after (\d+) moves? against (\w+)\.$/,"بالجمود، بعد $1 نقلة ضد @2."],[/^By repetition, after (\d+) moves? against (\w+)\.$/,"بالتكرار، بعد $1 نقلة ضد @2."],[/^By the fifty-move rule, after (\d+) moves? against (\w+)\.$/,"بقاعدة الخمسين نقلة، بعد $1 نقلة ضد @2."],[/^Not enough pieces to mate, after (\d+) moves? against (\w+)\.$/,"القطع لا تكفي للمات، بعد $1 نقلة ضد @2."],[/^Engine, (\w+)$/,"المحرك، @1"],[/^Your move, (.+)$/,"نقلتك ⁦$1⁩"],[/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+)(\.?)$/,"$1 لعبة للاعب ⁨$2⁩، من ⁦$3⁩ إلى ⁦$4⁩$5"],[/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+), (\d+) could not be read(\.?)$/,"$1 لعبة للاعب ⁨$2⁩، من ⁦$3⁩ إلى ⁦$4⁩، و$5 لم نستطع قراءتها$6"],[/^(\d+) games of ([^,]+?)(\.?)$/,"$1 لعبة للاعب ⁨$2⁩$3"],[/^(\d+) had no result, so they are not in the scores\.$/,"$1 بلا نتيجة، فلم تدخل في الحساب."],[/^Report on (.+)$/,"تقرير عن $1"],[/^Opening theory: (.+)$/,"نقلة افتتاح معروفة: ⁦$1⁩"],[/^Your finest move: (.+)$/,"أجمل نقلاتك: ⁦$1⁩"],[/^Where it slipped: (.+)$/,"هنا انقلبت اللعبة: ⁦$1⁩"],[/^(\d+) of (\d+)$/,"$1 من $2"],[/^(\d+) of (\d+), (.+)$/,"$1 من $2، ⁦$3⁩"],[/^You played (\S+) against (.+)$/,"لعبت ⁦$1⁩ ضد ⁨@2⁩"],[/^None of these games were played by (.+)\.$/,"لم يلعب $1 أياً من هذه الألعاب."]],q=new Map(`${e.trim()}
+1 game, {2} moves on average.|لعبة واحدة، بمعدل {2} نقلة.|لعبة وحدة، بمعدل {2} نقلة.`),n={written:{white:"الأبيض",black:"الأسود",pawn:"بيدق",knight:"حصان",bishop:"فيل",rook:"قلعة",queen:"وزير",king:"ملك","a pawn":"بيدقاً","a knight":"حصاناً","a bishop":"فيلاً","a rook":"قلعة","a queen":"وزيراً","a king":"ملكاً","a winning position":"وضع فائز","the better position":"وضع أفضل","a level game":"لعبة متكافئة","the worse position":"وضع أسوأ","a losing position":"وضع خاسر"},iraqi:{white:"الأبيض",black:"الأسود",pawn:"جندي",knight:"حصان",bishop:"فيل",rook:"قلعة",queen:"وزير",king:"ملك","a pawn":"جندي","a knight":"حصان","a bishop":"فيل","a rook":"قلعة","a queen":"وزير","a king":"ملك","a winning position":"موقف فايز","the better position":"موقف أحسن","a level game":"لعبة متعادلة","the worse position":"موقف أضعف","a losing position":"موقف خسران"}},o=a=>`⁦${a}⁩`;function p(a,b,c){for(let{find:d,keys:e,put:f}of a){let a=b.match(d);if(!a)continue;let g={},h=!0;if(e.forEach((b,d)=>{let e=function(a,b,c){let d=n[c],e=b.toLowerCase();switch(a){case"m":case"o":case"q":case"t":return o(b);case"i":return p(l,b,c);case"p":return p(k,b,c);case"n":return`ال${d[e]}`;case"l":return e.split(/, | and /).map(a=>`ال${d[a]}`).join(" و");case"c":case"a":case"s":return d[e];default:return b}}(b,a[d+1],c);void 0===e?h=!1:(g[b]??=[]).push(e)}),h)return f[c].replace(/\{(\w)\}/g,(a,b)=>g[b].length>1?g[b].shift():g[b][0]).replace(/([لب])ـ ال(?=[\u0600-\u06ff])/g,(a,b)=>"ل"===b?"لل":"بال").replace(/([لب])ـ (?=[\u0621-\u064a])/g,"$1")}}let q=[[/^(.+) let the day pass\.$/,"انقضى يوم ⁨$1⁩ بلا نقلة."],[/^, for (\d+) points$/,"، على $1 نقطة"],[/^(\+|-)?(\d+) points, now (\d+)$/,"⁦$1$2⁩ نقطة، ورصيدك $3"],[/^(.+) is looking through the game$/,"⁨$1⁩ يراجع اللعبة"],[/^You and (.+), on the same move$/,"أنت و⁨$1⁩ على النقلة نفسها"],[/^Waiting for (.+) to join$/,"ننتظر انضمام ⁨$1⁩"],[/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/,"فاز ⁨$1⁩ @2"],[/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/,"@1 @2"],[/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/,"@1 @2، بعد $3 نقلة ضد ⁨$4⁩."],[/^(.+) takes the cup$/,"الكأس من نصيب ⁨$1⁩"],[/^Round (\d) of 3$/,"الجولة $1 من 3"],[/^Round (\d)$/,"الجولة $1"],[/^You play (.+)$/,"تلعب ضد ⁨$1⁩"],[/^(.+) is not here\.$/,"⁨$1⁩ ليس هنا."],[/^(\d) of 3 played$/,"لعب $1 من 3"],[/^Move for (.+)$/,"العب بدل ⁨$1⁩"],[/^Rematch, (\d) of 4$/,"إعادة المباراة، $1 من 4"],[/^(.+) is thinking…$/,"⁨$1⁩ يفكر…"],[/^(.+) offers a draw$/,"⁨$1⁩ يعرض التعادل"],[/^(.+) wants a rematch$/,"⁨$1⁩ يريد إعادة المباراة"],[/^(.+) challenges you$/,"⁨$1⁩ يتحداك"],[/^(.+) did not answer\.$/,"لم يرد ⁨$1⁩."],[/^(.+) said not now\.$/,"قال ⁨$1⁩: ليس الآن."],[/^(.+) has been gone for a while\.$/,"غاب ⁨$1⁩ منذ مدة."],[/^Waiting for (.+) to come back\.$/,"ننتظر عودة ⁨$1⁩."],[/^Waiting for (.+)$/,"ننتظر ⁨$1⁩"],[/^Send the link to a friend\. The game starts by itself when they sit down, $/,"أرسل الرابط إلى صديق. تبدأ اللعبة وحدها عندما يجلس، "],[/^Clock of (.+)$/,"ساعة ⁨$1⁩"],[/^Online game against (.+)$/,"لعبة أونلاين ضد ⁨$1⁩"],[/^Won (\d+), lost (\d+), drawn (\d+)$/,"فوز $1، خسارة $2، تعادل $3"],[/^Against (.+)$/,"ضد ⁨@1⁩"],[/^The most is lost on (\w\d)$/,"أكثر الخسارة على المربع ⁦$1⁩"],[/^The one thing to work on: (.+)\.$/,"شيء واحد تعمل عليه: @1."],[/^(\w+) is thinking…$/,"@1 يفكر…"],[/^Game against (\w+)$/,"لعبة ضد @1"],[/^You lasted (\d+) moves? against (\w+)\.$/,"صمدت $1 نقلة أمام @2."],[/^Against 1\. (\S+)$/,"ضد ⁦$1⁩"],[/^Best was (\S+)$/,"الأفضل ⁦$1⁩"],[/^You resigned after (\d+) moves?\.$/,"انسحبت بعد $1 نقلة."],[/^Checkmate after (\d+) moves? against (\w+)\.$/,"كش مات بعد $1 نقلة ضد @2."],[/^By stalemate, after (\d+) moves? against (\w+)\.$/,"بالجمود، بعد $1 نقلة ضد @2."],[/^By repetition, after (\d+) moves? against (\w+)\.$/,"بالتكرار، بعد $1 نقلة ضد @2."],[/^By the fifty-move rule, after (\d+) moves? against (\w+)\.$/,"بقاعدة الخمسين نقلة، بعد $1 نقلة ضد @2."],[/^Not enough pieces to mate, after (\d+) moves? against (\w+)\.$/,"القطع لا تكفي للمات، بعد $1 نقلة ضد @2."],[/^Engine, (\w+)$/,"المحرك، @1"],[/^Your move, (.+)$/,"نقلتك ⁦$1⁩"],[/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+)(\.?)$/,"$1 لعبة للاعب ⁨$2⁩، من ⁦$3⁩ إلى ⁦$4⁩$5"],[/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+), (\d+) could not be read(\.?)$/,"$1 لعبة للاعب ⁨$2⁩، من ⁦$3⁩ إلى ⁦$4⁩، و$5 لم نستطع قراءتها$6"],[/^(\d+) games of ([^,]+?)(\.?)$/,"$1 لعبة للاعب ⁨$2⁩$3"],[/^(\d+) had no result, so they are not in the scores\.$/,"$1 بلا نتيجة، فلم تدخل في الحساب."],[/^Report on (.+)$/,"تقرير عن $1"],[/^Opening theory: (.+)$/,"نقلة افتتاح معروفة: ⁦$1⁩"],[/^Your finest move: (.+)$/,"أجمل نقلاتك: ⁦$1⁩"],[/^Where it slipped: (.+)$/,"هنا انقلبت اللعبة: ⁦$1⁩"],[/^(\d+) of (\d+)$/,"$1 من $2"],[/^(\d+) of (\d+), (.+)$/,"$1 من $2، ⁦$3⁩"],[/^You played (\S+) against (.+)$/,"لعبت ⁦$1⁩ ضد ⁨@2⁩"],[/^None of these games were played by (.+)\.$/,"لم يلعب $1 أياً من هذه الألعاب."]],r=new Map(`${f.trim()}
 ${d.trim()}
-${c.trim()}`.split("\n").map(a=>a.split("|"))),r="en",s="written",t={نقلة:["نقلة واحدة","نقلتين","نقلات"],لعبة:["لعبة واحدة","لعبتان","ألعاب"],لغزاً:["لغز واحد","لغزان","ألغاز"],يوماً:["يوم واحد","يومان","أيام"],غلطة:["غلطة واحدة","غلطتان","غلطات"],نقطة:["نقطة واحدة","نقطتين","نقاط"]},u=a=>a.replace(/(\d+) (نقلة|لعبة|لغزاً|يوماً|غلطة|نقطة)/g,(a,b,c)=>{let[d,e,f]=t[c],g=b%100;return"1"===b?d:"2"===b?e:g>=3&&g<=10?`${b} ${f}`:a});function v(a){if("en"===r||!/[a-z]/i.test(a))return a;let b=a.trim(),c=q.get(b);if(c)return a.replace(b,()=>c);let d=b.match(/\d+(\.\d+)?/g),e=d&&q.get(b.replace(/\d+(\.\d+)?/g,"#"));if(e){let a=0;return u(e.replace(/#/g,()=>d[a++]))}for(let[a,c]of p){let d=b.match(a);if(d)return u(c.replace(/[$@](\d)/g,(a,b)=>("@"===a[0]?q.get(d[b])??d[b]:d[b])??""))}let f=b.endsWith(".")&&function(a,b){let c=a.match(/^Opening theory: (.+)\.$/);if(c)return`نقلة افتتاح معروفة: ${n(c[1])}.`;let d=[];for(let c of a.split(/(?<=\.)(?<!(?:with|Answers) 1\.) (?=[A-Za-z\d])/)){let a=o(l,c,b)??o(k,c.replace(/\.$/,""),b);if(void 0===a)return;d.push(a.endsWith(".")?a:`${a}.`)}return d.join(" ")}(b,s);return f?a.replace(b,()=>u(f)):a}let w=["title","aria-label","placeholder","alt","label"];function x(a){if("en"===r||!a)return a;let b={...a},c=b.children;for(let a of w)"string"==typeof b[a]&&(b[a]=v(b[a]));if("string"==typeof c)b.children=v(c);else if(Array.isArray(c)){let a=[...c];for(let b=0;b<a.length;b++){let c=b,d="";for(;c<a.length&&["string","number"].includes(typeof a[c]);)d+=a[c++];if(c===b)continue;let e=v(d);if(e!==d)for(let d=b;d<c;d++)a[d]=d===b?e:null;else for(let d=b;d<c;d++)"string"==typeof a[d]&&(a[d]=v(a[d]));b=c}b.children=a}return b}a.s(["Z",0,v,"_",0,(a,b="written")=>{r=a,s=b},"j",0,x,"u",0,()=>"ar"===r],2389);let y=b.Fragment;a.s(["j",0,(a,c,d)=>(Array.isArray(c.children)?b.jsxs:b.jsx)(a,x(c),d),"s",0,(a,c,d)=>b.jsx(a,x(c),d),"y",0,y],40447)}]);
+${e.trim()}
+${c.trim()}`.split("\n").map(a=>a.split("|"))),s="en",t="written",u={نقلة:["نقلة واحدة","نقلتين","نقلات"],لعبة:["لعبة واحدة","لعبتان","ألعاب"],لغزاً:["لغز واحد","لغزان","ألغاز"],يوماً:["يوم واحد","يومان","أيام"],غلطة:["غلطة واحدة","غلطتان","غلطات"],نقطة:["نقطة واحدة","نقطتين","نقاط"]},v=a=>a.replace(/(\d+) (نقلة|لعبة|لغزاً|يوماً|غلطة|نقطة)/g,(a,b,c)=>{let[d,e,f]=u[c],g=b%100;return"1"===b?d:"2"===b?e:g>=3&&g<=10?`${b} ${f}`:a});function w(a){if("en"===s||!/[a-z]/i.test(a))return a;let b=a.trim(),c=r.get(b);if(c)return a.replace(b,()=>c);let d=b.match(/\d+(\.\d+)?/g),e=d&&r.get(b.replace(/\d+(\.\d+)?/g,"#"));if(e){let a=0;return v(e.replace(/#/g,()=>d[a++]))}for(let[a,c]of q){let d=b.match(a);if(d)return v(c.replace(/[$@](\d)/g,(a,b)=>("@"===a[0]?r.get(d[b])??d[b]:d[b])??""))}let f=b.endsWith(".")&&function(a,b){let c=a.match(/^Opening theory: (.+)\.$/);if(c)return`نقلة افتتاح معروفة: ${o(c[1])}.`;let d=[];for(let c of a.split(/(?<=\.)(?<!(?:with|Answers) 1\.) (?=[A-Za-z\d])/)){let a=p(m,c,b)??p(l,c.replace(/\.$/,""),b);if(void 0===a)return;d.push(a.endsWith(".")?a:`${a}.`)}return d.join(" ")}(b,t);return f?a.replace(b,()=>v(f)):a}let x=["title","aria-label","placeholder","alt","label"];function y(a){if("en"===s||!a)return a;let b={...a},c=b.children;for(let a of x)"string"==typeof b[a]&&(b[a]=w(b[a]));if("string"==typeof c)b.children=w(c);else if(Array.isArray(c)){let a=[...c];for(let b=0;b<a.length;b++){let c=b,d="";for(;c<a.length&&["string","number"].includes(typeof a[c]);)d+=a[c++];if(c===b)continue;let e=w(d);if(e!==d)for(let d=b;d<c;d++)a[d]=d===b?e:null;else for(let d=b;d<c;d++)"string"==typeof a[d]&&(a[d]=w(a[d]));b=c}b.children=a}return b}a.s(["Z",0,w,"_",0,(a,b="written")=>{s=a,t=b},"j",0,y,"u",0,()=>"ar"===s],2389);let z=b.Fragment;a.s(["j",0,(a,c,d)=>(Array.isArray(c.children)?b.jsxs:b.jsx)(a,y(c),d),"s",0,(a,c,d)=>b.jsx(a,y(c),d),"y",0,z],40447)}]);
