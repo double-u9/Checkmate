@@ -1,8 +1,12 @@
 """Picture in, position out."""
 
 import asyncio
+import os
 
-import cv2
+# A small file can unpack into a huge picture, so opening one is refused above 40 million pixels. OpenCV reads this once, when it is loaded.
+os.environ.setdefault("OPENCV_IO_MAX_IMAGE_PIXELS", str(40_000_000))
+
+import cv2  # noqa: E402
 import numpy as np
 
 from app.config import get_settings
@@ -23,7 +27,10 @@ class CVPipeline:
         return await asyncio.to_thread(self.read, data, turn)
 
     def read(self, data: np.ndarray, turn: str = "w") -> dict:
-        image = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if len(data) else None
+        try:
+            image = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE) if len(data) else None
+        except cv2.error:
+            image = None
         if image is None:
             return {**NOTHING, "problem": "This file is not a picture we can open"}
         gray = image.astype(np.float32) / 255
