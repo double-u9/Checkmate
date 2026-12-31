@@ -301,7 +301,108 @@ Both rooks, a bishop and the queen, all given up.|القلعتان وفيل وا
 A queen sacrifice that opens the king from the inside.|تضحية بالوزير تفتح الملك من الداخل.
 One bishop on h7, then the other on g7.|فيل على h7، ثم الآخر على g7.
 A queen, a double check, and it is over.|وزير، ثم كش مزدوج، وتنتهي اللعبة.
-Thirteen years old, and he leaves his queen hanging.|عمره ثلاث عشرة سنة، ويترك وزيره للأخذ.`;
+Thirteen years old, and he leaves his queen hanging.|عمره ثلاث عشرة سنة، ويترك وزيره للأخذ.
+Train today|تمرّن اليوم
+Train|التمرين
+Puzzle of the day|لغز اليوم
+Seen. A new one comes at midnight.|رأيت الحل. يأتي لغز جديد عند منتصف الليل.
+Solved. A new one comes at midnight.|حللته. يأتي لغز جديد عند منتصف الليل.
+One position, the same for everyone.|موقف واحد، نفسه لكل الناس.
+# day in a row|يوم واحد على التوالي
+# days in a row|# يوماً على التوالي
+day in a row|يوم على التوالي
+days in a row|أيام على التوالي
+Your own mistakes|أخطاؤك أنت
+# waiting for you|# غلطة بانتظارك
+Waiting for you|بانتظارك
+Waiting for you.|بانتظارك.
+Made from the games you review|تُصنع من الألعاب التي تراجعها
+All puzzles|كل الألغاز
+Mates, a race against time, and survival|كش مات، وسباق مع الوقت، ووضع البقاء
+The puzzles did not load|لم تُحمَّل الألغاز
+Check your connection and try again.|تحقق من الاتصال وحاول مرة أخرى.
+Setting up the puzzles…|نجهّز الألغاز…
+Every puzzle here has one right answer, checked by the engine. No account, no limit.|لكل لغز هنا حل واحد تحقق منه المحرك. بلا حساب وبلا حد.
+Done for today.|انتهيت منه اليوم.
+From the games you reviewed|من الألعاب التي راجعتها
+# learned for good.|تعلّمت # منها نهائياً.
+Each one comes back until it stays.|كل واحدة تعود إليك حتى تثبت.
+Race|السباق
+As many as you can in three minutes|أكبر عدد ممكن في ثلاث دقائق
+Your best: #|أفضل نتيجة لك: #
+Survival|البقاء
+Three mistakes and it is over|ثلاث غلطات وتنتهي
+Mate in one|كش مات بنقلة
+Mate in 2|كش مات بنقلتين
+Mate in 3|كش مات بثلاث نقلات
+Mate in one.|كش مات بنقلة واحدة.
+Mate in 2.|كش مات بنقلتين.
+Mate in 3.|كش مات بثلاث نقلات.
+# puzzles|# لغزاً
+# solved|حللت #
+# of # solved|حللت # من #
+The engine found these positions in its own games. They come from no other site.|وجد المحرك هذه المواقف في ألعابه مع نفسه، وليست منقولة من أي موقع.
+Checkmate, puzzle of the day|Checkmate، لغز اليوم
+I needed the answer|احتجت إلى رؤية الحل
+Solved after 1 wrong try|حللته بعد محاولة خاطئة واحدة
+Solved after 2 wrong tries|حللته بعد محاولتين خاطئتين
+Solved after # wrong tries|حللته بعد # محاولات خاطئة
+Solved with a hint|حللته بتلميح
+Solved at first sight|حللته من أول مرة
+Solved|حللته
+Copied. Paste it anywhere.|نُسخ. الصقه أينما تريد.
+This browser did not allow it.|لم يسمح المتصفح بذلك.
+More puzzles|ألغاز أخرى
+Share the result|شارك النتيجة
+Finish|إنهاء
+Every mistake, miss and blunder in your reviewed games becomes a puzzle. It comes back after 1, 3, 7 and 21 days, until it stays with you.|كل Mistake وMiss وBlunder في ألعابك التي راجعتها يصبح لغزاً، ويعود إليك بعد يوم و3 و7 و21 يوماً حتى يثبت في ذهنك.
+Which of these is you?|أي اسم من هذه هو أنت؟
+Coming back later|تعود لاحقاً
+Learned|تعلّمتها
+Practise anyway|تمرّن على أي حال
+Mark your name above. If nothing shows up then, those games had no real mistakes of yours.|حدّد اسمك في الأعلى. إن لم يظهر شيء بعدها، فليس لك أخطاء حقيقية في تلك الألعاب.
+No real mistakes in your reviewed games so far.|لا أخطاء حقيقية في ألعابك المراجَعة حتى الآن.
+Nothing here yet. Play or bring in a game and let it be reviewed. Its mistakes turn up here by themselves.|لا شيء هنا بعد. العب أو أحضر لعبة ودعها تُراجَع، وستظهر أخطاؤها هنا وحدها.
+Play the engine|العب ضد المحرك
+A new best|رقم جديد لك
+# mistake|غلطة واحدة
+# mistakes|# غلطة
+Three minutes. Solve as many as you can. They start easy and get harder.|ثلاث دقائق. حل أكبر عدد تستطيع. تبدأ سهلة ثم تصعب.
+No clock. The first three mistakes end the run.|بلا ساعة. أول ثلاث غلطات تنهي الجولة.
+Again|مرة أخرى
+Score|النتيجة
+# lives left|بقي لك #
+Find the move that wins.|جد النقلة التي تفوز.
+Find a better move than the one you played.|جد نقلة أفضل من التي لعبتها.
+Solved at first sight|حللته من أول مرة
+The answer|الحل
+Look for mate. The move gives check.|ابحث عن كش مات. النقلة تعطي كشاً.
+Look for mate. The move takes something.|ابحث عن كش مات. النقلة تأخذ قطعة.
+Look for mate. It is a quiet move.|ابحث عن كش مات. إنها نقلة هادئة.
+Something can be won. The move gives check.|يمكن أن تكسب شيئاً. النقلة تعطي كشاً.
+Something can be won. The move takes something.|يمكن أن تكسب شيئاً. النقلة تأخذ قطعة.
+Something can be won. It is a quiet move.|يمكن أن تكسب شيئاً. إنها نقلة هادئة.
+The move is mate.|النقلة هي كش مات.
+The move gives check.|النقلة تعطي كشاً.
+The move takes something.|النقلة تأخذ قطعة.
+It is a quiet move.|إنها نقلة هادئة.
+There is something better here.|يوجد هنا شيء أفضل.
+Right. Go on.|صحيح. أكمل.
+The engine is writing down why…|المحرك يكتب السبب…
+One moment.|لحظة.
+Another hint|تلميح آخر
+Show the answer|أظهر الحل
+On the board|على الرقعة
+The whole game|اللعبة كاملة
+Easy|سهل
+Medium|متوسط
+Hard|صعب
+Back to the puzzle|العودة إلى اللغز
+Or solve puzzles|أو حل الألغاز
+The puzzle of the day, your own mistakes, a race|لغز اليوم، وأخطاؤك أنت، وسباق
+Puzzle, White to move|لغز، الدور للأبيض
+Puzzle, Black to move|لغز، الدور للأسود
+`;
 
 /** Lines with a name or a move in them. */
 export const LINES: [RegExp, string][] = [
@@ -323,5 +424,8 @@ export const LINES: [RegExp, string][] = [
   [/^Opening theory: (.+)$/, 'نقلة افتتاح معروفة: \u2066$1\u2069'],
   [/^Your finest move: (.+)$/, 'أجمل نقلاتك: \u2066$1\u2069'],
   [/^Where it slipped: (.+)$/, 'هنا انقلبت اللعبة: \u2066$1\u2069'],
+  [/^(\d+) of (\d+)$/, '$1 من $2'],
+  [/^(\d+) of (\d+), (.+)$/, '$1 من $2، \u2066$3\u2069'],
+  [/^You played (\S+) against (.+)$/, 'لعبت \u2066$1\u2069 ضد \u2068@2\u2069'],
   [/^None of these games were played by (.+)\.$/, 'لم يلعب $1 أياً من هذه الألعاب.'],
 ];

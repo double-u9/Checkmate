@@ -1,4 +1,5 @@
 'use client';
+import { Star } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseBoard } from '@/core/board';
 import type { ReviewedMove, Side } from '@/core/types';
@@ -19,6 +20,10 @@ interface Props {
   rated: ReviewedMove[];
   /** The board on the screen, which the scene takes over. */
   over: () => DOMRect | undefined;
+  /** Another heading than win, loss or draw. */
+  title?: string;
+  /** In the story: the last words of the opponent, the stars, and the way up. */
+  quest?: { says: string; stars: number; onUp?: () => void };
   onReview: () => void;
   onAgain: () => void;
   onClose: () => void;
@@ -28,7 +33,7 @@ const SHOW = ['brilliant', 'great', 'best', 'excellent', 'tricky', 'inaccuracy',
 
 /** The end of a game against the engine. A win sends a shock wave out from the fallen king and throws the enemy
  *  off the board. A loss puts out the lights until only your king is lit. A draw cuts the board in two equal halves. */
-export function Finale({ outcome, how, fen, side, flipped, rated, over, onReview, onAgain, onClose }: Props) {
+export function Finale({ outcome, how, fen, side, flipped, rated, over, title, quest, onReview, onAgain, onClose }: Props) {
   const { theme } = useSettings();
   const [box] = useState(() => { const r = over(); return r ? { left: r.left, top: r.top, width: r.width } : { left: 0, top: 60, width: Math.min(innerWidth, innerHeight) }; });
   const calm = useMemo(() => isCalm(), []);
@@ -63,6 +68,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, onReview
     </div>
   );
 
+  const name = title ?? TITLE[outcome];
   const counts = SHOW.map((r) => [r, rated.filter((m) => m.rating === r).length] as const).filter(([, n]) => n);
   const accuracy = rated.length ? rated.reduce((a, m) => a + m.accuracy, 0) / rated.length : 0;
   const worst = [...rated].sort((a, b) => b.loss - a.loss)[0];
@@ -87,11 +93,13 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, onReview
       {told && (
         <div className="fin-card">
           <div className="fin-king" aria-hidden><Piece code={side === 'w' ? 'K' : 'k'} />{outcome === 'draw' && <Piece code={side === 'w' ? 'k' : 'K'} />}</div>
-          <h2>{(isArabic() ? [tr(TITLE[outcome])] : TITLE[outcome].split('')).map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
+          <h2>{(isArabic() ? [tr(name)] : name.split('')).map((c, i) => <span key={i} style={{ ['--i' as string]: i }}>{c === ' ' ? '\u00a0' : c}</span>)}</h2>
+          {quest && quest.stars > 0 && <p className="fin-stars" aria-label={`${quest.stars} of 3 stars`}>{[1, 2, 3].map((n) => <Star key={n} size={34} data-on={n <= quest.stars || undefined} style={{ ['--i' as string]: n }} aria-hidden />)}</p>}
           <p className="fin-how">{how}</p>
+          {quest && <p className="fin-says">{quest.says}</p>}
           {rated.length > 0 && <div className="fin-stats"><b>{accuracy.toFixed(0)}<small>Your accuracy</small></b>{counts.map(([r, n]) => <span key={r} title={RATING_LABEL[r]}><Badge rating={r} size={26} label />{n}</span>)}</div>}
           {story && <p className="fin-story"><Badge rating={story.rating} size={30} /><span><b>{`${outcome === 'win' ? 'Your finest move' : 'Where it slipped'}: ${story.before.split(' ')[5]}${story.side === 'w' ? '.' : '…'} ${story.san}`}</b>{story.explanation}</span></p>}
-          <div className="fin-row"><button ref={first} className="btn red big" onClick={onReview}>Review this game</button><button className="btn big" onClick={onAgain}>Play again</button></div>
+          <div className="fin-row">{quest?.onUp ? <button ref={first} className="btn red big" onClick={quest.onUp}>Up the stairs</button> : null}<button ref={quest?.onUp ? undefined : first} className={`btn big${quest?.onUp ? '' : ' red'}`} onClick={onReview}>Review this game</button><button className="btn big" onClick={onAgain}>Play again</button></div>
           <button className="link" onClick={onClose}>See the final position</button>
         </div>
       )}

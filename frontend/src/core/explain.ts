@@ -152,6 +152,9 @@ export function explain(i: ExplainInput): string {
   const punish = payoff(move.after, reply, other(move.side), move.captured);
   if (move.san.endsWith('#')) return judged.rating === 'forced' ? 'The only legal move, and it is checkmate.' : 'Checkmate.';
 
+  /** A mate in sight matters more than what the move wins on the way. */
+  const mates = !!best?.mate && best.mate > 0 && best.pv[0] === move.uci;
+
   // The same reason for both moves, or a bare check, would explain nothing.
   const why = bestPay ? `it ${bestPay}` : bestIdea === own || bestIdea === 'it gives check' ? '' : bestIdea;
   const better = bestSan && bestSan !== move.san ? sentence(`${bestSan} was stronger${why ? `: ${why}` : ''}`) : '';
@@ -175,11 +178,12 @@ export function explain(i: ExplainInput): string {
     }
     case 'great': {
       const alt = second ? sanLine(move.before, second.pv)[0]?.san : undefined;
+      const reason = mates ? `it ${bestPay}` : own;
       const altWin = second ? winOf(second) : 50;
-      return `${sentence(`The only move that keeps ${standing(judged.winBefore)}${own ? `: ${own}` : ''}`)}${alt ? ` The next best, ${alt}, ${standing(altWin) === standing(judged.winBefore) ? 'gives much of it away' : `leads to ${standing(altWin)}`}.` : ''}`;
+      return `${sentence(`The only move that keeps ${standing(judged.winBefore)}${reason ? `: ${reason}` : ''}`)}${alt ? ` The next best, ${alt}, ${standing(altWin) === standing(judged.winBefore) ? 'gives much of it away' : `leads to ${standing(altWin)}`}.` : ''}`;
     }
     case 'best':
-      return bestPay && !own.includes('wins') ? sentence(`The strongest move: it ${bestPay}`) : own ? sentence(`The strongest move: ${own}`) : 'The strongest move in the position.';
+      return bestPay && (mates || !own.includes('wins')) ? sentence(`The strongest move: it ${bestPay}`) : own ? sentence(`The strongest move: ${own}`) : 'The strongest move in the position.';
     case 'excellent':
       if (judged.winBefore < 5 && reply?.mate && best?.mate === undefined && bestSan !== move.san) return sentence(`The game was already lost, but ${bestSan} would have lasted longer`);
       return own ? sentence(`Almost as strong as the best move: ${own}`) : 'Almost as strong as the best move.';

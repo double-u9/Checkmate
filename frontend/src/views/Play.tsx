@@ -1,17 +1,18 @@
 'use client';
 import { Chess } from 'chess.js';
-import { Flag, Lightbulb, RotateCcw, Undo2 } from 'lucide-react';
+import { ArrowRight, ArrowUp, Castle, Flag, Lightbulb, RotateCcw, Target, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { choose, says, stars, type Foe } from '@/core/story';
 import type { ReviewedMove, Side } from '@/core/types';
-import { ask, engineMessage } from '@/lib/engine';
+import { ask, engineMessage, JUDGE } from '@/lib/engine';
 import { fromPgn } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { cueFor, play, playRating } from '@/lib/sound';
 import { loadBook } from '@/lib/useReview';
-import { reviewGame, toMoves, type Analyser } from '@/core/review';
+import { reviewGame, toMoves } from '@/core/review';
 import { RATING_LABEL } from '@/ui/art';
-import { Badge } from '@/ui/Badge';
+import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MoveList } from '@/ui/MoveList';
 import { Finale, type Outcome } from './Finale';
@@ -21,8 +22,6 @@ const LEVELS = [
   { name: 'Pawn', skill: 0, ms: 40, slip: 0.45 }, { name: 'Knight', skill: 1, ms: 60, slip: 0.22 }, { name: 'Bishop', skill: 4, ms: 100, slip: 0.08 },
   { name: 'Rook', skill: 9, ms: 200, slip: 0 }, { name: 'Queen', skill: 14, ms: 400, slip: 0 }, { name: 'King', skill: 20, ms: 1200, slip: 0 },
 ];
-/** Rates on the same engine the opponent uses, at full strength. */
-const JUDGE: Analyser = { size: 1, analyse: (fen, opts, signal) => ask(fen, opts, signal) };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function PlayView({ start }: { start?: string }) {
@@ -36,6 +35,8 @@ export function PlayView({ start }: { start?: string }) {
     <div className="setup">
       <h1>Play the engine</h1>
       <p>Then review the game with one tap.</p>
+      {!start && <a className="door" href="#/train"><Target size={22} aria-hidden /><span><b>Or solve puzzles</b><small>The puzzle of the day, your own mistakes, a race</small></span><ArrowRight size={18} aria-hidden /></a>}
+      {!start && <a className="door" href="#/tower"><Castle size={22} aria-hidden /><span><b>Or climb the Red Tower</b><small>A story of ten opponents, each with their own rules</small></span><ArrowRight size={18} aria-hidden /></a>}
       <fieldset><legend>Strength</legend><div className="levels">
         {LEVELS.map((l, i) => <label key={l.name} data-on={level === i || undefined}><input type="radio" name="level" checked={level === i} onChange={() => setLevel(i)} /><b>{i + 1}</b>{l.name}</label>)}
       </div></fieldset>
@@ -49,7 +50,10 @@ export function PlayView({ start }: { start?: string }) {
   );
 }
 
-function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; level: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void }) {
+/** A floor of the tower, when the game belongs to the story. */
+export interface Quest { foe: Foe; onWon: (stars: number) => void; onUp: () => void }
+
+export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest }: { id: string; level?: number; side: Side; fen?: string; onNew: () => void; onAgain: () => void; quest?: Quest }) {
   const [line, setLine] = useKept<string[]>(`match:${id}`, []);
   const g = useMemo(() => { const c = new Chess(from); line.forEach((s) => c.move(s)); return c; }, [from, line]);
   const fen = g.fen();
@@ -57,18 +61,22 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
   const [error, setError] = useState('');
   const [hint, setHint] = useState<{ from: string; to: string } | null>(null);
   const [try_, setTry] = useState(0);
-  const L = LEVELS[level];
+  const foe = quest?.foe, L = foe ?? LEVELS[level];
+  /** Taking back or asking for a hint costs a star in the story. */
+  const [helped, setHelped] = useKept(`match:${id}:helped`, false);
   const { live } = useSettings();
   /** Ratings of your moves, by the moves that led to them, so that taking back keeps them right. */
   const [rated, setRated] = useKept<Record<string, ReviewedMove>>(`match:${id}:rated`, {});
   const known = useRef(rated);
   const history = useMemo(() => ({ moves: toMoves(g), over: g.isGameOver(), turn: g.turn() }), [g]);
-  const over = history.over || resigned;
+  const mineCount = history.moves.filter((m) => m.side === side).length;
+  const lasted = !!foe?.last && mineCount >= foe.last && !g.isCheckmate();
+  const over = history.over || resigned || lasted;
   const mine = history.turn === side;
   const last = history.moves[history.moves.length - 1];
 
   useEffect(() => {
-    if (resigned || mine) return;
+    if (resigned || mine || lasted) return;
     const stop = new AbortController();
     (async () => {
       try {
@@ -85,24 +93,31 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
           await wait(['brilliant', 'blunder'].includes(got.rating) ? 1300 : 750);
         }
         if (stop.signal.aborted || history.over) return;
-        const [r] = await Promise.all([ask(fen, { skill: L.skill, movetime: L.ms, multipv: L.slip ? 4 : 1 }, stop.signal), wait(live ? 150 : 450)]);
+        const [r] = await Promise.all([ask(fen, { skill: L.skill, movetime: L.ms, multipv: foe ? 5 : L.slip ? 4 : 1 }, stop.signal), wait(live ? 150 : 450)]);
         if (stop.signal.aborted) return;
         // The two easiest levels sometimes pick a lesser move, but never walk into mate in one.
         const others = r.lines.filter((l) => l.mate === undefined || l.mate > 0);
-        const move = Math.random() < L.slip && others.length > 1 ? others[1 + Math.floor(Math.random() * (others.length - 1))].pv[0] : r.bestmove;
+        const move = foe ? choose(fen, r.bestmove, r.lines, foe, Math.random) : Math.random() < L.slip && others.length > 1 ? others[1 + Math.floor(Math.random() * (others.length - 1))].pv[0] : r.bestmove;
         const { san } = new Chess(fen).move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] });
         play(cueFor(san)); setLine((l) => [...l, san]);
       } catch (e) { if (!stop.signal.aborted) setError(engineMessage(e)); }
     })();
     return () => stop.abort();
-  }, [fen, history, line, resigned, side, live, mine, L, try_, setLine, setRated]);
+  }, [fen, history, line, resigned, side, live, mine, L, foe, lasted, try_, setLine, setRated]);
 
   // The engine's reply keeps the rating of your last move in view.
   const now = rated[line.join(' ')], yours = now ?? rated[line.slice(0, -1).join(' ')];
   const shown = history.moves.map((m) => { const r = rated[line.slice(0, m.ply).join(' ')]; return r ? { ...r, ply: m.ply } : m; });
 
-  const text = resigned ? 'You resigned' : g.isCheckmate() ? (g.turn() === side ? 'Checkmate. The engine won' : 'Checkmate. You won') : g.isStalemate() ? 'Draw by stalemate' : g.isThreefoldRepetition() ? 'Draw by repetition'
-    : g.isInsufficientMaterial() ? 'Draw, not enough pieces to mate' : g.isDraw() ? 'Draw by the fifty-move rule' : mine ? (g.inCheck() ? 'You are in check' : 'Your move') : 'The engine is thinking…';
+  const text = resigned ? 'You resigned' : lasted ? 'You held out' : g.isCheckmate() ? (g.turn() === side ? foe ? 'Checkmate. You lost' : 'Checkmate. The engine won' : 'Checkmate. You won') : g.isStalemate() ? 'Draw by stalemate' : g.isThreefoldRepetition() ? 'Draw by repetition'
+    : g.isInsufficientMaterial() ? 'Draw, not enough pieces to mate' : g.isDraw() ? 'Draw by the fifty-move rule' : mine ? (g.inCheck() ? 'You are in check' : 'Your move') : foe ? `${foe.name} is thinking…` : 'The engine is thinking…';
+  const outcome: Outcome = resigned ? 'loss' : lasted ? 'win' : g.isCheckmate() ? (g.turn() === side ? 'loss' : 'win') : 'draw';
+  const mineRated = shown.filter((m): m is ReviewedMove => 'rating' in m);
+  const accuracy = mineRated.length ? mineRated.reduce((a, m) => a + m.accuracy, 0) / mineRated.length : undefined;
+  // A draw is not enough for the story, except where lasting was the task.
+  const passed = !!foe && over && (outcome === 'win' || (!!foe.last && outcome === 'draw')), got = passed ? stars(helped, accuracy) : 0;
+  const told = useRef(false), won = quest?.onWon;
+  useEffect(() => { if (passed && !told.current) { told.current = true; won?.(got); } if (!over) told.current = false; }, [passed, over, got, won]);
   // The ending plays once, when the game ends in front of you, and not when you come back to a finished game.
   const stage = useRef<HTMLDivElement>(null);
   const [ending, setEnding] = useState(false);
@@ -114,23 +129,23 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
     const t = setTimeout(() => setEnding(true), g.isCheckmate() ? 1500 : 500);
     return () => { clearTimeout(t); };
   }, [over, g]);
-  const outcome: Outcome = resigned ? 'loss' : g.isCheckmate() ? (g.turn() === side ? 'loss' : 'win') : 'draw';
   const count = Math.ceil(history.moves.length / 2), played = `${count} ${count === 1 ? 'move' : 'moves'}`;
-  const how = resigned ? `You resigned after ${played}.` : g.isCheckmate() ? `Checkmate after ${played} against ${L.name}.` : `${text.replace('Draw by', 'By').replace('Draw, not', 'Not')}, after ${played} against ${L.name}.`;
+  const how = resigned ? `You resigned after ${played}.` : lasted ? `You lasted ${played} against ${L.name}.` : g.isCheckmate() ? `Checkmate after ${played} against ${L.name}.` : `${text.replace('Draw by', 'By').replace('Draw, not', 'Not')}, after ${played} against ${L.name}.`;
 
   const move = (a: string, b: string, promotion?: string) => {
     const { san } = new Chess(fen).move({ from: a, to: b, promotion });
     play(cueFor(san)); setHint(null); setLine((l) => [...l, san]);
   };
-  const undo = () => { setLine((l) => l.slice(0, mine && l.length > 1 ? -2 : -1)); setHint(null); setResigned(false); };
+  const undo = () => { setHelped(true); setLine((l) => l.slice(0, mine && l.length > 1 ? -2 : -1)); setHint(null); setResigned(false); };
   const help = async () => {
+    setHelped(true);
     try { const r = await ask(fen, { movetime: 500 }); setHint({ from: r.bestmove.slice(0, 2), to: r.bestmove.slice(2, 4) }); }
     catch (e) { setError(engineMessage(e)); }
   };
   const review = () => {
     const g = new Chess(from); line.forEach((s) => g.move(s));
-    g.setHeader('White', side === 'w' ? 'You' : `Engine, ${L.name}`); g.setHeader('Black', side === 'b' ? 'You' : `Engine, ${L.name}`);
-    g.setHeader('Date', new Date().toISOString().slice(0, 10).replace(/-/g, '.')); g.setHeader('Event', 'Game against the engine');
+    g.setHeader('White', side === 'w' ? 'You' : foe ? foe.name : `Engine, ${L.name}`); g.setHeader('Black', side === 'b' ? 'You' : foe ? foe.name : `Engine, ${L.name}`);
+    g.setHeader('Date', new Date().toISOString().slice(0, 10).replace(/-/g, '.')); g.setHeader('Event', foe ? 'The Red Tower' : 'Game against the engine');
     if (resigned) g.setHeader('Result', side === 'w' ? '0-1' : '1-0');
     open(fromPgn(g.pgn()));
   };
@@ -139,9 +154,10 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
   return (
     <div className="walk">
       <div className="stage" ref={stage}>
-        <Board fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={`Game against the engine, ${L.name}`} />
+        <Board fen={fen} flipped={side === 'b'} movable={over ? null : mine ? side : null} onMove={move} last={last} badge={now ? { square: now.to, rating: now.rating } : null} arrows={hint ? [{ ...hint, kind: 'best' }] : []} label={foe ? `Game against ${foe.name}` : `Game against the engine, ${L.name}`} />
       </div>
       <div className="side">
+        {foe && <blockquote className="foe" key={`${says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}`}><i aria-hidden><Piece code={side === 'w' ? foe.piece : foe.piece.toUpperCase()} /></i><p><b>{foe.name}</b>{says(foe, history.moves, over ? (passed ? 'win' : 'loss') : undefined)}</p>{foe.last && !over && <small>{Math.min(mineCount, foe.last)}/{foe.last}</small>}</blockquote>}
         <h1 className="status" role="status" data-out={over ? outcome : undefined}>{text}</h1>
         {error && <p className="error" role="alert">{error} <button className="link" onClick={() => { setError(''); setTry((v) => v + 1); }}>Try again</button></p>}
         {live && history.moves.length > 0 && (
@@ -150,16 +166,16 @@ function Match({ id, level, side, fen: from, onNew, onAgain }: { id: string; lev
               : <p>Each move you play is rated here.</p>}
           </section>
         )}
-        {over && <div className="row">{history.moves.length > 0 && <button className="btn red big" onClick={review}>Review this game</button>}<button className="btn" onClick={onAgain}><RotateCcw size={18} />Play again</button></div>}
+        {over && <div className="row">{passed && <button className="btn red big" onClick={quest!.onUp}><ArrowUp size={20} />Up the stairs</button>}{history.moves.length > 0 && <button className={`btn big${passed ? '' : ' red'}`} onClick={review}>Review this game</button>}<button className="btn" onClick={onAgain}><RotateCcw size={18} />Play again</button></div>}
         <div className="row">
           {!over && <button className="btn" onClick={help} disabled={!mine}><Lightbulb size={18} />Hint</button>}
           <button className="btn" onClick={undo} disabled={history.moves.length < (side === 'w' ? 1 : 2) || (!mine && !over)}><Undo2 size={18} />Take back</button>
           {!over && <button className="btn" onClick={() => setResigned(true)} disabled={!history.moves.length}><Flag size={18} />Resign</button>}
-          <button className="btn" onClick={onNew}>New game</button>
+          <button className="btn" onClick={onNew}>{foe ? 'Back to the tower' : 'New game'}</button>
         </div>
         {history.moves.length > 0 && <MoveList moves={shown} ply={history.moves.length} onPick={() => undefined} />}
       </div>
-      {ending && over && <Finale outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={shown.filter((m): m is ReviewedMove => 'rating' in m)} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}
+      {ending && over && <Finale outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={mineRated} title={lasted ? 'You held out' : undefined} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} quest={foe && { says: says(foe, history.moves, passed ? 'win' : 'loss'), stars: got, onUp: passed ? quest!.onUp : undefined }} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}
     </div>
   );
 }

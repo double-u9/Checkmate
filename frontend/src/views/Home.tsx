@@ -11,6 +11,7 @@ import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
 import { Method } from './Method';
 import { Ratings } from './Ratings';
+import { Today } from './Train';
 import { isCalm } from '@/lib/settings';
 
 /** The end of the Opera Game, on a loop: the whole product in four seconds. */
@@ -118,6 +119,7 @@ export function Home() {
           ))}</ul>
         </section>
       )}
+      <Today />
       <Ratings />
       <section className="shelf">
         <h2>No game at hand? Start with a legend</h2>

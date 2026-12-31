@@ -2,6 +2,7 @@
 /** Stockfish in Web Workers. Nothing leaves the device. */
 import { Uci, EngineError, type SearchOptions } from '@/core/uci';
 import { Pool } from '@/core/pool';
+import type { Analyser } from '@/core/review';
 
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 export const ENGINE = 'Stockfish 19 lite';
@@ -41,6 +42,9 @@ export async function ask(fen: string, opts: SearchOptions & { skill?: number },
     throw e;
   }
 }
+
+/** Rates on the engine that is running already, at full strength. */
+export const JUDGE: Analyser = { size: 1, analyse: (fen, opts, signal) => ask(fen, opts, signal) };
 
 export function engineMessage(e: unknown): string {
   return e instanceof EngineError ? e.message : 'The engine could not start. Check your connection and try again.';

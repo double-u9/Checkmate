@@ -18,10 +18,12 @@ import { PlayView } from './Play';
 import { ReviewView } from './Review';
 import { ScanView } from './Scan';
 import { ScoutView } from './Scout';
+import { TowerView } from './Tower';
+import { TrainView } from './Train';
 
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g'] },
-  { to: 'play', label: 'Play', icon: Swords, on: ['play'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
@@ -34,7 +36,7 @@ const place = (view: string) => TABS.findIndex((t) => t.on.includes(view));
 interface Trail { at: Record<string, string>; from?: string; way?: 'left' | 'right' }
 function follow(old: Trail, was: string, now: string): Trail {
   const view = now.split('/')[0], before = was.split('/')[0];
-  const led = ['board', 'play'].includes(view) && (['review', 'g'].includes(before) || (before === 'scan' && now.includes('/')));
+  const led = ['board', 'play'].includes(view) && (['review', 'g'].includes(before) || (['scan', 'train'].includes(before) && now.includes('/')));
   const step = place(view) - place(before);
   return { way: step < 0 ? 'left' : step > 0 ? 'right' : undefined, at: { ...old.at, [tabOf(view)]: now }, from: led ? was : ['board', 'play'].includes(view) ? old.from : undefined };
 }
@@ -96,13 +98,15 @@ export function App() {
         </div>
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
-      {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : 'Back to your review'}</a>}
+      {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : trail.from.startsWith('train') ? 'Back to the puzzle' : 'Back to your review'}</a>}
       <OnlineLayer here={view === 'online'} />
       <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice}`} data-view={view || 'home'}>
         {route === null ? null : shut ? <Closed />
           : view === 'online' ? <OnlineView code={arg || undefined} />
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
+              : view === 'train' ? <TrainView what={arg || undefined} key={arg} />
+              : view === 'tower' ? <TowerView floor={arg || undefined} />
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
                 : view === 'scan' ? <ScanView />
                   : view === 'scout' ? <ScoutView />
