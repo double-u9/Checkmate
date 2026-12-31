@@ -1,4 +1,27 @@
 (globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,40447,2389,a=>{"use strict";var b=a.i(43476);let c=`
+Checkmate|كش مات
+White won|فاز الأبيض
+Black won|فاز الأسود
+Stop|توقف
+As a story|كقصة
+The story of the game|قصة اللعبة
+The story of # against #, shot #|قصة اللعبة
+How it began|كيف بدأت
+The brightest move|ألمع نقلة
+The moment it turned|لحظة التحول
+Their own way|على طريقتهم
+After # moves|بعد # نقلة
+Setting the scene…|يجهّز المشهد…
+Filming, #%. Keep this page open.|يصوّر، #%. ابقِ هذه الصفحة مفتوحة.
+Make a video|اصنع فيديو
+Send the video|أرسل الفيديو
+Save the video|احفظ الفيديو
+This shot as a picture|هذه اللقطة كصورة
+Previous shot|اللقطة السابقة
+Next shot|اللقطة التالية
+Close the story|أغلق القصة
+This browser cannot make videos.|هذا المتصفح لا يستطيع صنع الفيديو.
+The video could not be made in this browser.|تعذّر صنع الفيديو في هذا المتصفح.
 Review|مراجعة
 Play|العب
 Scan|صورة
