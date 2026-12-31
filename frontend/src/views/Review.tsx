@@ -9,6 +9,7 @@ import { winOf } from '@/core/winprob';
 import { ask, engineMessage } from '@/lib/engine';
 import type { Game, Saved } from '@/lib/games';
 import { useKept } from '@/lib/keep';
+import { Together } from './Together';
 import { cueFor, play, playRating } from '@/lib/sound';
 import { NODES, updateSettings, useSettings, type Settings } from '@/lib/settings';
 import { useReview } from '@/lib/useReview';
@@ -89,6 +90,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   const { depth } = useSettings();
   const move: ReviewedMove | undefined = review.moves[ply - 1];
   const top = useRef<HTMLDivElement>(null);
+  const sans = useMemo(() => review.moves.map((m) => m.san), [review.moves]);
 
   const jump = useCallback((to: number, quiet = false) => {
     const p = Math.max(0, Math.min(n, to));
@@ -190,6 +192,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
       </div>
 
       <div className="side">
+        <Together sans={sans} ply={ply} onPly={jump} />
         {tab === 'coach' && (retry && target ? (
               <article className="coach" data-tone={retry.stage === 'right' ? 'win' : undefined} aria-live="polite">
                 <header><RotateCcw size={26} /><div><h2>{retry.stage === 'right' ? 'Found it' : retry.stage === 'wrong' ? 'Not that one' : retry.stage === 'shown' ? 'The better move' : `${target.side === 'w' ? 'White' : 'Black'} to move`}</h2>

@@ -9,6 +9,80 @@ You are the first one here.|أنت أول الحاضرين.
 Open in another tab|مفتوح في تبويب آخر
 Online play runs in one tab at a time.|يعمل اللعب الأونلاين في تبويب واحد فقط.
 Play here instead|العب هنا
+Finding the game|نبحث عن اللعبة
+It shows here as soon as the player who sent the link is online.|تظهر هنا فور دخول اللاعب الذي أرسل الرابط.
+points on the table, just for fun|نقطة على الطاولة، للمتعة فقط
+Points on a game with a friend. You have|نقاط على لعبتك مع صديق. رصيدك
+None|بلا
+# watching|المشاهدون: #
+# points on the table|على الطاولة # نقطة
+Join|انضم
+Review together|راجعا معاً
+Let friends watch|دع أصدقاءك يشاهدون
+Watch my chess game live:|شاهد لعبتي مباشرة:
+Whoever has this link can watch|كل من لديه هذا الرابط يمكنه المشاهدة
+Link for watching|رابط المشاهدة
+You are watching. The players see how many friends look on, and nothing else.|أنت تشاهد. يرى اللاعبان عدد المشاهدين فقط.
+Go alone|أكمل وحدك
+One move a day|نقلة كل يوم
+Play a friend at one move a day|لعبة مع صديق، نقلة كل يوم
+A game at one move a day|لعبة، نقلة كل يوم
+You play White and move first. After that each of you has a day for every move. Nobody has to be here at the same time.|تلعب بالأبيض وتبدأ أنت. بعدها لكل منكما يوم كامل لكل نقلة، ولا يلزم أن تكونا هنا في الوقت نفسه.
+It is your move in a daily game|دورك في لعبة يومية
+It is your move in # daily games|دورك في الألعاب اليومية، وعددها #
+Waiting for a friend|بانتظار صديق
+Finished|انتهت
+Send the link|أرسل الرابط
+Their move|دور الخصم
+Send your friend the link|أرسل الرابط لصديقك
+Your friend|صديقك
+Take it off the list|أزلها من القائمة
+Cancel this game|ألغِ هذه اللعبة
+Back to the hall|ارجع إلى القاعة
+Play it with your own head: no engine and no help from others.|العب بتفكيرك أنت: بلا محرك وبلا مساعدة.
+I challenge you to a game at one move a day. You start:|أتحداك بلعبة شطرنج، نقلة كل يوم. أنت تبدأ:
+It is your move in our game:|دورك في لعبتنا:
+You can close the page. The game waits for your friend.|يمكنك إغلاق الصفحة. اللعبة تنتظر صديقك.
+You have a day for this move.|لديك يوم كامل لهذه النقلة.
+Your move is waiting for them. You can close the page.|نقلتك بانتظار خصمك. يمكنك إغلاق الصفحة.
+Saving the game…|جارٍ حفظ اللعبة…
+Sending your move…|جارٍ إرسال نقلتك…
+Tell them on WhatsApp|أخبره على واتساب
+Two against two|اثنان ضد اثنين
+A cup for four|كأس لأربعة
+Partners take turns on one board|شريكان يتناوبان على رقعة واحدة
+Everyone plays everyone|الكل يلعب ضد الكل
+Come and play chess, two against two:|تعال نلعب شطرنج، اثنان ضد اثنين:
+Come and play in our chess cup for four:|تعال العب معنا كأس الشطرنج لأربعة:
+All four chairs are taken|الكراسي الأربعة محجوزة
+Ask your friends for a new link, or make a room of your own.|اطلب من أصدقائك رابطاً جديداً، أو أنشئ غرفتك.
+One board, two teams. Partners take turns and share a clock, and may not tell each other what to play.|رقعة واحدة وفريقان. الشريكان يتناوبان ولهما ساعة واحدة، ولا يجوز أن يقول أحدهما للآخر ماذا يلعب.
+Everyone plays everyone, three games each. A win is one point, a draw is half.|الكل يلعب ضد الكل، ثلاث ألعاب لكل لاعب. الفوز نقطة والتعادل نصف.
+Free chair|كرسي فارغ
+Looking for the room. Whoever made it must have the page open.|نبحث عن الغرفة. يجب أن تكون الصفحة مفتوحة عند من أنشأها.
+Link to the room|رابط الغرفة
+The same link seats three friends. Tap a free chair to change sides.|الرابط نفسه لثلاثة أصدقاء. اضغط على كرسي فارغ لتغيّر فريقك.
+The same link seats three friends.|الرابط نفسه لثلاثة أصدقاء.
+Start|ابدأ
+Waiting for someone to come back|بانتظار عودة أحدهم
+Everyone is here. Whoever made the room starts it.|الجميع هنا. من أنشأ الغرفة هو من يبدأ.
+Leave the room|غادر الغرفة
+Leave the cup|غادر الكأس
+A shared cup|كأس مشتركة
+The cup is yours|الكأس لك
+Your game is done. The next round starts when the other one ends.|انتهت لعبتك. تبدأ الجولة التالية حين تنتهي اللعبة الأخرى.
+You have White|تلعب بالأبيض
+You have Black|تلعب بالأسود
+I am ready|أنا جاهز
+Take the point|خذ النقطة
+Another cup, same four|كأس أخرى بنفس الأربعة
+Whoever made the room can start another cup.|من أنشأ الغرفة يمكنه بدء كأس أخرى.
+Your friends want you for two against two|أصدقاؤك يريدونك في لعبة اثنين ضد اثنين
+Your friends want you in their cup|أصدقاؤك يريدونك في كأسهم
+Come in|ادخل
+Your friends are in the room. Go back to them|أصدقاؤك في الغرفة. ارجع إليهم
+Both of them have been gone for a while.|غاب الاثنان منذ فترة.
+Back to the cup|ارجع إلى الكأس
 Where to play|مكان اللعب
 Lichess players|لاعبو Lichess
 Clock, minutes + seconds per move|الساعة: دقائق + ثوانٍ لكل نقلة
@@ -115,8 +189,23 @@ Lichess asks for a pause. Try again in a minute.|يطلب Lichess التمهّل
 Lichess did not accept that.|لم يقبل Lichess ذلك.
 `;
 export const LINES_ONLINE: [RegExp, string][] = [
+  [/^(.+) let the day pass\.$/, 'انقضى يوم \u2068$1\u2069 بلا نقلة.'],
+  [/^, for (\d+) points$/, '، على $1 نقطة'],
+  [/^(\+|-)?(\d+) points, now (\d+)$/, '\u2066$1$2\u2069 نقطة، ورصيدك $3'],
+  [/^(.+) is looking through the game$/, '\u2068$1\u2069 يراجع اللعبة'],
+  [/^You and (.+), on the same move$/, 'أنت و\u2068$1\u2069 على النقلة نفسها'],
+  [/^Waiting for (.+) to join$/, 'ننتظر انضمام \u2068$1\u2069'],
+  [/^(?!You )(.+) won (by checkmate|by resignation|on time|the other player left)$/, 'فاز \u2068$1\u2069 @2'],
   [/^(You won|You lost|A draw) (by checkmate|by stalemate|by repetition|not enough pieces to mate|by the fifty-move rule|by resignation|on time|by agreement|the other player left)$/, '@1 @2'],
   [/^(You won|You lost|A draw) (.+), after (\d+) moves? against (.+)\.$/, '@1 @2، بعد $3 نقلة ضد \u2068$4\u2069.'],
+  [/^(.+) takes the cup$/, 'الكأس من نصيب \u2068$1\u2069'],
+  [/^Round (\d) of 3$/, 'الجولة $1 من 3'],
+  [/^Round (\d)$/, 'الجولة $1'],
+  [/^You play (.+)$/, 'تلعب ضد \u2068$1\u2069'],
+  [/^(.+) is not here\.$/, '\u2068$1\u2069 ليس هنا.'],
+  [/^(\d) of 3 played$/, 'لعب $1 من 3'],
+  [/^Move for (.+)$/, 'العب بدل \u2068$1\u2069'],
+  [/^Rematch, (\d) of 4$/, 'إعادة المباراة، $1 من 4'],
   [/^(.+) is thinking…$/, '\u2068$1\u2069 يفكر…'],
   [/^(.+) offers a draw$/, '\u2068$1\u2069 يعرض التعادل'],
   [/^(.+) wants a rematch$/, '\u2068$1\u2069 يريد إعادة المباراة'],

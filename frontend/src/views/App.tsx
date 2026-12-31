@@ -13,7 +13,7 @@ import { Dock } from '@/ui/Dock';
 import { BoardView } from './BoardView';
 import { Home } from './Home';
 import { useOnline, wakeUp } from '@/lib/online/online';
-import { Closed, OnlineLayer, OnlineView } from './Online';
+import { Closed, OnlineLayer, OnlineView, WatchView } from './Online';
 import { PlayView } from './Play';
 import { ReviewView } from './Review';
 import { ScanView } from './Scan';
@@ -24,7 +24,7 @@ import { TrainView } from './Train';
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g'] },
   { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower'] },
-  { to: 'online', label: 'Online', icon: Globe, on: ['online'] },
+  { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
@@ -70,7 +70,7 @@ export function App() {
   if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
   useEffect(() => { if (seen !== null) keep('trail', trail); }, [trail, seen]);
   const job = useJob();
-  const { table } = useOnline(), shut = !!table && !table.over && view !== 'online' && view !== '';
+  const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '';
   useEffect(wakeUp, []);
   const install = useInstall();
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? open('', arg) : null), [view, arg]);
@@ -99,10 +99,11 @@ export function App() {
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : trail.from.startsWith('train') ? 'Back to the puzzle' : 'Back to your review'}</a>}
-      <OnlineLayer here={view === 'online'} />
+      <OnlineLayer here={view === 'online' || view === 'watch'} />
       <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice}`} data-view={view || 'home'}>
         {route === null ? null : shut ? <Closed />
           : view === 'online' ? <OnlineView code={arg || undefined} />
+          : view === 'watch' ? <WatchView code={arg} />
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
               : view === 'train' ? <TrainView what={arg || undefined} key={arg} />

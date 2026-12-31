@@ -1,12 +1,16 @@
 'use client';
-import { Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
+import { CalendarDays, Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { tr } from '@/i18n';
 import { go } from '@/lib/route';
 import { search, signIn, type Found } from '@/lib/online/lichess';
-import { ask, cancel, enter, invite, join, lichessAsk, lichessOff, linkOf, rename, reply, settleName, startLichessSeek, startSeek, stopSeek, TIMES, unask, useOnline, type Person } from '@/lib/online/online';
+import { ask, cancel, enter, inviteDaily, isDaily, openDaily, leaveTable, seat, STAKES, stakeIn, watchGame, invite, join, joinGang, gangIn, makeGang, lichessAsk, lichessOff, linkOf, rename, reply, settleName, startLichessSeek, startSeek, stopSeek, TIMES, unask, useOnline, type Person } from '@/lib/online/online';
 import { useKept } from '@/lib/keep';
+import { replay } from '@/lib/online/duel';
+import { showClock, type Table } from '@/lib/online/table';
+import { MiniBoard } from './MiniBoard';
 import { Piece } from '@/ui/Badge';
+import { CupView, Lounge } from './Gang';
 import { LiveTable } from './LiveTable';
 import '@/app/online.css';
 
@@ -35,15 +39,15 @@ const NameField = () => {
   return <label className="name-field"><span>Your name at the table</span><input value={name} maxLength={18} dir="auto" autoComplete="nickname" onChange={(e) => rename(e.target.value)} onBlur={settleName} /></label>;
 };
 
-function Invite({ code, tc }: { code: string; tc: string }) {
+function Invite({ code, tc, stake }: { code: string; tc: string; stake: number }) {
   const [done, setDone] = useState(false);
-  const link = linkOf(code), text = `${tr('I challenge you to a game of chess. Tap to sit down:')} ${link}`;
+  const link = linkOf(code, stake), text = `${tr('I challenge you to a game of chess. Tap to sit down:')} ${link}`;
   const copy = async () => { try { await navigator.clipboard.writeText(link); setDone(true); setTimeout(() => setDone(false), 2000); } catch { /* the link can still be selected */ } };
   return (
     <section className="duel-card waiting" aria-live="polite">
       <div className="chairs" aria-hidden><span><Piece code="K" /></span><i /><span className="empty"><Piece code="k" /></span></div>
       <h1>The other seat is waiting</h1>
-      <p>Send the link to a friend. The game starts by itself when they sit down, <bdi>{tc}</bdi>.</p>
+      <p>Send the link to a friend. The game starts by itself when they sit down, <bdi>{tc}</bdi>.</p>{stake > 0 && <Pot n={stake} />}
       <a className="btn red big" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer"><Send size={20} />Send on WhatsApp</a>
       <div className="row"><button className="btn" onClick={copy}>{done ? <Check size={18} /> : <Copy size={18} />}{done ? 'Copied' : 'Copy the link'}</button>
         {typeof navigator !== 'undefined' && 'share' in navigator && <button className="btn" onClick={() => void navigator.share({ text }).catch(() => undefined)}><Share2 size={18} />Share</button>}</div>
@@ -54,20 +58,23 @@ function Invite({ code, tc }: { code: string; tc: string }) {
   );
 }
 function Join({ code }: { code: string }) {
-  const { joining, note, up } = useOnline();
+  const { joining, note, up } = useOnline(), stake = stakeIn(code), day = isDaily(code), four = gangIn(code);
   const [late, setLate] = useState(false);
   useEffect(() => { if (!joining) return; const t = setTimeout(() => setLate(true), 15_000); return () => clearTimeout(t); }, [joining]);
   return (
     <section className="duel-card waiting" aria-live="polite">
       <div className="chairs" data-both={!!joining || undefined} aria-hidden><span><Piece code="K" /></span><i /><span className={joining ? '' : 'empty'}><Piece code="k" /></span></div>
-      <h1>{joining ? 'Sitting down…' : 'A friend challenges you'}</h1>
+      <h1>{joining ? 'Sitting down…' : day ? 'A game at one move a day' : four === '2v2' ? 'Your friends want you for two against two' : four ? 'Your friends want you in their cup' : 'A friend challenges you'}</h1>
+      {day && <p>You play White and move first. After that each of you has a day for every move. Nobody has to be here at the same time.</p>}
       {note && <p className="error" role="alert">{note}</p>}
-      {!joining && <><NameField /><button className="btn red big" onClick={() => { settleName(); join(code); }}><Swords size={20} />Sit down and play</button><p className="dim">No account needed. Moves travel locked, and your friend never sees your internet address.</p></>}
+      {stake > 0 && <Pot n={stake} />}
+      {!joining && <><NameField /><button className="btn red big" onClick={() => { settleName(); if (four) joinGang(code); else join(code); }}><Swords size={20} />{four ? 'Come in' : 'Sit down and play'}</button><p className="dim">No account needed. Moves travel locked, and your friend never sees your internet address.</p></>}
       {joining && <p>{!up ? 'Connecting…' : late ? 'No answer yet. Your friend must have the page open.' : 'Waiting for your friend.'}</p>}
       <button className="link" onClick={() => { cancel(); go('online'); }}>Not now</button>
     </section>
   );
 }
+const Pot = ({ n }: { n: number }) => <p className="pot"><b>{n}</b><span>points on the table, just for fun</span></p>;
 function Radius({ since, text, onStop }: { since: number; text: string; onStop: () => void }) {
   const [now, setNow] = useState(since);
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
@@ -75,33 +82,46 @@ function Radius({ since, text, onStop }: { since: number; text: string; onStop: 
   return <div className="seeking" role="status"><i aria-hidden /><b>{text}</b><time dir="ltr">{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</time><button className="btn" onClick={onStop}>Stop</button></div>;
 }
 
+export function WatchView({ code }: { code: string }) {
+  const o = useOnline();
+  useEffect(() => { enter(); if (!o.table || o.table.watching) watchGame(code); }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (seat()?.table().watching) leaveTable(); }, []);
+  if (o.elsewhere) return <Elsewhere />;
+  if (o.table && !o.table.watching) return <Closed />;
+  if (o.table) return <LiveTable key={o.table.key} t={o.table} />;
+  return <section className="duel-card waiting" aria-live="polite"><div className="chairs" aria-hidden><span className="empty"><Piece code="K" /></span><i /><span className="empty"><Piece code="k" /></span></div><h1>Finding the game</h1><p>{o.up ? 'It shows here as soon as the player who sent the link is online.' : 'Connecting…'}</p></section>;
+}
+const Elsewhere = () => <div className="notice"><h1>Open in another tab</h1><p>Online play runs in one tab at a time.</p><button className="btn red" onClick={() => enter(true)}>Play here instead</button></div>;
+
 export function OnlineView({ code }: { code?: string }) {
   const o = useOnline();
   const [tc, setTc] = useKept('online:tc', '5+0');
+  const [stake, setStake] = useKept('online:stake', 0);
   const [where, setWhere] = useKept<'here' | 'lichess'>('online:where', 'here');
   useEffect(() => { enter(); }, []);
-  if (o.elsewhere) return <div className="notice"><h1>Open in another tab</h1><p>Online play runs in one tab at a time.</p><button className="btn red" onClick={() => enter(true)}>Play here instead</button></div>;
-  if (o.table) return <LiveTable key={o.table.key} t={o.table} />;
+  if (o.elsewhere) return <Elsewhere />;
+  if (o.table && !o.table.watching) return <LiveTable key={o.table.key} t={o.table} />;
+  if (o.gang) return o.gang.go && !o.gang.full && o.gang.kind === 'cup' ? <CupView g={o.gang} /> : <Lounge g={o.gang} />;
   if (o.invite) return <Invite {...o.invite} />;
   if (code || o.joining) return <Join code={code ?? o.joining!.code} />;
   return (
     <div className="online">
       <header className="online-head"><h1>Play people</h1>
         <p role="status" title={`${o.round}/${o.up}`}>{!o.up ? 'Connecting…' : o.people.length === 0 ? 'You are the first one here.' : `${o.people.length} ${o.people.length === 1 ? 'player is' : 'players are'} here now`}</p></header>
-      <Hall people={o.people} searching={!!o.seek || o.lichess.busy} onPick={(p) => !p.busy && !o.out && ask(p, tc)} />
+      <Hall people={o.people} searching={!!o.seek || o.lichess.busy} onPick={(p) => !p.busy && !o.out && ask(p, tc, false, stake)} />
       <div className="online-body">
         <fieldset className="pick where"><legend className="sr">Where to play</legend><div>
           {([['here', 'Checkmate'], ['lichess', 'Lichess players']] as const).map(([v, n]) => <label key={v}><input type="radio" name="where" checked={where === v} onChange={() => { stopSeek(); setWhere(v); }} /><span>{n}</span></label>)}
         </div></fieldset>
         {o.note && <p className="error" role="alert">{o.note}</p>}
         {o.out ? <div className="seeking" role="status"><i aria-hidden /><b>{o.seek ? 'Found someone…' : `Waiting for ${o.out.name}`}</b><button className="btn" onClick={unask}>Take it back</button></div>
-          : where === 'here' ? <Here tc={tc} setTc={setTc} /> : <Lichess tc={tc} setTc={setTc} />}
+          : where === 'here' ? <Here tc={tc} setTc={setTc} stake={stake > o.purse ? 0 : stake} setStake={setStake} /> : <Lichess tc={tc} setTc={setTc} />}
       </div>
     </div>
   );
 }
 
-function Here({ tc, setTc }: { tc: string; setTc: (v: string) => void }) {
+function Here({ tc, setTc, stake, setStake }: { tc: string; setTc: (v: string) => void; stake: number; setStake: (n: number) => void }) {
   const o = useOnline();
   const [find, setFind] = useState(''), [link, setLink] = useState('');
   const known = o.people.map((p) => p.id), away = Object.entries(o.foes).filter(([id]) => !known.includes(id)).sort((a, b) => b[1].at - a[1].at);
@@ -112,12 +132,15 @@ function Here({ tc, setTc }: { tc: string; setTc: (v: string) => void }) {
   return (
     <>
       <Times value={tc} onChange={setTc} />
-      <div className="go-row"><button className="btn red big" onClick={() => startSeek(tc)}><Radar size={20} />Find an opponent</button><button className="btn big" onClick={() => invite(tc)}><Link2 size={20} />Challenge a friend</button></div>
+      <Days />
+      <div className="go-row"><button className="btn red big" onClick={() => startSeek(tc)}><Radar size={20} />Find an opponent</button><button className="btn big" onClick={() => invite(tc, stake)}><Link2 size={20} />Challenge a friend</button><button className="btn day-btn" onClick={inviteDaily}><CalendarDays size={18} />Play a friend at one move a day</button></div>
+      <div className="gang-row"><button onClick={() => { settleName(); makeGang('2v2', tc); }}><span aria-hidden><Piece code="K" /><Piece code="Q" /><i /><Piece code="k" /><Piece code="q" /></span><b>Two against two</b><small>Partners take turns on one board</small></button><button onClick={() => { settleName(); makeGang('cup', tc); }}><span aria-hidden><Piece code="N" /><Piece code="b" /><Piece code="R" /><Piece code="q" /></span><b>A cup for four</b><small>Everyone plays everyone</small></button></div>
+      <fieldset className="times stakes"><legend>Points on a game with a friend. You have <bdi>{o.purse}</bdi></legend><div>{STAKES.map((n) => <label key={n} data-off={n > o.purse || undefined}><input type="radio" name="stake" checked={stake === n} disabled={n > o.purse} onChange={() => setStake(n)} /><span>{n || 'None'}</span></label>)}</div></fieldset>
       <NameField />
       <section className="here"><h2>Who is here</h2>
         {(o.people.length > 5 || away.length > 5 || find) && <label className="find"><Search size={18} aria-hidden /><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a player" aria-label="Find a player" /></label>}
         <ul>
-          {list.map((p) => <li key={p.id}><span className="who"><b dir="auto">{p.name}</b><small dir="ltr">#{p.id.slice(0, 4)}</small></span>{score(p.id)}{p.tc && <small className="wants" dir="ltr">{p.tc}</small>}<button className="btn" disabled={p.busy} onClick={() => ask(p, p.tc ?? tc)}>{p.busy ? 'Playing' : 'Challenge'}</button></li>)}
+          {list.map((p) => <li key={p.id}><span className="who"><b dir="auto">{p.name}</b><small dir="ltr">#{p.id.slice(0, 4)}</small></span>{score(p.id)}{p.tc && <small className="wants" dir="ltr">{p.tc}</small>}<button className="btn" disabled={p.busy} onClick={() => ask(p, p.tc ?? tc, false, stake)}>{p.busy ? 'Playing' : 'Challenge'}</button></li>)}
           {gone.map(([id, f]) => <li key={id} data-gone><span className="who"><b dir="auto">{f.name}</b><small>Not here now</small></span>{score(id)}</li>)}
         </ul>
         {!list.length && !gone.length && <p className="dim">{find ? 'No player with that name is here now.' : 'Nobody else is here right now. Send a friend a link, or try Lichess players.'}</p>}
@@ -159,13 +182,23 @@ function Lichess({ tc, setTc }: { tc: string; setTc: (v: string) => void }) {
   );
 }
 
+const yours = (t: Table) => !t.over && !t.waiting && (t.line.length % 2 ? 'b' : 'w') === t.me;
+function Days() {
+  const { daily } = useOnline(); const [now] = useState(() => Date.now());
+  if (!daily.length) return null;
+  const rank = (t: Table) => (yours(t) ? 0 : t.over ? 2 : 1);
+  return <section className="days"><h2>One move a day</h2><ul>{[...daily].sort((a, b) => rank(a) - rank(b)).map((t) => { const foe = t.names[t.me === 'w' ? 'b' : 'w'].name, left = t.since ? t.since + t.base * 1000 - now : 0; return <li key={t.key}><button data-mine={yours(t) || undefined} onClick={() => openDaily(t.code!)}><MiniBoard fen={replay(t.line).fen()} flipped={t.me === 'b'} /><b dir="auto">{t.waiting ? 'Waiting for a friend' : foe}</b><small>{t.over ? 'Finished' : t.waiting ? 'Send the link' : yours(t) ? 'Your move' : 'Their move'}{t.since && !t.over ? <bdi> {showClock(Math.max(0, left))}</bdi> : null}</small></button></li>; })}</ul></section>;
+}
+
 /** Shown over every section: a challenge that arrives, and the way back to a running game. */
 export function OnlineLayer({ here }: { here: boolean }) {
-  const o = useOnline(), i = o.inbox, on = !!o.table && !o.table.over;
+  const o = useOnline(), i = o.inbox, on = !!o.table && !o.table.over && !o.table.watching && !o.table.daily, turns = o.daily.filter((t) => yours(t)).length;
   return (
     <>
       {on && !here && <a className="working-on" style={{ ['--done' as string]: 1 }} href="#/online">Your online game is running. Back to the table</a>}
-      {i && !on && <div className="dare" role="alertdialog" aria-label="A challenge"><span aria-hidden><Piece code="n" /></span><div><b>{`${i.from.name} challenges you`}</b><small dir="ltr">{i.tc}</small></div><button className="btn red" onClick={() => { reply(true); go('online'); }}>Accept</button><button className="btn" onClick={() => reply(false)}>Decline</button></div>}
+      {!on && !here && o.gang && !o.gang.full && <a className="working-on" style={{ ['--done' as string]: 1 }} href="#/online">Your friends are in the room. Go back to them</a>}
+      {!on && !here && !o.gang && turns > 0 && <a className="working-on" style={{ ['--done' as string]: 1 }} href="#/online">{turns === 1 ? 'It is your move in a daily game' : `It is your move in ${turns} daily games`}</a>}
+      {i && !on && <div className="dare" role="alertdialog" aria-label="A challenge"><span aria-hidden><Piece code="n" /></span><div><b>{`${i.from.name} challenges you`}</b><small><bdi>{i.tc}</bdi>{i.stake > 0 && <span>{`, for ${i.stake} points`}</span>}</small></div><button className="btn red" onClick={() => { reply(true); go('online'); }}>Accept</button><button className="btn" onClick={() => reply(false)}>Decline</button></div>}
     </>
   );
 }

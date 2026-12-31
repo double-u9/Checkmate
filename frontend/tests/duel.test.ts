@@ -54,3 +54,17 @@ test('a player who leaves can be claimed against only after a while', () => {
   net.up = false; net.pass(50_000); b.claim(); assert.deepEqual(b.s.over, { won: 'b', by: 'left' });
   net.up = true; b.send(); net.pass(5_000); assert.deepEqual(a.s.over, b.s.over);
 });
+
+test('one move a day: a whole day for each move, and only the waiting side may claim', () => {
+  let now = 1_000_000; const clock = () => now; const box: Record<string, Snap[]> = { a: [], b: [] };
+  const terms = { base: 86_400, inc: 0, first: 'w' as const, daily: true };
+  const a = new Duel({ terms, seat: 'w', name: 'a', now: clock, out: (s) => box.a.push(s) }), b = new Duel({ terms, seat: 'b', name: 'b', now: clock, out: (s) => box.b.push(s) });
+  assert.ok(a.move('e2e4')); now += 5 * 86_400_000; b.take(box.a.at(-1)!);
+  assert.ok(b.move('e7e5')); now += 20 * 3_600_000; a.take(box.b.at(-1)!);
+  assert.equal(Math.round(a.left('w') / 3_600_000), 4);
+  a.claim(); b.claim(); assert.equal(a.s.over, null); assert.equal(b.s.over, null);
+  assert.ok(a.move('g1f3')); b.take(box.a.at(-1)!); assert.equal(Math.round(b.left('b') / 3_600_000), 24);
+  now += 25 * 3_600_000; b.claim(); assert.equal(b.s.over, null);
+  a.claim(); assert.deepEqual(a.s.over, { won: 'w', by: 'time' });
+  b.take(box.a.at(-1)!); assert.deepEqual(b.s.over, { won: 'w', by: 'time' });
+});
