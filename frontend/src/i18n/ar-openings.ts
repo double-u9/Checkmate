@@ -136,8 +136,26 @@ Against the London|ضد نظام لندن
 The main line|الخط الرئيسي
 The quiet e#|الهادئ \u2066e#\u2069
 The Catalan|الكتالاني
+Opponent|الخصم
+The engine|المحرك
+Your twin|نسختك
+Twin|نسختك
+Your twin plays the way you do.|نسختك تلعب بأسلوبك أنت.
+It learned from # games of yours: it repeats your own moves, and elsewhere it plays by your habits and slips as often as you do.|تعلمت من ألعابك (#): تعيد نقلاتك نفسها، وفي المواضع الجديدة تلعب على عاداتك وتخطئ بقدر ما تخطئ.
+Your twin plays the way you do. It needs three games of yours: play them here, or bring them in and say which name is yours in “My chess”.|نسختك تلعب بأسلوبك أنت. تحتاج إلى ثلاث ألعاب لك: العبها هنا، أو أحضر ألعابك وحدد اسمك في «شطرنجي».
+Fog of war|ضباب الحرب
+You see only your own pieces and the squares they reach, and any piece that gives you check. The rules stay the same. The opponent sees the whole board.|ترى قطعك والمربعات التي تصل إليها فقط، وأي قطعة تعطيك كش. القواعد نفسها لا تتغير. أما الخصم فيرى الرقعة كلها.
+Your twin is thinking…|نسختك تفكر…
+Checkmate. Your twin won|كش مات. فازت نسختك
+You never had this position. It plays what you would like here.|لم يمر عليك هذا الموضع. تلعب ما يشبه ذوقك.
+Your own move, from a game of yours|نقلتك أنت، من لعبة لك
+What you do not see is in the fog. The moves are shown when the game ends.|ما لا تراه يغطيه الضباب. تظهر النقلات عند انتهاء اللعبة.
+In the fog|في الضباب
+Against your twin|ضد نسختك
 `;
 export const LINES_OPENINGS: [RegExp, string][] = [
+  [/^Your own move, from your game against (.+)$/, 'نقلتك أنت، من لعبتك ضد \u2068@1\u2069'],
+  [/^([a-h][1-8]), in the fog(, can move here)?$/, '\u2066$1\u2069، في الضباب'],
   [/^From (\d+) games of yours: (\d+) of every 100 moves take or give check, and a game lasts (\d+) moves\.$/, 'من ألعابك ($1): $2 من كل 100 نقلة أخذ أو كش، وتمتد اللعبة نحو $3 نقلة.'],
   [/^Move (\d+): you played (\S+), the line has (\S+)\.$/, 'النقلة رقم $1: لعبت \u2066$2\u2069 وفي الخط \u2066$3\u2069.'],
   [/^(\S+) belongs to another line of yours\. Here it goes on with (\S+)\.$/, '\u2066$1\u2069 من خط آخر من خطوطك. هنا التكملة هي \u2066$2\u2069.'],

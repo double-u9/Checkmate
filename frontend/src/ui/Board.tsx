@@ -27,6 +27,8 @@ interface Props {
   camera?: boolean;
   /** Everything at a fifth of the speed. */
   slow?: boolean;
+  /** In the fog, the only squares that are shown. */
+  sight?: Set<string>;
   children?: React.ReactNode;
 }
 
@@ -68,7 +70,7 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, children }: Props) {
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, children }: Props) {
   const { theme, coords, mood: feels } = useSettings();
   const root = useRef<HTMLDivElement>(null);
   const [men, setMen] = useState<Man[]>(() => follow([], fen));
@@ -105,7 +107,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     return new Map(game.moves({ square: picked as Square, verbose: true }).map((m) => [m.to as string, !!m.captured]));
   }, [picked, game]);
   const mated = !onSquare && !!last && !!game?.isCheckmate();
-  const checked = game?.inCheck() ? Object.keys(pieces).find((s) => pieces[s] === (turn === 'w' ? 'K' : 'k')) : undefined;
+  const see = (sq: string) => !sight || sight.has(sq);
+  const inCheck = game?.inCheck() ? Object.keys(pieces).find((s) => pieces[s] === (turn === 'w' ? 'K' : 'k')) : undefined, checked = inCheck && see(inCheck) ? inCheck : undefined;
 
   const at = (sq: string) => {
     const f = FILES.indexOf(sq[0]), r = 8 - Number(sq[1]);
@@ -241,7 +244,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
           {cols.map((f, x) => {
             const sq = f + r;
             const cls = ['sq', (FILES.indexOf(f) + r) % 2 ? 'dark' : 'light'];
-            if (last && (last.from === sq || last.to === sq)) cls.push('last');
+            if (last && (last.from === sq || last.to === sq) && see(sq)) cls.push('last');
+            if (!see(sq)) cls.push('fogged');
             if (picked === sq) cls.push('picked');
             if (checked === sq) cls.push('checked');
             if (drag?.over === sq && targets.has(sq)) cls.push('over');
@@ -255,7 +259,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
             );
             return interactive ? (
               <button key={sq} type="button" role="gridcell" data-sq={sq} className={cls.join(' ')} tabIndex={focus === sq ? 0 : -1}
-                aria-label={describeSquare(sq, pieces[sq]) + (targets.has(sq) ? ', can move here' : '')} aria-selected={picked === sq}
+                aria-label={(see(sq) ? describeSquare(sq, pieces[sq]) : `${sq}, in the fog`) + (targets.has(sq) ? ', can move here' : '')} aria-selected={picked === sq}
                 onFocus={() => setFocus(sq)}>
                 {inner}
               </button>
@@ -265,8 +269,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
       ))}
 
       {mood !== undefined && feels && <Mood share={flipped ? 100 - mood : mood} />}
-      {beat > 0 && last && last.from !== last.to && pieces[last.to] && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...spot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
-      {beat > 0 && last && last.from !== last.to && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
+      {beat > 0 && last && last.from !== last.to && pieces[last.to] && see(last.from) && see(last.to) && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...spot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
+      {beat > 0 && last && last.from !== last.to && see(last.from) && see(last.to) && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
       {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={spot(checked)} aria-hidden />}
       <div className="men" aria-hidden>
         {taken && (() => { const { x, y } = at(taken.sq); return (
@@ -274,7 +278,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
             <Piece code={taken.code} /><Piece code={taken.code} /><i />
           </div>
         ); })()}
-        {men.map((m, i) => {
+        {men.filter((m) => see(m.sq)).map((m, i) => {
           const { x, y } = at(m.sq);
           return (
             <div key={m.id} data-man={m.sq} data-code={m.code} className={`man${drag?.sq === m.sq ? ' held' : ''}${mated && m.sq === checked ? ' mated' : ''}`} style={{ ['--i' as string]: i, transform: `translate(${x * 100}%, ${y * 100}%)` }}>

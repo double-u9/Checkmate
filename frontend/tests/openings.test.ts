@@ -31,3 +31,9 @@ test('a game that leaves the line by your move is found, and by theirs is not', 
   assert.equal(strayed(it, 'd4 d5'.split(' '), 'w'), null);
   assert.ok(alsoGood(it, it.lines[0].moves, 8, 'd4')); assert.ok(!alsoGood(it, it.lines[0].moves, 8, 'a3'));
 });
+test('the words around the twin and the fog have their Arabic', () => {
+  setLang('ar');
+  for (const s of ['Your twin plays the way you do.', 'It learned from 12 games of yours: it repeats your own moves, and elsewhere it plays by your habits and slips as often as you do.', 'Your own move, from your game against Ann3', 'e5, in the fog', 'Checkmate after 20 moves against Twin.', 'You never had this position. It plays what you would like here.', 'Lines to repeat: 3', 'Move 4: you played Ng5, the line has c3.', 'From 9 games of yours: 23 of every 100 moves take or give check, and a game lasts 41 moves.', 'Comes back in 3 days', '2 moves did not come by itself, so it returns tomorrow.', 'Game against Twin'])
+    assert.ok(!/[a-z]/i.test(tr(s).replace(/[\u2066\u2068][^\u2069]*\u2069/g, '')), `${s} -> ${tr(s)}`);
+  setLang('en');
+});
