@@ -24,6 +24,8 @@ export interface Progress {
   tally: { day: number; n: number };
   /** Opening lines of your own making. */
   own?: { side: Side; name: string; moves: string[] }[];
+  /** Lessons done, with their stars. */
+  lessons?: Record<string, number>;
   /** Floors of the tower won, with their stars. */
   tower: Record<string, number>;
 }

@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, Camera, FileUp, Search, Trash2 } from 'lucide-react';
+import { ArrowRight, Camera, FileUp, Search, Trash2, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
@@ -124,6 +124,7 @@ export function Home() {
         </section>
       )}
       <Today />
+      <section className="shelf"><a className="door" href="#/learn"><GraduationCap size={22} aria-hidden /><span><b>New to chess?</b><small>Learn it by playing, from the first piece to the first mate</small></span><ArrowRight size={18} aria-hidden /></a></section>
       <Ratings />
       <section className="shelf">
         <h2>No game at hand? Start with a legend</h2>

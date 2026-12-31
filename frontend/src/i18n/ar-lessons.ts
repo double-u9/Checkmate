@@ -1,0 +1,188 @@
+/** The lessons from zero and the kids mode. */
+export const AR_LESSONS = `
+The pieces|القطع
+Taking and staying safe|الأخذ والبقاء بأمان
+The king in danger|الملك في خطر
+Playing a real game|لعبة حقيقية
+Pip|بيبو
+Boulder|صخر
+Hop|نطّاط
+Slant|فلفول
+Blaze|وهج
+Rex|سلطان
+The rook|القلعة
+Straight lines, as far as it likes|خطوط مستقيمة، لأي مسافة
+I am Boulder, the rook. I roll in straight lines, as far as I like. Take me to the star.|أنا صخر، القلعة. أمشي بخط مستقيم لأي مسافة أريد. خذني إلى النجمة.
+Up, down, left or right. Never at an angle. Three stars, three moves.|فوق أو تحت، يمين أو يسار، ولا أمشي مائلًا أبدًا. ثلاث نجوم بثلاث نقلات.
+I cannot roll through a friend. Find a way round.|لا أقدر أن أمر من خلال صديق. ابحث عن طريق حوله.
+The bishop|الفيل
+Slanted lines, always on one colour|خطوط مائلة، ودائمًا على لون واحد
+I am Slant, the bishop. I only move at an angle, as far as I like.|أنا فلفول، الفيل. أمشي بخط مائل فقط، لأي مسافة أريد.
+I started on a dark square, so I stay on the dark squares all my life.|بدأت على مربع غامق، فأبقى على المربعات الغامقة طول عمري.
+That is why there are two of us. One for each colour.|لهذا نحن اثنان، واحد لكل لون.
+The queen|الوزير
+The strongest piece on the board|أقوى قطعة على الرقعة
+I am Blaze, the queen. I move like the rook and like the bishop.|أنا وهج، الوزير. أمشي مثل القلعة ومثل الفيل.
+Three stars. I can do it in three moves. Can you?|ثلاث نجوم. أقدر عليها بثلاث نقلات. وأنت؟
+I am worth more than any other piece, so look after me. One more round.|أنا أغلى قطعة عندك، فحافظ عليّ. جولة أخرى.
+The king|الملك
+One step at a time, and never into danger|خطوة واحدة كل مرة، ولا يدخل الخطر أبدًا
+I am Rex, the king. One step at a time, in any direction. I am slow, but the whole game is about me.|أنا سلطان، الملك. خطوة واحدة في أي اتجاه. أنا بطيء، لكن اللعبة كلها من أجلي.
+I may never step onto a square where I can be taken. The board shows only the safe steps.|لا يحق لي أن أقف على مربع يمكن أن أُؤخذ فيه. الرقعة تريك الخطوات الآمنة فقط.
+That rook guards a whole line. Walk up to it, then take it.|تلك القلعة تحرس عمودًا كاملًا. اقترب منها ثم خذها.
+The knight|الحصان
+Two steps and one to the side|خطوتان ثم واحدة إلى الجانب
+I am Hop, the knight. Two squares straight, then one to the side.|أنا نطّاط، الحصان. مربعان على خط مستقيم، ثم واحد إلى الجانب.
+I jump! Nobody else on the board can do that.|أنا أقفز! لا أحد غيري على الرقعة يقدر على هذا.
+The square next to me is the hardest one to reach. It takes three hops.|المربع الذي بجانبي هو الأصعب عليّ. يحتاج ثلاث قفزات.
+The pawn|البيدق
+Small, brave, and one day a queen|صغير وشجاع، ويومًا ما وزير
+I am Pip, the pawn. I walk forward, one step. My very first move may be two steps.|أنا بيبو، البيدق. أمشي إلى الأمام خطوة واحدة، وفي أول نقلة لي يمكن أن أمشي خطوتين.
+I walk straight, but I take at an angle. Take all three.|أمشي مستقيمًا، لكني آخذ بشكل مائل. خذ الثلاثة كلها.
+I never go back. But when I reach the other side, I turn into any piece I want. Choose a queen!|لا أرجع إلى الوراء أبدًا. لكن حين أصل إلى الطرف الآخر أصير أي قطعة أريد. اختر الوزير!
+Taking|الأخذ
+Land on a piece and it is yours|انزل على مربع القطعة فتصير لك
+You take a piece by landing on its square. Take all three.|تأخذ القطعة حين تنزل على مربعها. خذ الثلاث كلها.
+Now with the queen. Four pieces, four moves.|والآن بالوزير. أربع قطع بأربع نقلات.
+And now with the knight.|والآن بالحصان.
+Is it guarded?|هل عليها حارس؟
+Look before you take|انظر قبل أن تأخذ
+Two pieces can be taken, but a friend guards one of them. Take the one that is free.|تقدر أن تأخذ قطعتين، لكن إحداهما يحرسها صديق. خذ التي بلا حارس.
+Free of charge. Always ask first: who guards it?|مجانًا. اسأل دائمًا قبل الأخذ: من يحرسها؟
+The bishop sees two pieces. Which one has no guard?|الفيل يرى قطعتين. أيهما بلا حارس؟
+Right. The other one had a guard behind it.|صحيح. الأخرى كان وراءها حارس.
+Reach both stars, and never stop where the bishop can take you.|خذ النجمتين، ولا تقف حيث يقدر الفيل أن يأخذك.
+Under attack|تحت الهجوم
+Save a piece that is in danger|أنقذ قطعة في خطر
+The bishop wants your rook. Move it to a safe square, or find something better.|الفيل يريد قلعتك. انقلها إلى مربع آمن، أو جد شيئًا أحسن.
+Safe. After each move of theirs, ask: what does it attack?|صارت بأمان. بعد كل نقلة للخصم اسأل: ماذا تهاجم؟
+A pawn attacks the knight. Jump to safety.|بيدق يهاجم الحصان. اقفز إلى الأمان.
+Good hop.|قفزة حلوة.
+This time a friend can help. Guard the knight, or move it away.|هذه المرة يقدر صديق أن يساعد. احرس الحصان أو أبعده.
+Now it costs them something to take.|الآن سيدفع الخصم ثمنًا إذا أخذ.
+What a piece is worth|كم تساوي كل قطعة
+Pawn #, knight and bishop #, rook #, queen #|البيدق #، الحصان والفيل #، القلعة #، الوزير #
+A pawn is #. A knight and a bishop are #. A rook is #, and a queen is #. Take the biggest prize.|البيدق #. الحصان والفيل #. القلعة #، والوزير #. خذ أكبر جائزة.
+Nine points in one move.|تسع نقاط بنقلة واحدة.
+Two pieces, nobody guards them. Which one is worth more?|قطعتان بلا حارس. أيهما أغلى؟
+Five is more than three.|خمسة أكثر من ثلاثة.
+One pawn against two guarded pieces. It costs you only one point, so take the big one.|بيدق واحد أمام قطعتين عليهما حارس. ستخسر نقطة واحدة فقط، فخذ الكبيرة.
+A pawn for a rook is a wonderful trade.|بيدق مقابل قلعة تبديل رائع.
+Check|كش
+An attack on the king|هجوم على الملك
+When you attack the king, that is check. Give check with the rook.|حين تهاجم الملك فهذا كش. أعطِ كش بالقلعة.
+Check! They have to answer it at once.|كش! عليه أن يرد فورًا.
+Now with the bishop, from far away.|والآن بالفيل، من بعيد.
+Check, from the other side of the board.|كش من الجهة الأخرى من الرقعة.
+And with the knight. Nobody can stand in the way of a knight.|وبالحصان. لا أحد يقدر أن يسد طريق الحصان.
+Check. The king has to move.|كش. على الملك أن يتحرك.
+Out of check|الخروج من الكش
+Run, block, or take|اهرب أو اسدد الطريق أو خذ
+I am in check! First way out: run.|أنا في كش! أول مخرج: الهرب.
+I am out of the line. Thank you.|خرجت من الخط. شكرًا لك.
+Second way: put someone in between. Do not use the queen for that, she is worth too much.|المخرج الثاني: ضع قطعة بيننا. لا تستخدم الوزير لهذا، فهو أغلى من ذلك.
+Blocked. They cannot see me any more.|انسد الطريق. لم يعد يراني.
+The third way is the best one: take the piece that gives check.|المخرج الثالث هو الأحسن: خذ القطعة التي تعطي الكش.
+No attacker, no check.|لا مهاجم، إذًا لا كش.
+Check, and no way out|كش بلا مخرج
+Check with no way out is checkmate, and the game is won. This king is stuck behind his own pawns.|الكش بلا مخرج هو كش مات، وبه تفوز. هذا الملك محبوس خلف بيادقه.
+Mate on the back row. You will use this one for years.|مات على الصف الأخير. ستستخدمه سنين.
+The king and I work together. Put me right in front of him, where Rex guards me.|أنا والملك نعمل معًا. ضعني أمام ملكهم مباشرة، حيث يحرسني سلطان.
+He cannot take me, and he cannot run.|لا يقدر أن يأخذني ولا أن يهرب.
+One rook holds the row, the other one gives check.|قلعة تمسك الصف، والأخرى تعطي الكش.
+Two rooks need no help from anyone.|القلعتان لا تحتاجان مساعدة أحد.
+A real game, after three moves. Slant and I look at the same pawn.|لعبة حقيقية بعد ثلاث نقلات. أنا وفلفول ننظر إلى البيدق نفسه.
+The scholar’s mate. Now you also know what to watch out for.|هذه خطة نابليون. والآن تعرف أيضًا كيف تحذر منها.
+Stalemate|التعادل بالاختناق
+The trap that turns a win into a draw|الفخ الذي يحوّل الفوز إلى تعادل
+If they have no move and are not in check, it is a draw. Give mate, not stalemate.|إذا لم يبقَ للخصم نقلة ولم يكن في كش فاللعبة تعادل. أعطِ مات، لا اختناقًا.
+Check first, and no way out. That is a win.|كش أولًا، وبلا مخرج. هذا هو الفوز.
+Careful: a quiet move leaves him with nothing, and the win is gone.|انتبه: نقلة هادئة تتركه بلا نقلات، فيضيع الفوز.
+No draw for him today.|لا تعادل له اليوم.
+Castling|التبييت
+The king hides, the rook wakes up|الملك يختبئ والقلعة تصحو
+Once in a game I may move two squares toward a rook, and the rook jumps over me. Move me two squares.|مرة واحدة في اللعبة أقدر أن أمشي مربعين نحو القلعة، فتقفز القلعة من فوقي. حركني مربعين.
+I am safe behind my pawns, and Boulder is awake.|أنا بأمان خلف بيادقي، وصخر صحا.
+It works on the long side too.|وينفع على الجهة الطويلة أيضًا.
+The long way round. Just as good.|الطريق الأطول، وهو جيد مثله.
+I may not cross a square that they attack, and I may not land on one. One side is open. Which one?|لا يحق لي أن أمر على مربع يهاجمونه ولا أن أقف عليه. جهة واحدة مفتوحة. أيهما؟
+Right. That rook was watching the other side.|صحيح. تلك القلعة كانت تراقب الجهة الأخرى.
+En passant|الأخذ بالمرور
+The strangest move in chess|أغرب نقلة في الشطرنج
+That pawn has just moved two steps, right past me. I may take it as if it had moved one. Only now, not later!|ذلك البيدق مشى الآن خطوتين ومرّ بجانبي. يحق لي أن آخذه كأنه مشى خطوة واحدة. الآن فقط، وليس بعدها!
+Most people learn this one when somebody does it to them.|أغلب الناس يتعلمونها حين يفعلها أحد بهم.
+Two pawns stand next to me. The one on the right moved last.|بيدقان بجانبي. الذي على اليمين هو آخر من تحرك.
+Only the pawn that moved last can be taken this way.|البيدق الذي تحرك آخرًا هو وحده الذي يؤخذ بهذه الطريقة.
+The fork|الشوكة
+One move, two attacks|نقلة واحدة وهجومان
+My favourite trick. Attack the king and the rook with one hop.|حيلتي المفضلة. هاجم الملك والقلعة بقفزة واحدة.
+He has to move the king, and the rook is mine.|عليه أن يحرك الملك، والقلعة لي.
+A pawn can do it too. Attack two pieces with one step.|البيدق أيضًا يقدر عليها. هاجم قطعتين بخطوة واحدة.
+Two big ones afraid of one small pawn.|قطعتان كبيرتان تخافان من بيدق صغير.
+And I am the queen of forks. Find my move that gives check and attacks the bishop too.|وأنا أقوى من يصنع الشوكة. جد نقلتي التي تعطي كش وتهاجم الفيل أيضًا.
+They must answer the check, and then the bishop falls.|عليهم أن يردوا على الكش، ثم يسقط الفيل.
+The ladder|السلّم
+How two rooks win every time|كيف تفوز قلعتان كل مرة
+We climb like feet on a ladder. One of us closes a row, the other one gives check on the next. Push him to the edge.|نصعد مثل القدمين على السلّم. واحدة منا تغلق صفًا، والأخرى تعطي كش على الصف التالي. ادفعه إلى الحافة.
+Step, step, mate. It works every time.|خطوة، خطوة، مات. تنجح كل مرة.
+The first moves|النقلات الأولى
+The middle, your pieces, your king|الوسط ثم قطعك ثم ملكك
+A real game at last. First rule: reach for the middle.|لعبة حقيقية أخيرًا. القاعدة الأولى: اسعَ إلى الوسط.
+The middle is yours. From there everything goes everywhere.|الوسط لك. ومنه تصل القطع إلى كل مكان.
+Second rule: bring out your knights and bishops. Not me, not yet.|القاعدة الثانية: أخرج الأحصنة والفيلة. أما أنا فليس الآن.
+One more friend in the game.|صديق آخر دخل اللعبة.
+Third rule: hide the king early.|القاعدة الثالثة: خبّئ الملك مبكرًا.
+That is an opening. You are ready to play.|هذه هي الافتتاحية. أنت جاهز للعب.
+Careful, that square is guarded. The piece would be taken.|انتبه، ذلك المربع محروس. ستُؤخذ القطعة.
+It is check, but the piece would be taken.|هذا كش، لكن القطعة ستُؤخذ.
+That does not attack the king.|هذه لا تهاجم الملك.
+Stalemate! No check, and no move left. That is only a draw.|اختناق! لا كش ولا نقلة باقية. هذا مجرد تعادل.
+Check, but there is still a way out.|كش، لكن ما زال هناك مخرج.
+The king is not even in check.|الملك ليس في كش أصلًا.
+Move the king two squares toward a rook.|حرّك الملك مربعين نحو قلعة.
+Take the pawn that has just run past.|خذ البيدق الذي مرّ الآن.
+That one has a guard. You would be taken next.|تلك عليها حارس. ستُؤخذ بعدها.
+Take a piece this time.|هذه المرة خذ قطعة.
+You can get more than that.|تقدر أن تكسب أكثر من هذا.
+It can still be taken for nothing.|ما زالت تؤخذ بلا مقابل.
+Allowed, but not what we are looking for.|مسموحة، لكنها ليست ما نبحث عنه.
+The king would take that rook.|الملك سيأخذ تلك القلعة.
+Come and play|تعال العب
+Lessons from zero|دروس من الصفر
+You know the whole game. Come back for the stars that are missing.|تعرف اللعبة كلها. ارجع لتكمل النجوم الناقصة.
+Six pieces teach you the game. You learn every rule by moving, not by reading.|ست قطع تعلمك اللعبة. تتعلم كل قاعدة باللعب، لا بالقراءة.
+Go on|أكمل
+Your first real game|أول لعبة حقيقية لك
+Dov at the door of the tower is half asleep. Beat him.|دوف عند باب البرج نصف نائم. اغلبه.
+Well done!|أحسنت!
+Let us start this one again. It is easier from the beginning.|لنبدأ هذه من جديد. من البداية أسهل.
+Perfect. Not one move too many.|ممتاز. ولا نقلة زائدة.
+You have got it. Fewer moves and no slips bring three stars.|تعلمتها. نقلات أقل وبلا أخطاء تعطيك ثلاث نجوم.
+Once more|مرة أخرى
+All lessons|كل الدروس
+Finish|إنهاء
+Read it to me|اقرأه لي
+Learn chess by playing it, from the first piece to the first mate|تعلم الشطرنج باللعب، من أول قطعة إلى أول مات
+Lessons done: # of #|الدروس المنتهية: # من #
+New to chess?|جديد على الشطرنج؟
+Learn it by playing, from the first piece to the first mate|تعلمه باللعب، من أول قطعة إلى أول مات
+Kids mode|وضع الأطفال
+The pieces get faces, lessons come first and are read aloud, and online play with others is closed.|تصير للقطع وجوه، وتأتي الدروس أولًا وتُقرأ بصوت، ويُغلق اللعب أونلاين مع الآخرين.
+Turn kids mode on|شغّل وضع الأطفال
+Turn kids mode off|أوقف وضع الأطفال
+For grown-ups|للكبار
+What is # times #?|كم يساوي # ضرب #؟
+That is not it. Ask a grown-up.|ليس هذا هو الجواب. اسأل شخصًا كبيرًا.
+Open the settings|افتح الإعدادات
+Learn|تعلّم
+Tower|البرج
+Puzzles|ألغاز
+This part is closed|هذا القسم مغلق
+Kids mode has no online play and no strangers. A grown-up can open it in the settings.|في وضع الأطفال لا لعب أونلاين ولا غرباء. يقدر شخص كبير أن يفتحه من الإعدادات.
+Back to the lessons|رجوع إلى الدروس
+`;
+export const LINES_LESSONS: [RegExp, string][] = [
+  [/^Next: (.+)$/, 'التالي: @1'],
+  [/^Star on ([a-h][1-8])$/, 'نجمة على \u2066$1\u2069'],
+  [/^Step (\d+) of (\d+)$/, 'الخطوة $1 من $2'],
+];

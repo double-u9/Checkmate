@@ -97,7 +97,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
 
   const pieces = useMemo(() => placement(fen), [fen]);
   const turn = fen.split(' ')[1] as Side;
-  const game = useMemo(() => { try { return new Chess(fen); } catch { return null; } }, [fen]);
+  const game = useMemo(() => { try { return new Chess(fen, { skipValidation: !/K.*k|k.*K/.test(fen.split(' ')[0]) }); } catch { return null; } }, [fen]);
   const canMove = (sq: string) => {
     const p = pieces[sq];
     if (!p || !movable || !onMove || !game) return false;

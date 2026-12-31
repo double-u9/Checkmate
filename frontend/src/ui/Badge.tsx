@@ -1,5 +1,6 @@
 import type { Rating } from '@/core/types';
 import { usePieces } from '@/lib/pieces';
+import { useSettings } from '@/lib/settings';
 import { badgeMarkup, PIECE_DEFS, pieceMarkup, RATING_LABEL } from './art';
 
 export function Badge({ rating, size = 22, label = false }: { rating: Rating; size?: number; label?: boolean }) {
@@ -11,7 +12,7 @@ export function Badge({ rating, size = 22, label = false }: { rating: Rating; si
 }
 
 export function Piece({ code, size }: { code: string; size?: number }) {
-  usePieces();
+  usePieces(); useSettings();
   return <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden dangerouslySetInnerHTML={{ __html: pieceMarkup(code) }} />;
 }
 

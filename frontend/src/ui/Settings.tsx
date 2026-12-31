@@ -1,7 +1,8 @@
 'use client';
-import { Brush } from 'lucide-react';
+import { Brush, Smile } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { makeBackup, readBackup } from '@/lib/backup';
+import { go } from '@/lib/route';
 import { levelNow } from '@/lib/level';
 import { EARNED, updateSettings, useSettings, type Settings } from '@/lib/settings';
 import { solvedDays, useProgress } from '@/lib/train';
@@ -61,13 +62,39 @@ function Looks() {
     locked={(v) => EARNED.some((e) => e[0] === v && e[2] > n)} note={next ? `You are at level ${n}. ${next[1]} opens at level ${next[2]}.` : undefined} />;
 }
 
+/** Children find the way in easily, and the way out needs a grown-up. */
+function Kids() {
+  const { kids } = useSettings();
+  return (
+    <div className="backup"><b>Kids mode</b>
+      <p className="dim">The pieces get faces, lessons come first and are read aloud, and online play with others is closed.</p>
+      <button type="button" className="btn" aria-pressed={kids} onClick={() => { updateSettings({ kids: !kids }); if (!kids) go('learn'); }}><Smile size={18} />{kids ? 'Turn kids mode off' : 'Turn kids mode on'}</button>
+    </div>
+  );
+}
+function Gate({ onClose, onPass }: { onClose: () => void; onPass: () => void }) {
+  const [[a, b]] = useState(() => [6 + Math.floor(Math.random() * 4), 12 + Math.floor(Math.random() * 7)]), [text, setText] = useState(''), [no, setNo] = useState(false);
+  return (
+    <Dialog title="For grown-ups" onClose={onClose}>
+      <form className="settings" onSubmit={(e) => { e.preventDefault(); if (Number(text) === a * b) onPass(); else { setNo(true); setText(''); } }}>
+        <label className="gate"><span>{`What is ${a} times ${b}?`}</span><input value={text} onChange={(e) => setText(e.target.value)} inputMode="numeric" autoComplete="off" autoFocus /></label>
+        {no && <p className="error" role="alert">That is not it. Ask a grown-up.</p>}
+        <button className="btn red">Open the settings</button>
+      </form>
+    </Dialog>
+  );
+}
+
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
-  const { lang } = useSettings();
+  const { lang, kids } = useSettings();
+  const [passed, setPassed] = useState(!kids);
+  if (!passed) return <Gate onClose={onClose} onPass={() => setPassed(true)} />;
   return (
     <Dialog title="Settings" onClose={onClose}>
       <div className="settings">
         <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية']]} />
         {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
+        <Kids />
         <Looks />
         <a className="btn" href="#/pieces" onClick={onClose}><Brush size={18} />Design your own pieces</a>
         <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, ChevronsDown, Camera, Download, Globe, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Castle, ChevronsDown, Camera, Download, Globe, GraduationCap, Home as HomeIcon, LayoutGrid, Puzzle, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
@@ -26,15 +26,26 @@ import { OpeningsView } from './Openings';
 import { YearView } from './Year';
 import { TermsView } from '@/ui/Terms';
 import { TrainView } from './Train';
+import { LearnView } from './Learn';
 
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me', 'year'] },
-  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms', 'openings'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms', 'openings', 'learn'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'pieces'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
 ];
+
+/** What children get: lessons first, and nobody they do not know. */
+const KIDS = [
+  { to: 'learn', label: 'Learn', icon: GraduationCap, on: ['', 'learn', 'pieces', 'terms'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'openings'] },
+  { to: 'tower', label: 'Tower', icon: Castle, on: ['tower'] },
+  { to: 'train', label: 'Puzzles', icon: Puzzle, on: ['train'] },
+  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'scan', 'review', 'g', 'me', 'year'] },
+];
+const CLOSED = ['online', 'watch', 'scout'];
 
 const tabOf = (view: string) => TABS.find((t) => t.on.includes(view))?.to ?? '';
 const place = (view: string) => TABS.findIndex((t) => t.on.includes(view));
@@ -83,7 +94,7 @@ function Reach() {
 
 export function App() {
   const route = useRoute();
-  const { sound, lang, voice, hand } = useSettings();
+  const { sound, lang, voice, hand, kids } = useSettings();
   const [tuning, setTuning] = useState(false);
   const [view, ...rest] = (route ?? '').split('/');
   const arg = rest.join('/');
@@ -92,7 +103,8 @@ export function App() {
   if (route !== null && seen !== route) { setSeen(route); setTrail(follow(seen === null ? recall<Trail>('trail') ?? { at: {} } : trail, seen ?? route, route)); }
   useEffect(() => { if (seen !== null && !seen.startsWith('embed')) keep('trail', trail); }, [trail, seen]);
   const job = useJob();
-  const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '';
+  const { table } = useOnline(), shut = !!table && !table.over && !table.watching && !table.daily && view !== 'online' && view !== '' && !kids;
+  const tabs = kids ? KIDS : TABS;
   useEffect(wakeUp, []);
   const install = useInstall();
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? at(open('', rest[0]), rest[1]) : null), [view, arg, rest[0], rest[1]]);
@@ -113,7 +125,7 @@ export function App() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
       <header className="top">
         <a href="#/" className="logo" aria-label="Checkmate, home"><svg viewBox="0 0 40 40" aria-hidden><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg>Checkmate</a>
-        <Dock sections={TABS.map((t) => ({ label: t.label, icon: t.icon, current: t.on.includes(view), href: `#/${t.on.includes(view) ? t.to : trail.at[t.to] ?? t.to}` }))} />
+        <Dock key={kids ? 'kids' : 'all'} sections={tabs.map((t) => ({ label: t.label, icon: t.icon, current: t.on.includes(view), href: `#/${t.on.includes(view) ? t.to : (kids ? undefined : trail.at[t.to]) ?? t.to}` }))} />
         <div className="prefs">
           {install && <button className="install" onClick={install}><Download size={16} />Install</button>}
           <button className="icon" onClick={() => updateSettings({ sound: !sound })} aria-pressed={sound} aria-label="Sound" title="Sound">{sound ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
@@ -123,9 +135,9 @@ export function App() {
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : trail.from.startsWith('train') ? 'Back to the puzzle' : 'Back to your review'}</a>}
       {hand !== 'off' && <Reach />}
-      <OnlineLayer here={view === 'online' || view === 'watch'} />
-      <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice}`} data-view={view || 'home'}>
-        {route === null ? null : shut ? <Closed />
+      {!kids && <OnlineLayer here={view === 'online' || view === 'watch'} />}
+      <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice} ${kids}`} data-view={view || 'home'}>
+        {route === null ? null : kids && CLOSED.includes(view) ? <div className="notice"><h1>This part is closed</h1><p>Kids mode has no online play and no strangers. A grown-up can open it in the settings.</p><a className="btn red" href="#/learn">Back to the lessons</a></div> : shut ? <Closed />
           : view === 'online' ? <OnlineView code={arg || undefined} />
           : view === 'watch' ? <WatchView code={arg} />
           : found ? (found.game ? <ReviewView key={found.game.id} game={found.game} /> : <div className="notice" role="alert"><h1>Nothing to review</h1><p>{found.error}</p><a className="btn red" href="#/">Bring in a game</a></div>)
@@ -134,6 +146,7 @@ export function App() {
               : view === 'me' ? <MeView />
               : view === 'openings' ? <OpeningsView what={arg} key={arg} />
               : view === 'pieces' ? <PiecesView />
+              : view === 'learn' || (kids && view === '') ? <LearnView what={arg || undefined} key={arg} />
               : view === 'terms' ? <TermsView />
               : view === 'year' ? <YearView year={arg} key={arg} />
               : view === 'tower' ? <TowerView floor={arg || undefined} />

@@ -26,6 +26,15 @@ export const PIECE_DEFS =
 export interface Drawn { body: string[]; line: string[]; base: boolean }
 export interface PieceArt { wf: string; wl: string; bf: string; bl: string; drawn: Record<string, Drawn>; pictures: Record<string, string> }
 let own: PieceArt | null = null;
+/** Eyes and a smile, for the smallest players. */
+let faces = false;
+export const setFaces = (on: boolean) => { faces = on; };
+const FACE: Record<string, [number, number, number]> = { p: [50, 34, 0.8], r: [50, 57, 1], n: [47, 37, 0.8], b: [49, 42, 0.8], q: [50, 58, 0.95], k: [50, 53, 1] };
+export function faceMarkup(k: string): string {
+  const [x, y, s] = FACE[k];
+  const eye = (dx: number) => `<circle cx="${dx}" cy="0" r="6.500" fill="#fff" stroke="#0B0B0C" stroke-width="2"/><circle cx="${dx + 1}" cy="1" r="3.200" fill="#0B0B0C"/><circle cx="${dx + 2.200}" cy="-.4" r="1.100" fill="#fff"/>`;
+  return `<g class="face" transform="translate(${x} ${y}) scale(${s})">${eye(-7.500)}${eye(7.500)}<path d="M-6 9.500q6 6.500 12 0z" fill="#D0102B" stroke="#0B0B0C" stroke-width="1.800" stroke-linejoin="round"/></g>`;
+}
 export const setPieceArt = (a: PieceArt | null) => { own = a; };
 export function ownMarkup(a: PieceArt, code: string): string {
   const k = code.toLowerCase(), white = code !== k, d = a.drawn[k], s = SHAPE[k];
@@ -37,6 +46,10 @@ export function ownMarkup(a: PieceArt, code: string): string {
       : `<path d="${s.body}"/>${DOTS[k] ?? ''}<path d="${BASE}"/><path d="${s.line}" fill="none" stroke-width="3.200"/></g>${k === 'n' ? `${EYE}fill="${edge}"/>` : ''}`);
 }
 export function pieceMarkup(code: string): string {
+  const k = code.toLowerCase();
+  return faces && SHAPE[k] && !own?.pictures[code] && !own?.drawn[k] ? plain(code) + faceMarkup(k) : plain(code);
+}
+function plain(code: string): string {
   if (own) return ownMarkup(own, code);
   const k = code.toLowerCase(), white = code !== k;
   const s = SHAPE[k];

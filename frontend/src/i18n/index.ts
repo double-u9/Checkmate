@@ -3,6 +3,7 @@ import { AR_STORY, LINES_STORY } from './ar-story.ts';
 import { AR_ME, LINES_ME } from './ar-me.ts';
 import { AR_DRILLS, LINES_DRILLS } from './ar-drills.ts';
 import { AR_PICS } from './ar-pics.ts';
+import { AR_LESSONS, LINES_LESSONS } from './ar-lessons.ts';
 import { AR_OPENINGS, LINES_OPENINGS } from './ar-openings.ts';
 import { AR_WORDS, LINES_WORDS } from './ar-words.ts';
 import { AR_ONLINE, LINES_ONLINE } from './ar-online.ts';
@@ -10,8 +11,8 @@ import { AR_ONLINE, LINES_ONLINE } from './ar-online.ts';
 import { sayInArabic, type Voice } from './moves.ts';
 
 export type Lang = 'en' | 'ar';
-const LINES = [...LINES_OPENINGS, ...LINES_WORDS, ...LINES_ONLINE, ...LINES_ME, ...LINES_DRILLS, ...LINES_STORY, ...BASE];
-const words = new Map(`${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR_ME.trim()}\n${AR_DRILLS.trim()}\n${AR_WORDS.trim()}\n${AR_OPENINGS.trim()}\n${AR_PICS.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
+const LINES = [...LINES_LESSONS, ...LINES_OPENINGS, ...LINES_WORDS, ...LINES_ONLINE, ...LINES_ME, ...LINES_DRILLS, ...LINES_STORY, ...BASE];
+const words = new Map(`${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR_ME.trim()}\n${AR_DRILLS.trim()}\n${AR_WORDS.trim()}\n${AR_OPENINGS.trim()}\n${AR_LESSONS.trim()}\n${AR_PICS.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
 let lang: Lang = 'en', voice: Voice = 'written';
 export const setLang = (l: Lang, v: Voice = 'written') => { lang = l; voice = v; };
 export const isArabic = () => lang === 'ar';

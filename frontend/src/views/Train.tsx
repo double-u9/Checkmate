@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, BookA, CalendarDays, Castle, Flame, HeartCrack, Network, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
+import { ArrowRight, BookA, CalendarDays, Castle, Flame, HeartCrack, Network, RotateCcw, Share2, Swords, Target, Timer, UserRound, GraduationCap } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { isArabic, tr } from '@/i18n';
@@ -11,6 +11,7 @@ import { cueFor, play } from '@/lib/sound';
 import { oneMore, progress, useBank, useProgress, type Progress, solvedDays } from '@/lib/train';
 import { dueLines } from './Openings';
 import { DrillShelf, DrillView, isDrill } from './Drills';
+import { LESSONS } from '@/core/lessons';
 import { Board } from '@/ui/Board';
 import { Remind } from '@/ui/Remind';
 import { Solver, type Result } from '@/ui/Solver';
@@ -66,7 +67,7 @@ export function TrainView({ what }: { what?: string }) {
 }
 
 function Hub({ all }: { all: Puzzle[] }) {
-  const p = useProgress(), today = useToday(), { now, done } = useMine(), run = streak(solvedDays(p), today), lines = dueLines(p, today).length;
+  const p = useProgress(), today = useToday(), { now, done } = useMine(), run = streak(solvedDays(p), today), lines = dueLines(p, today).length, learnt = Object.keys(p.lessons ?? {}).length;
   return (
     <div className="setup hub">
       <h1>Train</h1>
@@ -79,6 +80,7 @@ function Hub({ all }: { all: Puzzle[] }) {
         {[1, 2, 3].map((n) => { const set = all.filter((x) => mateIn(x) === n); return set.length > 0 && <li key={n}><button onClick={() => go(`train/mate-${n}`)}><time>{n}</time><b>{n === 1 ? 'Mate in one' : `Mate in ${n}`}</b><span>{set.length} puzzles</span><em>{set.filter((x) => p.memory[x.id]?.step).length} solved</em></button></li>; })}
       </ul>
       <Remind />
+      <a className="door" href="#/learn"><GraduationCap size={22} aria-hidden /><span><b>Lessons from zero</b><small>{learnt ? `Lessons done: ${learnt} of ${LESSONS.length}` : 'Learn chess by playing it, from the first piece to the first mate'}</small></span><ArrowRight size={18} aria-hidden /></a>
       <a className="door" href="#/openings"><Network size={22} aria-hidden /><span><b>Openings</b><small>{lines ? `Lines to repeat: ${lines}` : 'Find the ones that suit you, and learn them by playing'}</small></span><ArrowRight size={18} aria-hidden /></a>
       <a className="door" href="#/terms"><BookA size={22} aria-hidden /><span><b>The words of chess</b><small>Fork, pin, zugzwang: each one played out on a board</small></span><ArrowRight size={18} aria-hidden /></a>
       <DrillShelf />
