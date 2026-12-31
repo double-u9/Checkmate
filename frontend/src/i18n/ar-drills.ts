@@ -1,5 +1,20 @@
 /** Arabic for the drills. Same form as ar.ts. */
 export const AR_DRILLS = `
+The mate, slowly|الكش مات ببطء
+Watch again|شاهد مرة ثانية
+Wine|نبيذي
+Ember|جمر
+Old print|مطبوع قديم
+Colour|اللون
+Blue, for colour blindness|أزرق، لعمى الألوان
+One hand|يد واحدة
+Off|بدون
+Right|يمين
+Left|يسار
+On a phone, a button near your thumb brings the top of the screen down.|على الهاتف، زر قرب إبهامك ينزل لك أعلى الشاشة.
+Tense music while you play|موسيقى متوترة أثناء اللعب
+Light and cracks show who is winning|الضوء والتشققات تبين من يفوز
+Bring the top down|أنزل أعلى الشاشة
 Judge like a master|احكم مثل الأساتذة
 Play it to the end|أكملها حتى النهاية
 The board in your head|الرقعة في رأسك
@@ -157,6 +172,7 @@ Robert James Fischer|روبرت جيمس فيشر
 Fernando Saavedra, 1895|فيرناندو سافيدرا، 1895
 `;
 export const LINES_DRILLS: [RegExp, string][] = [
+  [/^You are at level (\d+)\. (.+) opens at level (\d+)\.$/, 'أنت بالمستوى $1. شكل «@2» ينفتح بالمستوى $3.'],
   [/^Game against the engine, (.+)$/, 'لعبة ضد المحرك، @1'],
   [/^Evaluation (.+), White (\d+) percent$/, 'التقييم \u2066$1\u2069، الأبيض $2 بالمئة'],
   [/^(.+)\. (\d+) pieces, (White|Black) to move\.$/, '@1. $2 قطعة، الدور على @3.'],

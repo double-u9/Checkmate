@@ -1,18 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { makeBackup, readBackup } from '@/lib/backup';
-import { updateSettings, useSettings, type Settings } from '@/lib/settings';
+import { levelNow } from '@/lib/level';
+import { EARNED, updateSettings, useSettings, type Settings } from '@/lib/settings';
+import { solvedDays, useProgress } from '@/lib/train';
 import { Dialog } from './Dialog';
 
-function Choice<K extends keyof Settings>({ name, title, options }: { name: K; title: string; options: [Settings[K], string][] }) {
+function Choice<K extends keyof Settings>({ name, title, options, locked, note }: { name: K; title: string; options: [Settings[K], string][]; locked?: (v: Settings[K]) => boolean; note?: string }) {
   const now = useSettings()[name];
   return (
     <fieldset className="pick"><legend>{title}</legend><div>
-      {options.map(([v, text]) => <label key={String(v)} lang={v === 'ar' ? 'ar' : undefined}><input type="radio" name={name} checked={now === v} onChange={() => updateSettings({ [name]: v })} />{name === 'theme' && <i data-look={v} aria-hidden />}<span>{text}</span></label>)}
-    </div></fieldset>
+      {options.map(([v, text]) => <label key={String(v)} lang={v === 'ar' ? 'ar' : undefined}><input type="radio" name={name} checked={now === v} disabled={locked?.(v)} onChange={() => updateSettings({ [name]: v })} />{name === 'theme' && <i data-look={v} aria-hidden />}<span>{text}</span></label>)}
+    </div>{note && <p className="dim">{note}</p>}</fieldset>
   );
 }
-function Switch({ name, title }: { name: 'sound' | 'coords' | 'live'; title: string }) {
+function Switch({ name, title }: { name: 'sound' | 'coords' | 'live' | 'mood' | 'music'; title: string }) {
   const on = useSettings()[name];
   return <label className="flip"><span>{title}</span><input type="checkbox" role="switch" checked={on} onChange={() => updateSettings({ [name]: !on })} /><i aria-hidden /></label>;
 }
@@ -50,6 +52,14 @@ function Offline() {
   return ready === null ? null : <p className="dim" role="status">{ready ? 'Saved on this device. It opens with no connection.' : 'Not saved for use with no connection yet. Keep this page open for a moment.'}</p>;
 }
 
+/** The looks of the board. Some of them have to be earned. */
+function Looks() {
+  const p = useProgress(), [n] = useState(() => levelNow(p, solvedDays(p)));
+  const next = EARNED.find((e) => e[2] > n);
+  return <Choice name="theme" title="Board look" options={[['red', 'Red'], ['ink', 'Ink'], ['paper', 'Paper'], ...EARNED.map((e): [Settings['theme'], string] => [e[0], e[1]])]}
+    locked={(v) => EARNED.some((e) => e[0] === v && e[2] > n)} note={next ? `You are at level ${n}. ${next[1]} opens at level ${next[2]}.` : undefined} />;
+}
+
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { lang } = useSettings();
   return (
@@ -57,10 +67,14 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       <div className="settings">
         <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية']]} />
         {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
-        <Choice name="theme" title="Board look" options={[['red', 'Red'], ['ink', 'Ink'], ['paper', 'Paper']]} />
+        <Looks />
         <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
+        <Choice name="sight" title="Colour" options={[['red', 'Red'], ['blue', 'Blue, for colour blindness']]} />
+        <Choice name="hand" title="One hand" options={[['off', 'Off'], ['right', 'Right'], ['left', 'Left']]} note="On a phone, a button near your thumb brings the top of the screen down." />
         <Choice name="depth" title="Review strength" options={[['quick', 'Quick'], ['standard', 'Standard'], ['deep', 'Deep']]} />
         <Switch name="sound" title="Sound and vibration" />
+        <Switch name="music" title="Tense music while you play" />
+        <Switch name="mood" title="Light and cracks show who is winning" />
         <Switch name="coords" title="Letters and numbers on the board" />
         <Switch name="live" title="Rate my moves as I play" />
         <Backup />

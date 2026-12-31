@@ -73,3 +73,4 @@ export async function rateMove(fen: string, uci: string, lead: Puzzle['lead'], s
   const { moves } = await reviewGame(toMoves(g), JUDGE, { nodes: 120_000, signal });
   return moves[moves.length - 1];
 }
+export const solvedDays = (p: Progress) => Object.entries(p.daily).filter(([, d]) => !d.shown).map(([d]) => Number(d));

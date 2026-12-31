@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, Camera, Download, Globe, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, Camera, Download, Globe, Home as HomeIcon, LayoutGrid, Search, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
@@ -53,6 +53,9 @@ function at(found: { game?: Game; error?: string }, ply?: string) {
   return found;
 }
 
+/** The opening is another one in the morning, by day, in the evening and at night. */
+const hourOf = (h: number) => (h < 5 || h >= 21 ? 'night' : h < 11 ? 'dawn' : h < 17 ? 'day' : 'dusk');
+
 /** Browsers that can install the app hand over this event. It works once. */
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
 function useInstall() {
@@ -66,9 +69,16 @@ function useInstall() {
   return event && (() => { setEvent(null); void event.prompt(); });
 }
 
+/** For one hand: brings the top of the screen down to the thumb, and lets it go back up. */
+function Reach() {
+  const [low, setLow] = useState(false);
+  useEffect(() => { const d = document.documentElement.dataset; if (low) d.low = ''; else delete d.low; return () => { delete d.low; }; }, [low]);
+  return <button type="button" className="reach" aria-pressed={low} aria-label="Bring the top down" onClick={() => setLow(!low)}><ChevronsDown size={24} /></button>;
+}
+
 export function App() {
   const route = useRoute();
-  const { sound, lang, voice } = useSettings();
+  const { sound, lang, voice, hand } = useSettings();
   const [tuning, setTuning] = useState(false);
   const [view, ...rest] = (route ?? '').split('/');
   const arg = rest.join('/');
@@ -83,7 +93,7 @@ export function App() {
   const found = useMemo(() => (view === 'review' ? open(arg) : view === 'g' ? at(open('', rest[0]), rest[1]) : null), [view, arg, rest[0], rest[1]]);
 
   // The opening plays once, when the page loads. Later visits to a screen start at once.
-  useEffect(() => { const t = setTimeout(() => { document.documentElement.dataset.ready = ''; }, 1500); return () => clearTimeout(t); }, []);
+  useEffect(() => { document.documentElement.dataset.hour = hourOf(new Date().getHours()); const t = setTimeout(() => { document.documentElement.dataset.ready = ''; }, 1500); return () => clearTimeout(t); }, []);
   useEffect(() => {
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) navigator.serviceWorker.register(`${BASE_PATH}/sw.js`).catch(() => undefined);
   }, []);
@@ -106,6 +116,7 @@ export function App() {
       </header>
       {job?.state.status === 'working' && !arg.startsWith(job.id) && <a className="working-on" href={`#/review/${job.id}`} style={{ ['--done' as string]: job.state.done / job.state.total }}>Your review is still running, {Math.round((job.state.done / job.state.total) * 100)}%</a>}
       {trail.from !== undefined && !(job?.state.status === 'working' && trail.from.includes(job.id)) && ['board', 'play'].includes(view) && <a className="way-back" href={`#/${trail.from}`}><ArrowLeft size={18} />{trail.from === 'scan' ? 'Back to your picture' : trail.from.startsWith('train') ? 'Back to the puzzle' : 'Back to your review'}</a>}
+      {hand !== 'off' && <Reach />}
       <OnlineLayer here={view === 'online' || view === 'watch'} />
       <main id="main" tabIndex={-1} data-way={trail.way} key={`${view || 'home'} ${lang} ${voice}`} data-view={view || 'home'}>
         {route === null ? null : shut ? <Closed />

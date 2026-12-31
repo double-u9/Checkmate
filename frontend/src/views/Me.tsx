@@ -1,18 +1,19 @@
 'use client';
 import { Check, Circle, Download, IdCard, Share2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { BADGES, level, longest, mineOf, points, rankOf, sum, week, type Deeds, type Fault, type Mine, type Sum } from '@/core/me';
+import { BADGES, level, mineOf, points, rankOf, sum, week, type Fault, type Mine, type Sum } from '@/core/me';
 import { dayOf, players } from '@/core/puzzles';
 import { findGame, loadGames } from '@/lib/games';
 import { allDigests } from '@/lib/mine';
 import { drawPlayer } from '@/lib/player-card';
 import { keep } from '@/lib/keep';
 import { go } from '@/lib/route';
-import { progress, useProgress } from '@/lib/train';
+import { deedsOf } from '@/lib/level';
+import { progress, solvedDays, useProgress } from '@/lib/train';
 import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { Dialog } from '@/ui/Dialog';
-import { solvedDays, useToday } from './Train';
+import { useToday } from './Train';
 
 const FAULT: Record<Fault, [string, string, string, string]> = {
   hung: ['A piece was left to be taken', 'Before each move, look at what the other side attacks.', 'train/survival', 'Practise calm looks'],
@@ -33,7 +34,7 @@ export function MeView() {
   const s = useMemo(() => sum(mine), [mine]);
   const [now] = useState(() => Date.now());
   const w = useMemo(() => week(mine, now), [mine, now]);
-  const days = solvedDays(p), deeds: Deeds = { mine, solved: p.solved, daily: days.length, longest: longest(days), stars: Object.values(p.tower).reduce((a, b) => a + b, 0), floors: Object.keys(p.tower).length, race: p.best.race, survival: p.best.survival };
+  const days = solvedDays(p), deeds = deedsOf(p, mine, days);
   const pts = points(deeds), l = level(pts), rank = rankOf(l.n), got = BADGES.filter((b) => b.of(deeds) >= b.need);
   const [card, setCard] = useState(false);
   const pick = (n: string) => progress((q) => ({ me: q.me.some((m) => m.toLowerCase() === n.toLowerCase()) ? q.me.filter((m) => m.toLowerCase() !== n.toLowerCase()) : [...q.me, n] }));

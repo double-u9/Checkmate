@@ -16,7 +16,8 @@ import { isCalm, NODES, updateSettings, useSettings, type Settings } from '@/lib
 import { useReview } from '@/lib/useReview';
 import { Badge } from '@/ui/Badge';
 import { Board, type Arrow } from '@/ui/Board';
-import { EvalBar, EvalGraph } from '@/ui/Eval';
+import { EvalBar, EvalGraph, whiteShare } from '@/ui/Eval';
+import { SlowMate } from '@/ui/SlowMate';
 import { MoveList } from '@/ui/MoveList';
 import { Pulse } from '@/ui/Pulse';
 import { Report } from '@/ui/Report';
@@ -90,6 +91,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   /** Another move from the same position, and where it leads. */
   const [other, setOther] = useState<{ stage: 'pick' | 'thinking' | 'shown'; fen?: string; last?: { from: string; to: string }; note?: string } | null>(null);
   const [plan, setPlan] = useState(false);
+  const [slow, setSlow] = useState(false);
   const canSay = useVoice();
   const [aloud, setAloud] = useKept('aloud', false);
   const [practice, setRetry] = useKept<Try | null>(`review:${game.id}:retry`, null);
@@ -111,7 +113,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
   }, [n, review.moves, setPly, setTab, setRetry]);
 
   useEffect(() => {
-    if (film || share || reel) return;
+    if (film || share || reel || slow) return;
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (e.altKey || e.ctrlKey || e.metaKey || t.closest('input,textarea,select')) return;
@@ -124,7 +126,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [jump, ply, n, film, share, reel, move, setFlipped]);
+  }, [jump, ply, n, film, share, reel, slow, move, setFlipped]);
 
   // With the voice on, each move is explained aloud as you come to it.
   useEffect(() => { if (aloud && canSay && tab === 'coach' && move && !film && !reel) sayAloud(move.explanation); return hush; }, [aloud, canSay, tab, move, film, reel]);
@@ -222,6 +224,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
           <EvalBar score={ply ? move!.evalAfter : review.startEval} flipped={flipped} mated={move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined} />
           <Board fen={fen} flipped={flipped} last={last} badge={badge} arrows={arrows} marks={marks}
             movable={retry && retry.stage === 'try' ? target!.side : other?.stage === 'pick' ? move!.side : null} onMove={retry ? answer : other ? whatIf : undefined}
+            camera mood={best || line || other || retry ? undefined : whiteShare(ply ? move!.evalAfter : review.startEval, move?.san.endsWith('#') ? (move.side === 'w' ? 'b' : 'w') : undefined)}
             label={retry ? 'Find the better move' : other ? 'Try another move' : 'Game board'} />
         </div>
         <Strip game={game} side={flipped ? 'b' : 'w'} fen={fen} accuracy={review[flipped ? 'black' : 'white'].accuracy} />
@@ -264,6 +267,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
                   {canSay && <button type="button" className="icon aloud" aria-pressed={aloud} aria-label="Read it to me" title="Read it to me" onClick={() => setAloud(!aloud)}><AudioLines size={20} /></button>}</header>
                 <p lang={line ? 'en' : undefined}>{line ? numbered(move.before, line.steps.slice(1, line.i + 1).map((s) => s.san)) || 'From the position before the move…' : move.explanation}</p>
                 <div className="row">
+                  {move.san.endsWith('#') && !isCalm() && <button className="btn red" onClick={() => setSlow(true)}><Clapperboard size={16} />The mate, slowly</button>}
                   {move.best && move.best.san !== move.san && move.rating !== 'best' && (move.rating !== 'book' || move.loss > 2) && <button className="btn" aria-pressed={best && !line} onClick={() => { setLine(null); setBest((v) => !v); look(); }}><Lightbulb size={16} />Best was {move.best.san}</button>}
                   {best && !line && move.best && move.best.line.length > 2 && <button className="btn" aria-pressed={plan} onClick={() => { setPlan((v) => !v); look(); }}><Route size={16} />The plan</button>}
                   {move.best && move.best.line.length > 1 && <button className="btn" onClick={() => { if (line) setLine(null); else showLine(); look(); }}>{line ? 'Back to the game' : 'Play the best line'}</button>}
@@ -318,6 +322,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
           <button onClick={() => jump(n)} disabled={ply >= n} aria-label="Last position"><ChevronLast /></button>
         </nav>
       </div>
+      {slow && move && <SlowMate move={move} flipped={flipped} onClose={() => setSlow(false)} />}
       {film && <Film game={game} review={review} flipped={flipped} onClose={() => setFilm(false)} />}
       {reel && <ReelView game={game} review={review} onClose={() => setReel(false)} />}
       {share && <ShareSheet game={game} review={review} ply={ply} onClose={() => setShare(false)} />}

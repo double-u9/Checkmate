@@ -21,6 +21,12 @@ interface Props {
   /** Replaces normal play: a tap on any square is reported as is (used by the editor). */
   onSquare?: (square: string) => void;
   label?: string;
+  /** White's chances, 0 to 100. The light and the cracks follow them. */
+  mood?: number;
+  /** Moves in on a Brilliant, a Blunder and a mate. */
+  camera?: boolean;
+  /** Everything at a fifth of the speed. */
+  slow?: boolean;
   children?: React.ReactNode;
 }
 
@@ -62,8 +68,8 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', children }: Props) {
-  const { theme, coords } = useSettings();
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, children }: Props) {
+  const { theme, coords, mood: feels } = useSettings();
   const root = useRef<HTMLDivElement>(null);
   const [men, setMen] = useState<Man[]>(() => follow([], fen));
   const [shown, setShown] = useState(fen);
@@ -131,6 +137,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const press = useRef<{ sq: string; x: number; y: number; moved: boolean; was: string | null } | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
     swallow.current = false;
+    zoom.current?.cancel();
     if (e.button !== 0 || promo || onSquare) return;
     const sq = squareAt(e.clientX, e.clientY);
     if (!sq || !canMove(sq)) return;
@@ -170,16 +177,19 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const swallow = useRef(false);
 
   // The piece that just moved: knights jump, a Brilliant one rises, a dropped one settles.
-  const dropped = useRef(false);
+  const dropped = useRef(false), zoom = useRef<Animation | null>(null);
   const landed = last?.to, struck = !!taken, king = checked, hero = badge?.rating === 'brilliant';
   useLayoutEffect(() => {
     const set = dropped.current;
-    dropped.current = false;
+    dropped.current = false; zoom.current?.cancel();
     if (!beat || !landed || isCalm()) return;
+    if (slow || (camera && (hero || mated || badge?.rating === 'blunder'))) zoom.current = closeUp(root.current!, at(landed), slow ? 1.7 : 1.32, slow ? 4600 : hero ? 1500 : 1150);
     const el = root.current?.querySelector<HTMLElement>(`[data-man="${landed}"]`);
     const code = el?.dataset.code?.toLowerCase();
     if (!el) return;
     const art = el.firstElementChild!;
+    if (slow) { art.animate([{ transform: 'none' }, { transform: 'scale(1.3)', offset: 0.5 }, { transform: 'scale(1.25)', offset: 0.85 }, { transform: 'none' }], { duration: 2050, easing: 'ease-in-out' }); return; }
+    if (code === 'r') root.current!.animate([0, 1.1, -0.7, 0.35, 0].map((y) => ({ translate: `0 ${y}%` })), { duration: 300, delay: 170, easing: 'ease-out' });
     if (set) art.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(.94)', offset: 0.6 }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
     else if (code === 'n') art.animate([{ transform: 'none' }, { transform: 'translateY(-46%) scale(1.22) rotate(-7deg)', offset: 0.45 }, { transform: 'translateY(4%) scale(1.08, .9)', offset: 0.8 }, { transform: 'none' }], { duration: 340, easing: 'ease-in-out' });
     else art.animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'scale(1.06, .95)', offset: 0.75 }, { transform: 'none' }], { duration: 290, easing: 'ease-out' });
@@ -222,7 +232,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const spot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
 
   return (
-    <div className="board" data-theme={theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
+    <div className="board" data-theme={theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
       aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
       data-live={interactive || undefined}>
@@ -254,6 +264,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         </div>
       ))}
 
+      {mood !== undefined && feels && <Mood share={flipped ? 100 - mood : mood} />}
+      {beat > 0 && last && last.from !== last.to && pieces[last.to] && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...spot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
       {beat > 0 && last && last.from !== last.to && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
       {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={spot(checked)} aria-hidden />}
       <div className="men" aria-hidden>
@@ -295,6 +307,40 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     </div>
   );
 }
+
+/** Moves in on one square and back out. The frame of the board stays where it is. */
+function closeUp(el: HTMLElement, { x, y }: { x: number; y: number }, most: number, ms: number) {
+  const ox = (x + 0.5) * 12.5, oy = (y + 0.5) * 12.5, frames: Keyframe[] = [];
+  for (let k = 0; k <= 24; k++) {
+    const t = k / 24, way = t < 0.4 ? t / 0.4 : t > 0.75 ? (1 - t) / 0.25 : 1, s = 1 + (most - 1) * way * way * (3 - 2 * way), cut = 1 - 1 / s;
+    frames.push({ transform: `scale(${s})`, transformOrigin: `${ox}% ${oy}%`, clipPath: `inset(${oy * cut}% ${(100 - ox) * cut}% ${(100 - oy) * cut}% ${ox * cut}%)` });
+  }
+  return el.animate(frames, { duration: ms, delay: 60 });
+}
+
+/** Light falls on the side that is winning. The edge of the other side goes dark and cracks, deeper as it gets worse. */
+function Mood({ share }: { share: number }) {
+  const side = (bottom: boolean) => {
+    const own = bottom ? share : 100 - share, bad = Math.max(0, (50 - own) / 50);
+    return (
+      <div className="mood" key={bottom ? 'b' : 't'} data-at={bottom ? 'bottom' : 'top'}>
+        <i style={{ opacity: Math.min(1, bad * 1.15) }} /><b style={{ opacity: Math.max(0, (own - 50) / 50) }} />
+        <svg viewBox="0 0 800 800">{WEAR.map((d, n) => <g key={n} style={{ opacity: bad > [0.3, 0.55, 0.8][n] ? 1 : 0 }}><path d={d} className="glint" transform="translate(2 2)" /><path d={d} /></g>)}</svg>
+      </div>
+    );
+  };
+  return <div className="moods" aria-hidden>{side(true)}{side(false)}</div>;
+}
+/** Three layers of cracks from the lower edge upwards. */
+const WEAR = [[130, 610], [330, 760], [40, 470]].map((starts, n) => starts.map((x0, i) => {
+  let x = x0, y = 804, d = `M${x} ${y}`;
+  for (let k = 0; k < 3 + n * 2; k++) {
+    const r = ((x0 * 7 + k * 53 + n * 31) % 19) / 19;
+    x += (r - 0.5) * 74; y -= 26 + ((x0 + k * 37) % 30); d += `L${x.toFixed(0)} ${y.toFixed(0)}`;
+    if (k === 1 + n) d += `l${i ? 34 : -38} ${-18 - r * 20}l${i ? 20 : -14} -24M${x.toFixed(0)} ${y.toFixed(0)}`;
+  }
+  return d;
+}).join(''));
 
 /** The path of the last move, which burns out behind the piece. */
 function Streak({ a, b }: { a: { x: number; y: number }; b: { x: number; y: number } }) {

@@ -129,7 +129,7 @@ export function LiveTable({ t }: { t: Table }) {
         {looking && !t.over && <p className="dim">You are watching. The players see how many friends look on, and nothing else.</p>}
         {!t.over && !looking && <p className="dim">{t.daily ? 'Play it with your own head: no engine and no help from others.' : 'Hints, ratings and the review stay closed until the game ends.'}</p>}
       </div>
-      {ending && t.over && <Finale outcome={outcome} how={tr(how)} fen={fen} side={me} flipped={me === 'b'} rated={[]} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} onReview={review} onAgain={t.cup ? leaveTable : again} again={t.cup ? 'Back to the cup' : undefined} onClose={() => setEnding(false)} />}
+      {ending && t.over && <Finale mate={last?.san.endsWith('#') ? last : undefined} outcome={outcome} how={tr(how)} fen={fen} side={me} flipped={me === 'b'} rated={[]} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} onReview={review} onAgain={t.cup ? leaveTable : again} again={t.cup ? 'Back to the cup' : undefined} onClose={() => setEnding(false)} />}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { playFinale } from '@/lib/sound';
 import { isCalm, useSettings } from '@/lib/settings';
 import { RATING_LABEL } from '@/ui/art';
 import { Badge, Piece } from '@/ui/Badge';
+import { SlowMate, type LastMove } from '@/ui/SlowMate';
 
 export type Outcome = 'win' | 'loss' | 'draw';
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   title?: string;
   /** In the story: the last words of the opponent, the stars, and the way up. */
   quest?: { says: string; stars: number; onUp?: () => void };
+  /** The move that gave mate, for the slow replay. */
+  mate?: LastMove;
   onReview: () => void;
   onAgain: () => void; again?: string;
   onClose: () => void;
@@ -33,10 +36,11 @@ const SHOW = ['brilliant', 'great', 'best', 'excellent', 'tricky', 'inaccuracy',
 
 /** The end of a game against the engine. A win sends a shock wave out from the fallen king and throws the enemy
  *  off the board. A loss puts out the lights until only your king is lit. A draw cuts the board in two equal halves. */
-export function Finale({ outcome, how, fen, side, flipped, rated, over, title, quest, onReview, onAgain, again = 'Play again', onClose }: Props) {
+export function Finale({ outcome, how, fen, side, flipped, rated, over, title, quest, mate, onReview, onAgain, again = 'Play again', onClose }: Props) {
   const { theme } = useSettings();
   const [box] = useState(() => { const r = over(); return r ? { left: r.left, top: r.top, width: r.width } : { left: 0, top: 60, width: Math.min(innerWidth, innerHeight) }; });
   const calm = useMemo(() => isCalm(), []);
+  const [slow, setSlow] = useState(false);
   const [told, setTold] = useState(calm);
   const first = useRef<HTMLButtonElement>(null), dialog = useRef<HTMLDivElement>(null);
 
@@ -78,6 +82,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, title, q
     <div className="finale" data-out={outcome} data-theme={theme} data-told={told || undefined} role="dialog" aria-modal="true" aria-label={`${TITLE[outcome]}. ${how}`} tabIndex={-1} ref={dialog}
       onClick={() => !told && setTold(true)}
       onKeyDown={(e) => {
+        if (slow) return;
         if (e.key === 'Escape') onClose();
         else if (!told && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setTold(true); }
         else if (e.key === 'Tab') {
@@ -90,6 +95,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, title, q
         {outcome === 'win' && <i className="fin-ring" style={cells.find((c) => c.king)?.vars} />}
       </div>
       {outcome === 'win' && <div className="fin-chips" aria-hidden>{Array.from({ length: 30 }, (_, i) => <i key={i} style={{ left: `${(i * 37 + 5) % 100}%`, ['--t' as string]: `${2.2 + ((i * 13) % 10) / 5}s`, ['--w' as string]: `${(i * 7) % 12 / 6}s`, ['--s' as string]: `${8 + (i * 5) % 12}px`, ['--r' as string]: `${(i % 2 ? 1 : -1) * (300 + i * 20)}deg` }} />)}</div>}
+      {slow && mate && <SlowMate move={mate} flipped={flipped} onClose={() => setSlow(false)} />}
       {told && (
         <div className="fin-card">
           <div className="fin-king" aria-hidden><Piece code={side === 'w' ? 'K' : 'k'} />{outcome === 'draw' && <Piece code={side === 'w' ? 'k' : 'K'} />}</div>
@@ -100,7 +106,7 @@ export function Finale({ outcome, how, fen, side, flipped, rated, over, title, q
           {rated.length > 0 && <div className="fin-stats"><b>{accuracy.toFixed(0)}<small>Your accuracy</small></b>{counts.map(([r, n]) => <span key={r} title={RATING_LABEL[r]}><Badge rating={r} size={26} label />{n}</span>)}</div>}
           {story && <p className="fin-story"><Badge rating={story.rating} size={30} /><span><b>{`${outcome === 'win' ? 'Your finest move' : 'Where it slipped'}: ${story.before.split(' ')[5]}${story.side === 'w' ? '.' : '…'} ${story.san}`}</b>{story.explanation}</span></p>}
           <div className="fin-row">{quest?.onUp ? <button ref={first} className="btn red big" onClick={quest.onUp}>Up the stairs</button> : null}<button ref={quest?.onUp ? undefined : first} className={`btn big${quest?.onUp ? '' : ' red'}`} onClick={onReview}>Review this game</button><button className="btn big" onClick={onAgain}>{again}</button></div>
-          <button className="link" onClick={onClose}>See the final position</button>
+          <div className="fin-links">{mate && !calm && <button className="link" onClick={() => setSlow(true)}>The mate, slowly</button>}<button className="link" onClick={onClose}>See the final position</button></div>
         </div>
       )}
     </div>

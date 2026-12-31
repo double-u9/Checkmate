@@ -13,6 +13,31 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** Music for a game: a low drone and a heart that beats faster as the danger grows. 0 is calm, 1 is the edge. */
+let score: { low: OscillatorNode; sour: OscillatorNode; all: GainNode; edge: GainNode; f: BiquadFilterNode; at: number; next: ReturnType<typeof setTimeout> } | null = null;
+export function tension(level: number | null) {
+  const a = level === null ? null : audio();
+  if (level === null || !a) {
+    if (score && ctx) { const s = score; clearTimeout(s.next); s.all.gain.setTargetAtTime(0, ctx.currentTime, 0.25); setTimeout(() => { s.low.stop(); s.sour.stop(); }, 1500); }
+    score = null; return;
+  }
+  if (!score) {
+    const low = a.createOscillator(), sour = a.createOscillator(), all = a.createGain(), edge = a.createGain(), f = a.createBiquadFilter();
+    low.type = sour.type = 'sawtooth'; low.frequency.value = 55; sour.frequency.value = 58.3; f.type = 'lowpass'; all.gain.value = 0; edge.gain.value = 0;
+    low.connect(f); sour.connect(edge).connect(f); f.connect(all).connect(a.destination); low.start(); sour.start();
+    score = { low, sour, all, edge, f, at: level, next: setTimeout(beat, 400) };
+  }
+  score.at = level;
+  const t = a.currentTime;
+  score.all.gain.setTargetAtTime(0.035 + level * 0.05, t, 0.8); score.edge.gain.setTargetAtTime(level * level * 0.8, t, 0.8); score.f.frequency.setTargetAtTime(140 + level * 520, t, 0.8);
+}
+function beat() {
+  if (!score || !ctx) return;
+  if (!enabled) return tension(null);
+  if (!document.hidden) { const t = ctx.currentTime + 0.01, g = 0.16 + score.at * 0.3; tone(ctx, t, 62, 0.16, g, 'sine', 38); tone(ctx, t + 0.17, 54, 0.14, g * 0.7, 'sine', 36); }
+  score.next = setTimeout(beat, 60000 / (48 + score.at * 84));
+}
+
 /** While a video is being made, the same sounds also go into it. */
 let mix: { all: GainNode; tape: MediaStreamAudioDestinationNode } | null = null;
 const out = (a: AudioContext): AudioNode => mix?.all ?? a.destination;

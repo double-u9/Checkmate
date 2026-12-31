@@ -4,9 +4,11 @@ import { setLang, type Lang } from '@/i18n';
 import type { Voice } from '@/i18n/moves';
 import { setSound } from './sound';
 
-export type BoardTheme = 'red' | 'ink' | 'paper';
-export interface Settings { theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep'; live: boolean; lang: Lang; voice: Voice; motion: 'full' | 'calm' }
-const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard', live: true, lang: 'en', voice: 'written', motion: 'full' };
+export type BoardTheme = 'red' | 'ink' | 'paper' | 'wine' | 'ember' | 'print';
+/** Looks that are earned, with the level that opens each. */
+export const EARNED: [BoardTheme, string, number][] = [['wine', 'Wine', 3], ['ember', 'Ember', 6], ['print', 'Old print', 10]];
+export interface Settings { theme: BoardTheme; sound: boolean; coords: boolean; depth: 'quick' | 'standard' | 'deep'; live: boolean; lang: Lang; voice: Voice; motion: 'full' | 'calm'; /** The board shows who is winning: its light and its cracks. */ mood: boolean; music: boolean; sight: 'red' | 'blue'; hand: 'off' | 'right' | 'left' }
+const DEFAULT: Settings = { theme: 'red', sound: true, coords: true, depth: 'standard', live: true, lang: 'en', voice: 'written', motion: 'full', mood: true, music: false, sight: 'red', hand: 'off' };
 export const NODES = { quick: 80_000, standard: 220_000, deep: 800_000 };
 const KEY = 'checkmate.settings.v2';
 let current: Settings | null = null;
@@ -16,7 +18,7 @@ const subs = new Set<() => void>();
 function apply(s: Settings) {
   setSound(s.sound); setLang(s.lang, s.voice);
   const root = document.documentElement;
-  root.lang = s.lang; root.dir = s.lang === 'ar' ? 'rtl' : 'ltr'; root.dataset.motion = s.motion;
+  root.lang = s.lang; root.dir = s.lang === 'ar' ? 'rtl' : 'ltr'; root.dataset.motion = s.motion; root.dataset.sight = s.sight; root.dataset.hand = s.hand;
 }
 /** True when the app should keep still. */
 export const isCalm = () => read().motion === 'calm' || matchMedia('(prefers-reduced-motion: reduce)').matches;

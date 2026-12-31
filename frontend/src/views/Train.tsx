@@ -8,12 +8,11 @@ import { loadGames } from '@/lib/games';
 import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
-import { oneMore, progress, useBank, useProgress, type Progress } from '@/lib/train';
+import { oneMore, progress, useBank, useProgress, type Progress, solvedDays } from '@/lib/train';
 import { DrillShelf, DrillView, isDrill } from './Drills';
 import { Board } from '@/ui/Board';
 import { Solver, type Result } from '@/ui/Solver';
 
-export const solvedDays = (p: Progress) => Object.entries(p.daily).filter(([, d]) => !d.shown).map(([d]) => Number(d));
 /** The date of today, and it moves on when the app stays open past midnight. */
 export function useToday() {
   const [today, set] = useState(() => dayOf(new Date()));
