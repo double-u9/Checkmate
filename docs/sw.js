@@ -1,6 +1,6 @@
 // Written by scripts/build-sw.mjs
-const CACHE = 'checkmate-e9cb91179b87';
-const FILES = ["_next/static/4EDQlaRth_UzO3aoit9qS/_buildManifest.js","_next/static/4EDQlaRth_UzO3aoit9qS/_clientMiddlewareManifest.js","_next/static/4EDQlaRth_UzO3aoit9qS/_ssgManifest.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0uyl-6artxdov.js","_next/static/chunks/12zzghlqdi8c5.js","_next/static/chunks/1axy1kf5lgh-m.js","_next/static/chunks/1w998bag4a2ul.js","_next/static/chunks/2572es3nkoq5t.js","_next/static/chunks/2zgjte0x-mbmg.js","_next/static/chunks/3-ki0oftvzkf1.js","_next/static/chunks/34r1cgfcipqbo.js","_next/static/chunks/3aerdh49ecq6t.js","_next/static/chunks/3r_tnnxuyc66h.css","_next/static/chunks/3t756wkv5-4lz.css","_next/static/chunks/turbopack-21rqznpxefv6d.js","_next/static/chunks/turbopack-3yx0m5sw5yt_x.js","_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js","_next/static/media/archivo-s.p.1hhtg_21w01jw.woff2","_next/static/media/vision.worker.3x117njgvwlqi.ts","data/drills.json","data/example.jpg","data/openings.json","data/puzzles.json","data/squares.bin","engine/stockfish-19-lite-single.js","engine/stockfish-19-lite-single.wasm","icon-192.png","icon-512.png","icon-mask.png","icon.svg","index.html","manifest.webmanifest"];
+const CACHE = 'checkmate-8f4fbfe6d098';
+const FILES = ["_next/static/chunks/0alyh4msjugji.js","_next/static/chunks/0cz1d0mv5g_q7.js","_next/static/chunks/0uyl-6artxdov.js","_next/static/chunks/12zzghlqdi8c5.js","_next/static/chunks/1w998bag4a2ul.js","_next/static/chunks/2572es3nkoq5t.js","_next/static/chunks/2zgjte0x-mbmg.js","_next/static/chunks/34r1cgfcipqbo.js","_next/static/chunks/3aerdh49ecq6t.js","_next/static/chunks/3im_kxxyze6ql.css","_next/static/chunks/3p64fb_f390k7.js","_next/static/chunks/3r_tnnxuyc66h.css","_next/static/chunks/turbopack-21rqznpxefv6d.js","_next/static/chunks/turbopack-3yx0m5sw5yt_x.js","_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js","_next/static/media/archivo-s.p.1hhtg_21w01jw.woff2","_next/static/media/vision.worker.3x117njgvwlqi.ts","_next/static/o7L5hGfZuIKIfrL-FP27k/_buildManifest.js","_next/static/o7L5hGfZuIKIfrL-FP27k/_clientMiddlewareManifest.js","_next/static/o7L5hGfZuIKIfrL-FP27k/_ssgManifest.js","data/drills.json","data/example.jpg","data/openings.json","data/puzzles.json","data/squares.bin","engine/stockfish-19-lite-single.js","engine/stockfish-19-lite-single.wasm","icon-192.png","icon-512.png","icon-mask.png","icon.svg","index.html","manifest.webmanifest"];
 const HOME = new URL('index.html', registration.scope).href;
 
 self.addEventListener('install', (e) => {
@@ -11,6 +11,15 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+  // Another app on the phone shares pictures with this one. They wait here until the page takes them, and go nowhere else.
+  if (e.request.method === 'POST' && url.pathname === new URL('share', registration.scope).pathname) {
+    e.respondWith(e.request.formData().then(async (form) => {
+      const c = await caches.open('checkmate.shared');
+      await Promise.all(form.getAll('pictures').map((f, i) => c.put(new URL('shared/' + i, registration.scope), new Response(f))));
+      return Response.redirect(new URL('./#/scan/shared', registration.scope).href, 303);
+    }).catch(() => Response.redirect(registration.scope, 303)));
+    return;
+  }
   if (e.request.method !== 'GET' || !url.href.startsWith(registration.scope)) return;
   // The page itself comes from the network when there is one, so an update shows at the next visit.
   if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match(HOME)));
