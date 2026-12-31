@@ -200,6 +200,62 @@ Flat|مسطحة
 Solid, in #D|مجسمة ثلاثية الأبعاد
 In #D, pieces that you drew keep their colours but not their shape.|في الشكل المجسم تبقى ألوان القطع التي رسمتها، أما شكلها فلا.
 Back to the lessons|رجوع إلى الدروس
+Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot tell wooden pieces apart in a photo.|يعمل مع لقطات الشاشة ورسوم الكتب وصور الشاشات، حتى المائلة. ولا يميّز أنواع القطع الخشبية في صورة.
+Follow a game on a real board|تابع لعبة على رقعة حقيقية
+Follow a real game|تابع لعبة حقيقية
+Stand the phone beside the board and play. Every move is written down for you.|وقّف التلفون يم الرقعة والعب، وكل نقلة تنكتب إلك.
+A game is still open. Point the camera at the same position to go on with it.|عندك لعبة بعدها مفتوحة. وجّه الكاميرا على نفس الوضعية حتى تكملها.
+Delete this game|امسح هاي اللعبة
+Go on with the camera|كمّل بالكاميرا
+Use a recorded video|استعمل فيديو مسجّل
+High and still|عالي وثابت
+Lean the phone on something, so that it sees the whole board from above the pieces.|سنّد التلفون على شي، بحيث يشوف الرقعة كلها من فوق القطع.
+All the pieces at home|كل القطع بمكانها
+It begins at the starting position. It follows what changes, so any set of pieces will do.|يبدي من وضعية البداية ويتابع التغيير، فأي شكل قطع يمشي.
+Seen only here|ينشاف هنا بس
+The video is read on this device. It is not kept and not uploaded.|الفيديو ينقرا على جهازك، وما ينحفظ ولا ينرفع.
+This is an early version, tested on made-up videos of a board only. When it is not certain, it asks you.|هاي نسخة أولى، انجربت على فيديوات مصنوعة لرقعة بس. ومن ما يتأكد، يسألك.
+What the camera sees|اللي تشوفه الكاميرا
+Stop at the start of the game|وقّف الفيديو ببداية اللعبة
+Fit the whole board in|خلي الرقعة كلها تبين
+Set the board to the position where you stopped.|رتّب الرقعة على الوضعية اللي وقفت بيها.
+All the pieces stand at home, and no hand is over the board.|كل القطع بمكانها، وماكو إيد فوق الرقعة.
+The board is ready|الرقعة جاهزة
+Do the lines lie on the squares?|الخطوط جاية على المربعات؟
+Drag the four corners to the corners of the squares, not to the edge of the wood.|اسحب الزوايا الأربعة لزوايا المربعات، مو لحافة الخشب.
+This does not look like the position where you stopped. Check the corners and the sides.|هاي ما تشبه الوضعية اللي وقفت بيها. شوف الزوايا والجهات.
+This does not look like the starting position. Check the corners and the sides.|هاي ما تشبه وضعية البداية. شوف الزوايا والجهات.
+White needs a light square at the right hand. The board may be turned.|لازم يكون على يمين الأبيض مربع فاتح. يمكن الرقعة مفتولة.
+Start following|ابدي المتابعة
+Fit the lines|ضبّط الخطوط
+Turn the sides|دوّر الجهات
+New picture|صورة جديدة
+The game on your board|اللعبة اللي على رقعتك
+Which move was it?|يا نقلة چانت؟
+The board is not where it was|الرقعة تحركت من مكانها
+That was not clear|هاي ما كانت واضحة
+The game is a draw|اللعبة تعادل
+Paused|متوقف
+You can also play the move on this board yourself.|تكدر هم تلعب النقلة بإيدك على هاي الرقعة.
+The phone or the board has moved, or something covers it.|التلفون لو الرقعة تحركت، لو أكو شي مغطيها.
+Set the corners again|عيّن الزوايا من جديد
+The pawn became a|البيدق صار
+Review the game|راجع اللعبة
+Not finished|ما خلصت
+How did it end? Your game opens in the review.|شلون خلصت؟ لعبتك تنفتح بالمراجعة.
+Play the first move, then take your hand away.|العب أول نقلة، وبعدين شيل إيدك.
+Say the moves|انطق النقلات
+A move can be put in by hand at any time. The engine gives no help during the game.|تكدر تدخل أي نقلة بإيدك بأي وقت. والمحرك ما يساعد أثناء اللعبة.
+The camera is blocked for this site. Allow it in the browser, then try again.|الكاميرا ممنوعة على هذا الموقع. اسمح بيها من المتصفح وجرّب مرة ثانية.
+No camera was found on this device.|ماكو كاميرا بهذا الجهاز.
+Another app is using the camera. Close it and try again.|تطبيق ثاني دا يستعمل الكاميرا. سدّه وجرّب مرة ثانية.
+The camera did not open.|الكاميرا ما انفتحت.
+This browser cannot open the camera here. Try a recorded video.|هذا المتصفح ما يكدر يفتح الكاميرا هنا. جرّب فيديو مسجّل.
+The camera stopped. Open it again to go on.|الكاميرا وقفت. افتحها مرة ثانية حتى تكمل.
+There is no picture yet. Wait a moment.|بعد ماكو صورة. انتظر لحظة.
+Review your move|راجع نقلتك
+Review your # moves|راجع نقلاتك (#)
+Game on a real board|لعبة على رقعة حقيقية
 `;
 export const LINES_LESSONS: [RegExp, string][] = [
   [/^Position (\d+)$/, 'الوضعية رقم $1'],
@@ -207,4 +263,5 @@ export const LINES_LESSONS: [RegExp, string][] = [
   [/^Next: (.+)$/, 'التالي: @1'],
   [/^Star on ([a-h][1-8])$/, 'نجمة على \u2066$1\u2069'],
   [/^Step (\d+) of (\d+)$/, 'الخطوة $1 من $2'],
+  [/^The move before was read as (.+)\. It is corrected\.$/, 'النقلة اللي قبلها انقرت \u2066$1\u2069، وتصححت.'],
 ];

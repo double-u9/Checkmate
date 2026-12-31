@@ -142,7 +142,8 @@ export function ScanView({ shared }: { shared?: boolean }) {
         <p className="lead">Show a board. Get it back ready to analyse.</p>
         <div className="row">{pickers}</div>
         {error && <p className="error" role="alert">{error}</p>}
-        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot read wooden pieces on a table yet.</p>
+        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot tell wooden pieces apart in a photo.</p>
+        <button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button>
         <p className="stays"><HardDrive size={18} />Read on this device. Your picture is not uploaded.</p>
       </div>
       <button className="example" onClick={() => fetch(`${BASE_PATH}/data/example.jpg`).then((r) => r.blob()).then(take).catch(() => setError('The example did not load.'))}>
@@ -181,7 +182,7 @@ export function ScanView({ shared }: { shared?: boolean }) {
 }
 
 /** The picture with four handles. A lens shows what is under the finger. */
-function Picker({ arrows, flipped, pic, corners, busy, onChange }: { arrows: string[]; flipped: boolean; pic: Picture; corners: Corners | null; busy: boolean; onChange: (c: Corners, done: boolean) => void }) {
+export function Picker({ arrows, flipped, pic, corners, busy, onChange, children }: { children?: React.ReactNode; arrows: string[]; flipped: boolean; pic: Picture; corners: Corners | null; busy: boolean; onChange: (c: Corners, done: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState<number | null>(null);
   const place = (e: React.PointerEvent, i: number) => {
@@ -215,6 +216,7 @@ function Picker({ arrows, flipped, pic, corners, busy, onChange }: { arrows: str
           onPointerMove={(e) => held === i && onChange(place(e, i), false)}
           onPointerUp={(e) => { if (held === i) { setHeld(null); onChange(place(e, i), true); } }} onPointerCancel={() => setHeld(null)} />
       ))}
+      {children}
       {held !== null && corners && <i className="lens" data-side={corners[held][0] < pic.w / 2 ? 'r' : 'l'} style={{ backgroundImage: `url(${pic.url})`, backgroundSize: `${pic.w}px auto`, backgroundPosition: `${60 - corners[held][0]}px ${60 - corners[held][1]}px` }} />}
     </div>
   );

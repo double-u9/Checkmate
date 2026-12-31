@@ -220,7 +220,6 @@ Not now|ليس الآن
 Take a photo|التقط صورة
 Picture to position|من صورة إلى وضعية
 Show a board. Get it back ready to analyse.|صوّر رقعة، وخذها جاهزة للتحليل.
-Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot read wooden pieces on a table yet.|يعمل مع لقطات الشاشة ورسوم الكتب وصور الشاشات، حتى المائلة. لا يقرأ القطع الخشبية على الطاولة بعد.
 Read on this device. Your picture is not uploaded.|تُقرأ على جهازك. صورتك لا تُرفع.
 The example did not load.|لم يُحمَّل المثال.
 Try this one|جرّب هذه

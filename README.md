@@ -40,6 +40,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Review** | Paste a PGN or FEN, open a file, or look up games by chess.com or Lichess username. You get an evaluation bar and graph, accuracy for both players, the key moments, best-move arrows and a reason for each move. |
 | **Retry** | Go back to each mistake and find the better move on the board, with a hint if you want one. |
 | **Scan** | Turn a screenshot, a photo of a board diagram or a moment in a video into a position you can analyse or play. Paste it, drop several at once, or share it to the app from your phone. |
+| **Follow a real game** | Stand the phone beside a wooden board and play. The camera finds the board, writes down every move, and hands the game to the review. When it is not certain, it asks. The video stays on your device. |
 | **Learn** | Lessons from zero, taught by the six pieces and played on the board, from the first rook move to the first mate. **Kids mode** gives the pieces faces, reads the lessons aloud where the device has a voice, and closes online play. |
 | **Train** | A puzzle of the day, a race, survival, mates in one to three, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
 | **Openings** | Three questions find the openings that suit you. Learn each line by playing it, add your own, and repeat them on the day they are due. |
@@ -89,7 +90,9 @@ Drop in a picture. Checkmate finds the board, even when it is tilted, straighten
 
 We measured it on 120 new pictures of positions from random games, drawn with two piece sets it had never been trained on: 60 as phone screenshots and 60 tilted, blurred and unevenly lit like photos. It read all 120 boards without a mistake. Those pictures were made by a computer. We have not measured it on photos from a real camera, so check the position before you trust it.
 
-**What it cannot do:** read wooden pieces on a real table. It learned from drawn boards, so use it for screenshots, books, and photos of a screen.
+**What it cannot do:** tell wooden pieces apart in a photo. It learned from drawn boards, so use it for screenshots, books, and photos of a screen.
+
+**A game on a real board** is followed in another way: the start is known, so the app only has to see which legal move changed the picture. In 8 videos of games on a drawn 3D board, from four places and one of them dark, it wrote down 214 of 224 moves by itself, asked about the other 10, and got none wrong. Those videos were made by a computer. We have not tried it on a real board yet.
 
 ## Run it
 
