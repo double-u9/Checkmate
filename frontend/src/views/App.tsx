@@ -28,12 +28,13 @@ import { TermsView } from '@/ui/Terms';
 import { TrainView } from './Train';
 import { LearnView } from './Learn';
 import { FollowView } from './Follow';
+import { WoodView } from './Wood';
 
 const TABS = [
   { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me', 'year'] },
   { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms', 'openings', 'learn'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
-  { to: 'scan', label: 'Scan', icon: Camera, on: ['scan', 'follow'] },
+  { to: 'scan', label: 'Scan', icon: Camera, on: ['scan', 'follow', 'wood'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'pieces'] },
   { to: 'scout', label: 'Scout', icon: Search, on: ['scout'] },
 ];
@@ -44,7 +45,7 @@ const KIDS = [
   { to: 'play', label: 'Play', icon: Swords, on: ['play', 'openings'] },
   { to: 'tower', label: 'Tower', icon: Castle, on: ['tower'] },
   { to: 'train', label: 'Puzzles', icon: Puzzle, on: ['train'] },
-  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'scan', 'follow', 'review', 'g', 'me', 'year'] },
+  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'scan', 'follow', 'wood', 'review', 'g', 'me', 'year'] },
 ];
 const CLOSED = ['online', 'watch', 'scout'];
 
@@ -154,6 +155,7 @@ export function App() {
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
                 : view === 'scan' ? <ScanView shared={arg === 'shared'} />
                   : view === 'follow' ? <FollowView />
+                  : view === 'wood' ? <WoodView />
                   : view === 'scout' ? <ScoutView />
                     : <Home />}
       </main>

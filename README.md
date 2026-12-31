@@ -41,6 +41,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Retry** | Go back to each mistake and find the better move on the board, with a hint if you want one. |
 | **Scan** | Turn a screenshot, a photo of a board diagram or a moment in a video into a position you can analyse or play. Paste it, drop several at once, or share it to the app from your phone. |
 | **Follow a real game** | Stand the phone beside a wooden board and play. The camera finds the board, writes down every move, and hands the game to the review. When it is not certain, it asks. The video stays on your device. |
+| **Photo of a real board** | One photo of the pieces on the table. The app finds the board and the squares where white and black pieces stand. You tap the ones that are not pawns, in the photo or on the board. |
 | **Learn** | Lessons from zero, taught by the six pieces and played on the board, from the first rook move to the first mate. **Kids mode** gives the pieces faces, reads the lessons aloud where the device has a voice, and closes online play. |
 | **Train** | A puzzle of the day, a race, survival, mates in one to three, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
 | **Openings** | Three questions find the openings that suit you. Learn each line by playing it, add your own, and repeat them on the day they are due. |
@@ -93,6 +94,8 @@ We measured it on 120 new pictures of positions from random games, drawn with tw
 **What it cannot do:** tell wooden pieces apart in a photo. It learned from drawn boards, so use it for screenshots, books, and photos of a screen.
 
 **A game on a real board** is followed in another way: the start is known, so the app only has to see which legal move changed the picture. In 8 videos of games on a drawn 3D board, from four places and one of them dark, it wrote down 214 of 224 moves by itself, asked about the other 10, and got none wrong. Those videos were made by a computer. We have not tried it on a real board yet.
+
+**One photo of a real board** has no known start, so the app looks for the fewest standing pieces that explain everything that is not bare wood. On 120 positions from 8 drawn 3D games, with the corners right, it was wrong on 1.6 of the 64 squares on average. It does not know a knight from a bishop, and says so. It has not been tried on a photo of a real board.
 
 ## Run it
 

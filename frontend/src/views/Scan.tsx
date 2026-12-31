@@ -142,8 +142,8 @@ export function ScanView({ shared }: { shared?: boolean }) {
         <p className="lead">Show a board. Get it back ready to analyse.</p>
         <div className="row">{pickers}</div>
         {error && <p className="error" role="alert">{error}</p>}
-        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot tell wooden pieces apart in a photo.</p>
-        <button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button>
+        <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. For wooden pieces, use the button below.</p>
+        <div className="row"><button type="button" className="btn" onClick={() => go('wood')}><Camera size={18} />Photo of a real board</button><button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button></div>
         <p className="stays"><HardDrive size={18} />Read on this device. Your picture is not uploaded.</p>
       </div>
       <button className="example" onClick={() => fetch(`${BASE_PATH}/data/example.jpg`).then((r) => r.blob()).then(take).catch(() => setError('The example did not load.'))}>

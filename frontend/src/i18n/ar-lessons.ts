@@ -200,7 +200,7 @@ Flat|مسطحة
 Solid, in #D|مجسمة ثلاثية الأبعاد
 In #D, pieces that you drew keep their colours but not their shape.|في الشكل المجسم تبقى ألوان القطع التي رسمتها، أما شكلها فلا.
 Back to the lessons|رجوع إلى الدروس
-Works with screenshots, book diagrams and photos of a screen, even at an angle. It cannot tell wooden pieces apart in a photo.|يعمل مع لقطات الشاشة ورسوم الكتب وصور الشاشات، حتى المائلة. ولا يميّز أنواع القطع الخشبية في صورة.
+Works with screenshots, book diagrams and photos of a screen, even at an angle. For wooden pieces, use the button below.|يعمل مع لقطات الشاشة ورسوم الكتب وصور الشاشات، حتى المائلة. وللقطع الخشبية استخدم الزر اللي جوه.
 Follow a game on a real board|تابع لعبة على رقعة حقيقية
 Follow a real game|تابع لعبة حقيقية
 Stand the phone beside the board and play. Every move is written down for you.|وقّف التلفون يم الرقعة والعب، وكل نقلة تنكتب إلك.
@@ -230,6 +230,35 @@ Start following|ابدي المتابعة
 Fit the lines|ضبّط الخطوط
 Turn the sides|دوّر الجهات
 New picture|صورة جديدة
+Photo of a real board|صورة رقعة حقيقية
+A photo of a real board|صورة رقعة حقيقية
+Take one photo of the pieces on the table. Get the position back, ready to analyse.|صوّر القطع على الطاولة صورة وحدة، وترجعلك الوضعية جاهزة للتحليل.
+Opening the picture…|دا أفتح الصورة…
+The app finds the pieces|التطبيق يلگى القطع
+It looks for the board, and for the squares where a white or a black piece stands.|يدوّر على الرقعة، وعلى المربعات اللي بيها قطعة بيضاء أو سوداء.
+You name them|وإنت تسميها
+It cannot tell a wooden knight from a bishop. Tap the ones that are not pawns.|ما يفرّق بين الحصان والفيل الخشبي. اضغط على القطع اللي مو بيادق.
+Your photo is not uploaded, and it is not kept after you close the app.|صورتك ما تنرفع، وما تبقى بعد ما تسد التطبيق.
+Take it from above the pieces, at an angle, with all four corners in the picture. This part was tested on drawn boards only, so check the result.|صوّر من فوق القطع وبميلان، وخلي الزوايا الأربع كلها بالصورة. هذا القسم انجرب على رقع مرسومة بس، فراجع النتيجة.
+Show me the board|دلّيني على الرقعة
+Name the pieces|سمّي القطع
+The picture could not be read. Try another one.|ما كدرت أقرا الصورة. جرّب غيرها.
+Tap the white king|اضغط على الملك الأبيض
+Tap the black king|اضغط على الملك الأسود
+Which ones are not pawns?|ياهي القطع اللي مو بيادق؟
+What a tap does|شنو تسوي الضغطة
+Empty|فارغ
+Tap a square where no piece stands.|اضغط على مربع ما بيه قطعة.
+Tap a piece to change its colour, or an empty square to put one there.|اضغط على قطعة حتى تغيّر لونها، أو على مربع فارغ حتى تخلي بيه قطعة.
+Choose a piece, then tap it in the photo or on the board.|اختار نوع القطعة، وبعدها اضغط عليها بالصورة أو على الرقعة.
+Choose a piece, then tap it on the board.|اختار نوع القطعة، وبعدها اضغط عليها على الرقعة.
+This square is empty. Choose White or Black first to put a piece here.|هذا المربع فارغ. اختار الأبيض أو الأسود أول حتى تخلي قطعة هنا.
+The pieces that were found. Choose a name, then a piece|القطع اللي انلگت. اختار اسم وبعدها قطعة
+Your picture|صورتك
+Look at the marked square again.|راجع المربع المعلّم.
+Look at the # marked squares again.|راجع المربعات المعلّمة (#).
+Castling and more|التبييت وغيره
+Back to the corners|ارجع للزوايا
 The game on your board|اللعبة اللي على رقعتك
 Which move was it?|يا نقلة چانت؟
 The board is not where it was|الرقعة تحركت من مكانها

@@ -15,8 +15,8 @@ export function turned(x: number, y: number, turn: number): [number, number] {
   return [x, y];
 }
 /** How a square lies in the picture: its middle, its true width, which way is up for something that stands on it, and how much of its depth and its height the camera sees. */
-interface Stand { x: number; y: number; w: number; ax: number; ay: number; ux: number; uy: number; deep: number; tall: number }
-function stands(v: View): Stand[] {
+export interface Stand { x: number; y: number; w: number; ax: number; ay: number; ux: number; uy: number; deep: number; tall: number }
+export function stands(v: View): Stand[] {
   const map = homography(v.corners);
   return Array.from({ length: 64 }, (_, s) => {
     const at = (dx: number, dy: number) => map(...turned(((s % 8) + 0.5 + dx) / 8, ((s >> 3) + 0.5 + dy) / 8, v.turn));
@@ -51,7 +51,7 @@ export function lookAt(rgba: ArrayLike<number>, w: number, h: number, at: Float3
 }
 
 /** How tall pieces stand, in squares, with room to spare. */
-const HIGH: Record<string, number> = { p: 0.95, r: 1.15, n: 1.25, b: 1.4, q: 1.5, k: 1.65 };
+export const HIGH: Record<string, number> = { p: 0.95, r: 1.15, n: 1.25, b: 1.4, q: 1.5, k: 1.65 };
 /** For each square, the points that a piece of this height standing there would cover. */
 export function bodies(v: View, high: number): Uint8Array[] {
   const at = points(v), R = 0.38;
@@ -169,10 +169,10 @@ export function snap(rgba: ArrayLike<number>, w: number, h: number, v: View, fen
   const got = closest(greyOf(rgba, w, h), w, h, v, army(fen)), far = Math.max(...got.corners.map((p, i) => Math.hypot(p[0] - v.corners[i][0], p[1] - v.corners[i][1])));
   return got.score > 0.6 && far < Math.max(w, h) * 0.05 ? got.corners : v.corners;
 }
-/** Looks for a board that stands somewhere in the picture, with the position known. */
-export function seek(rgba: ArrayLike<number>, w: number, h: number, fen = START): Corners | null {
+/** Looks for a board that stands somewhere in the picture. With the position known it is surer; without it, only the squares speak. */
+export function seek(rgba: ArrayLike<number>, w: number, h: number, fen: string | null = START): Corners | null {
   // A small copy is enough to find it.
-  const k = Math.max(1, Math.round(Math.max(w, h) / 320)), sw = Math.floor(w / k), sh = Math.floor(h / k), full = greyOf(rgba, w, h), small = new Float32Array(sw * sh), men = army(fen);
+  const k = Math.max(1, Math.round(Math.max(w, h) / 320)), sw = Math.floor(w / k), sh = Math.floor(h / k), full = greyOf(rgba, w, h), small = new Float32Array(sw * sh), men = fen ? army(fen) : Array(64).fill(0) as number[];
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { let t = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) t += full[(y * k + j) * w + x * k + i]; small[y * sw + x] = t / k / k; }
   const tries: { v: View; q: number }[] = [], m = Math.min(sw, sh);
   // The board as a camera above the table would see it: from low to high, and from every side.
@@ -185,15 +185,15 @@ export function seek(rgba: ArrayLike<number>, w: number, h: number, fen = START)
     }
   }
   tries.sort((a, b) => b.q - a.q);
-  const worth = (corners: Corners, score: number) => { const way = wayRound((turn) => lookAt(rgba, w, h, points({ corners, turn })), fen); return { corners, turn: way.turn, score: score + (way.sure ? 0.3 : 0) + (way.colours ? 0.1 : 0) }; };
+  const worth = (corners: Corners, score: number, turn = 0) => { if (!fen) return { corners, turn, score: score + 0.25 }; const way = wayRound((turn) => lookAt(rgba, w, h, points({ corners, turn })), fen); return { corners, turn: way.turn, score: score + (way.sure ? 0.3 : 0) + (way.colours ? 0.1 : 0) }; };
   const found: ReturnType<typeof worth>[] = [];
-  for (const t of tries.slice(0, 40)) { const got = settle(small, sw, sh, t.v, men, 16, 500); if (got.score > 0.45) found.push(worth(got.corners.map((p) => [p[0] * k, p[1] * k]) as Corners, got.score)); }
+  for (const t of tries.slice(0, 40)) { const got = settle(small, sw, sh, t.v, men, 16, 500); if (got.score > 0.45) found.push(worth(got.corners.map((p) => [p[0] * k, p[1] * k]) as Corners, got.score, t.v.turn)); }
   // The best few that differ are looked at closely before one is chosen.
   const few: typeof found = [];
   for (const f of found.sort((a, b) => b.score - a.score)) if (few.length < 4 && few.every((g) => Math.max(...f.corners.map((p) => Math.min(...g.corners.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))) > Math.max(w, h) * 0.02)) few.push(f);
   let near: (typeof found)[0] | undefined;
   for (const f of few) {
-    const e = closest(full, w, h, f, men), got = worth(e.corners, e.score); if (!near || got.score > near.score) near = got; if (near.score > 1.15) break;
+    const e = closest(full, w, h, f, men), got = worth(e.corners, e.score, f.turn); if (!near || got.score > near.score) near = got; if (near.score > 1.15) break;
   }
   return near && near.score > 0.75 ? near.corners : null;
 }

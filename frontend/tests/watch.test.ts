@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Chess } from 'chess.js';
 import { homography, type Corners } from '../src/core/vision.ts';
+import { firstNames, readBoard } from '../src/core/still.ts';
 import { lookAt, points, seek, snap, START, turned, Watcher, wayRound, type View } from '../src/core/watch.ts';
 
 const W = 480, H = 360, TALL: Record<string, number> = { p: 0.7, r: 0.9, n: 1, b: 1.1, q: 1.25, k: 1.4 };
@@ -58,4 +59,14 @@ test('the board is found in the picture, and corners that are nearly right are m
     assert.ok(off(snap(px, W, H, { corners: corners.map(([x, y], i) => [x + (i % 2 ? 5 : -4), y + 4]) as Corners, turn })) < 10);
   }
   assert.equal(seek(new Uint8ClampedArray(W * H * 4).fill(120), W, H), null);
+});
+test('one photo gives the taken squares and their colours, and guesses names at home', () => {
+  for (const [fen, corners, turn] of [['r1bq1rk1/pp2bppp/2n1pn2/3p4/3P4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 1', front, 0], ['8/5pk1/6p1/8/3Q4/6P1/5PK1/3r4 b - - 0 1', aside, 1]] as [string, Corners, number][]) {
+    const px = paint(fen, { corners, turn }), men = readBoard(px, W, H, corners, turn).men, real = new Chess(fen).board().flat(); let wrong = 0;
+    for (let s = 0; s < 64; s++) { const m = men.find((q) => q.square === s); if (!!real[s] !== !!m || (m && (real[s]!.color === 'w') !== m.white)) wrong++; }
+    assert.ok(wrong <= 2, `${wrong} squares wrong`);
+  }
+  const px = paint(START, { corners: front, turn: 2 }), r = readBoard(px, W, H, front); assert.equal(r.turn, 2);
+  const home = (sq: string, white: boolean) => ({ square: (8 - Number(sq[1])) * 8 + 'abcdefgh'.indexOf(sq[0]), white, high: 1, sure: 1 });
+  assert.deepEqual(firstNames([home('g1', true), home('f1', true), home('e4', true), home('e8', false), home('a1', false)]).map((m) => m.code).join(''), 'KRPkr');
 });
