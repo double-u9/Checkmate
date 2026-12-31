@@ -20,11 +20,13 @@ import { ScanView } from './Scan';
 import { ScoutView } from './Scout';
 import { MeView } from './Me';
 import { TowerView } from './Tower';
+import { YearView } from './Year';
+import { TermsView } from '@/ui/Terms';
 import { TrainView } from './Train';
 
 const TABS = [
-  { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me'] },
-  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower'] },
+  { to: '', label: 'Review', icon: HomeIcon, on: ['', 'review', 'g', 'me', 'year'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'train', 'tower', 'terms'] },
   { to: 'online', label: 'Online', icon: Globe, on: ['online', 'watch'] },
   { to: 'scan', label: 'Scan', icon: Camera, on: ['scan'] },
   { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board'] },
@@ -126,6 +128,8 @@ export function App() {
             : view === 'play' ? <PlayView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
               : view === 'train' ? <TrainView what={arg || undefined} key={arg} />
               : view === 'me' ? <MeView />
+              : view === 'terms' ? <TermsView />
+              : view === 'year' ? <YearView year={arg} key={arg} />
               : view === 'tower' ? <TowerView floor={arg || undefined} />
               : view === 'board' ? <BoardView start={arg ? decodeURIComponent(arg) : undefined} key={arg} />
                 : view === 'scan' ? <ScanView shared={arg === 'shared'} />

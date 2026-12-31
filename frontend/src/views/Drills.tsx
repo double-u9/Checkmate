@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { ArrowRight, Check, RotateCcw, Swords } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
+import { masterPgn, MASTERS } from '@/core/masters';
 import { bossOf, brilliants, convertTask, ENDINGS, FAMOUS, famousTask, fromMine, guessPoints, hardness, holdTask, knightMoves, knightTask, masterPoints, nextAsked, nextRating, nextSquare, onlies, TEST, FIRST, weekOf, type DrillData, type KnightTask, type Task } from '@/core/drills';
 import { answers, queue, type Puzzle } from '@/core/puzzles';
 import type { ReviewedMove, Side } from '@/core/types';
@@ -70,7 +71,7 @@ export function DrillView({ what }: { what: string }) {
   const [kind, id] = what.split('/');
   if (kind === 'squares') return <Squares />;
   if (kind === 'knight') return <Knight />;
-  if (kind === 'master') return id && CLASSICS.some((c) => c.id === id) ? <Master id={id} /> : <Masters />;
+  if (kind === 'master') return id && MASTERS.some((c) => c.id === id) ? <Master id={id} /> : <Masters />;
   if (kind === 'endings') return <Tasks kind={kind} id={id} title="Endings" lead="The engine defends as well as it can. Most games are decided in one of these." all={ENDINGS} />;
   if (kind === 'famous') return <FamousTasks id={id} />;
   if (kind === 'blind' || kind === 'test') return <WithBank kind={kind} />;
@@ -239,20 +240,20 @@ function Masters() {
   return (
     <div className="setup hub">
       <h1>Guess the master’s move</h1><p className="lead">You sit in the winner’s chair of a famous game. Find each move. The same move brings 3 points, one as good brings 2, and a decent one 1.</p>
-      <ul className="legends">{CLASSICS.map((c) => <li key={c.id}><button onClick={() => go(`train/master/${c.id}`)}><time>{c.year}</time><b>{c.title}</b><span>{c.players}</span>{p.best[`master:${c.id}`] !== undefined && <em>Your best: {p.best[`master:${c.id}`]}%</em>}</button></li>)}</ul>
+      <ul className="legends">{MASTERS.map((c) => <li key={c.id}><button onClick={() => go(`train/master/${c.id}`)}><time>{c.year}</time><b>{c.title}</b><span><bdi>{c.white}</bdi> – <bdi>{c.black}</bdi></span>{p.best[`master:${c.id}`] !== undefined && <em>Your best: {p.best[`master:${c.id}`]}%</em>}</button></li>)}</ul>
       <a className="btn" href="#/train">All puzzles</a>
     </div>
   );
 }
 interface Sitting { ply: number; score: number; asked: number; said: { uci: string; san: string; fen: string; points: number; move: ReviewedMove } | null; over: boolean; best: boolean }
 function Master({ id }: { id: string }) {
-  const c = CLASSICS.find((x) => x.id === id)!;
-  const { game, side } = useMemo(() => { const g = new Chess(); g.loadPgn(c.pgn); return { game: g.history({ verbose: true }), side: (g.getHeaders().Result === '1-0' ? 'w' : 'b') as Side }; }, [c]);
+  const c = MASTERS.find((x) => x.id === id)!;
+  const { game, side } = useMemo(() => { const g = new Chess(); g.loadPgn(masterPgn(c)); return { game: g.history({ verbose: true }), side: (g.getHeaders().Result === '1-0' ? 'w' : 'b') as Side }; }, [c]);
   const first = (game.length < 30 ? 6 : 12) + (side === 'w' ? 0 : 1);
   const FRESH: Sitting = { ply: first, score: 0, asked: 0, said: null, over: false, best: false };
   const [s, set] = useKept<Sitting>(`master:${id}`, FRESH);
   const [tried, setTried] = useState<{ uci: string; fen: string } | null>(null), [error, setError] = useState('');
-  const m = game[s.ply], before = game[s.ply - 1], who = c.players.split(' vs ')[side === 'w' ? 0 : 1];
+  const m = game[s.ply], before = game[s.ply - 1], who = side === 'w' ? c.white : c.black;
   const last = Math.floor((game.length - 1 - s.ply) / 2) <= 0;
   const guess = async (from: string, to: string, promotion?: string) => {
     const g = new Chess(m.before), mine = g.move({ from, to, promotion }); play(cueFor(mine.san)); setError(''); setTried({ uci: mine.lan, fen: mine.after });
@@ -273,7 +274,7 @@ function Master({ id }: { id: string }) {
       <div className="stage"><Board fen={s.over ? game[game.length - 1].after : now ? now.fen : m.before} flipped={side === 'b'} movable={now || s.over ? null : side} onMove={guess} last={s.over ? game[game.length - 1] : now ? cut(now.uci) : before}
         badge={s.said && !s.over ? { square: s.said.uci.slice(2, 4), rating: s.said.move.rating } : null} arrows={s.said && !same && !s.over ? [{ from: m.from, to: m.to, kind: 'play' }] : []} label={`${c.title}, ${side === 'w' ? 'White' : 'Black'} to move`} /></div>
       <div className="side">
-        <h1 className="status">{c.title}</h1><p className="dim">{c.players}, {c.year}</p>
+        <h1 className="status">{c.title}</h1><p className="dim"><><bdi>{c.white}</bdi> – <bdi>{c.black}</bdi></>, {c.year}</p>
         <div className="run"><b aria-label="Score">{s.score}</b><span className="lives">{s.over ? `${Math.round((s.score / (s.asked * 3)) * 100)}%` : `${Math.floor(s.ply / 2) + 1}/${Math.ceil(game.length / 2)}`}</span></div>
         <article className="coach" data-tone={same || s.over ? 'win' : undefined} aria-live="polite">
           <header>{s.said && !s.over ? <Badge rating={s.said.move.rating} size={44} /> : <i className="mini-man" aria-hidden><Piece code={side === 'w' ? 'K' : 'k'} /></i>}

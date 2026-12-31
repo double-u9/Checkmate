@@ -1,5 +1,5 @@
 'use client';
-import { Check, Circle, Download, IdCard, Share2 } from 'lucide-react';
+import { ArrowRight, CalendarRange, Check, Circle, Download, IdCard, Share2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BADGES, level, mineOf, points, rankOf, sum, week, type Fault, type Mine, type Sum } from '@/core/me';
 import { dayOf, players } from '@/core/puzzles';
@@ -65,6 +65,7 @@ export function MeView() {
         <section aria-labelledby="me-f"><h2 id="me-f">What keeps costing you games</h2>
           {s.faults.length === 0 ? <p>Nothing stands out yet. Lose a few first.</p> : <ol className="faults">{s.faults.slice(0, 3).map(({ fault, n }) => <li key={fault}><time>{n}</time><div><b>{FAULT[fault][0]}</b><p>{FAULT[fault][1]}</p></div><a className="btn" href={`#/${FAULT[fault][2]}`}>{FAULT[fault][3]}</a></li>)}</ol>}
         </section>
+        <a className="door" href="#/year"><CalendarRange size={22} aria-hidden /><span><b>Your chess year</b><small>Every month, your best move and your opening, told in one go</small></span><ArrowRight size={18} aria-hidden /></a>
         <Week w={w} />
         {s.top && <Top m={s.top} />}
       </>}
@@ -129,16 +130,16 @@ function Top({ m }: { m: Mine }) {
   );
 }
 
-function CardSheet({ draw, onClose }: { draw: () => Promise<Blob>; onClose: () => void }) {
+export function CardSheet({ draw, onClose, title = 'My player card' }: { title?: string; draw: () => Promise<Blob>; onClose: () => void }) {
   const [img, setImg] = useState<{ url: string; file: File } | null>(null), [failed, setFailed] = useState(false);
   // The numbers on the card are those from when it was opened.
   const [first] = useState(() => draw);
   useEffect(() => { let url = '', gone = false; first().then((b) => { if (gone) return; url = URL.createObjectURL(b); setImg({ url, file: new File([b], 'checkmate-card.png', { type: 'image/png' }) }); }).catch(() => setFailed(true)); return () => { gone = true; if (url) URL.revokeObjectURL(url); }; }, [first]);
   const send = !!img && typeof navigator.canShare === 'function' && navigator.canShare({ files: [img.file] });
   return (
-    <Dialog title="My player card" onClose={onClose}><div className="share">
+    <Dialog title={title} onClose={onClose}><div className="share">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className="card-frame">{img ? <img src={img.url} alt="Your player card" /> : <p>{failed ? 'The picture could not be drawn in this browser.' : 'Drawing the card…'}</p>}</div>
+      <div className="card-frame">{img ? <img src={img.url} alt={title} /> : <p>{failed ? 'The picture could not be drawn in this browser.' : 'Drawing the card…'}</p>}</div>
       <div className="stack">{send && <button className="btn red" onClick={() => navigator.share({ files: [img!.file], title: 'Checkmate' }).catch(() => undefined)}><Share2 size={18} />Send the card</button>}
         <a className={`btn${send ? '' : ' red'}`} href={img?.url} download="checkmate-card.png" aria-disabled={!img}><Download size={18} />Save the card</a></div>
     </div></Dialog>

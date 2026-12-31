@@ -16,6 +16,7 @@ import { reviewGame, toMoves } from '@/core/review';
 import { RATING_LABEL } from '@/ui/art';
 import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
+import { MicMove } from '@/ui/Mic';
 import { MoveList } from '@/ui/MoveList';
 import { Finale, type Outcome } from './Finale';
 import { open } from './Home';
@@ -188,6 +189,7 @@ export function Match({ id, level = 0, side, fen: from, onNew, onAgain, quest, e
           {!over && <button className="btn" onClick={() => setResigned(true)} disabled={!history.moves.length}><Flag size={18} />Resign</button>}
           <button className="btn" onClick={onNew}>{foe ? (foe.id.startsWith('boss') ? 'Back' : 'Back to the tower') : task ? 'Back to the list' : 'New game'}</button>
         </div>
+        {!over && <MicMove fen={fen} mine={mine} reply={last && last.side !== side ? last.san : undefined} onMove={move} />}
         {history.moves.length > 0 && <MoveList moves={shown} ply={history.moves.length} onPick={() => undefined} />}
       </div>
       {ending && over && <Finale mate={g.isCheckmate() ? last : undefined} outcome={outcome} how={how} fen={fen} side={side} flipped={side === 'b'} rated={mineRated} title={lasted ? 'You held out' : solved && outcome === 'draw' ? 'You held the draw' : undefined} over={() => stage.current?.querySelector('.board')?.getBoundingClientRect()} quest={foe && { says: says(foe, history.moves, passed ? 'win' : 'loss'), stars: got, onUp: passed ? quest!.onUp : undefined }} onReview={review} onAgain={onAgain} onClose={() => setEnding(false)} />}

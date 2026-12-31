@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
+import { ArrowRight, BookA, CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { isArabic, tr } from '@/i18n';
@@ -11,6 +11,7 @@ import { cueFor, play } from '@/lib/sound';
 import { oneMore, progress, useBank, useProgress, type Progress, solvedDays } from '@/lib/train';
 import { DrillShelf, DrillView, isDrill } from './Drills';
 import { Board } from '@/ui/Board';
+import { Remind } from '@/ui/Remind';
 import { Solver, type Result } from '@/ui/Solver';
 
 /** The date of today, and it moves on when the app stays open past midnight. */
@@ -76,6 +77,8 @@ function Hub({ all }: { all: Puzzle[] }) {
         <li><button onClick={() => go('train/survival')}><time>3</time><b>Survival</b><span>Three mistakes and it is over</span><em>Your best: {p.best.survival ?? 0}</em></button></li>
         {[1, 2, 3].map((n) => { const set = all.filter((x) => mateIn(x) === n); return set.length > 0 && <li key={n}><button onClick={() => go(`train/mate-${n}`)}><time>{n}</time><b>{n === 1 ? 'Mate in one' : `Mate in ${n}`}</b><span>{set.length} puzzles</span><em>{set.filter((x) => p.memory[x.id]?.step).length} solved</em></button></li>; })}
       </ul>
+      <Remind />
+      <a className="door" href="#/terms"><BookA size={22} aria-hidden /><span><b>The words of chess</b><small>Fork, pin, zugzwang: each one played out on a board</small></span><ArrowRight size={18} aria-hidden /></a>
       <DrillShelf />
       <p className="dim">The engine found these positions in its own games. They come from no other site.</p>
     </div>
@@ -99,7 +102,7 @@ function Daily({ all }: { all: Puzzle[] }) {
     <Solver key={x.id} puzzle={x} title="Puzzle of the day" note={date}
       onSolved={(r) => { if (!p.daily[today]) { progress((q) => ({ daily: { ...q.daily, [today]: { wrong: r.wrong, hints: r.hints, shown: r.shown } } })); credit(x, r); } }}
       next={{ label: 'More puzzles', go: () => go('train') }}>
-      {did && <div className="after"><p><Flame size={18} aria-hidden />{run === 1 ? '1 day in a row' : `${run} days in a row`}</p><button className="btn" onClick={share}><Share2 size={16} />Share the result</button>{sent && <small role="status">{sent}</small>}</div>}
+      {did && <div className="after"><p><Flame size={18} aria-hidden />{run === 1 ? '1 day in a row' : `${run} days in a row`}</p><button className="btn" onClick={share}><Share2 size={16} />Share the result</button>{sent && <small role="status">{sent}</small>}<Remind /></div>}
     </Solver>
   );
 }

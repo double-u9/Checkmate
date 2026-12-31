@@ -1,5 +1,7 @@
 /** My chess, in Arabic. */
 export const AR_ME = `
+Your chess year|سنتك في الشطرنج
+Every month, your best move and your opening, told in one go|كل شهورك وأفضل نقلة لك وافتتاحك في حكاية واحدة
 My chess|شطرنجي
 Your weak spots, your plan for today and your badges|نقاط ضعفك وخطتك لليوم وشاراتك
 King|ملك
