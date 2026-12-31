@@ -39,9 +39,22 @@ export function fromPgn(text: string): Game {
   };
 }
 
-/** A file may hold many games; each starts at a tag block that follows moves. */
+/** A file may hold many games. A new one starts at a tag that follows moves, or after a result when there are no tags.
+ *  Notes in braces may hold brackets and results of their own. */
 export function splitPgn(text: string): string[] {
-  return text.replace(/\r/g, '').split(/\n(?=\[Event )/).map((s) => s.trim()).filter((s) => /\d+\s*\./.test(s.replace(/\[[^\]]*\]/g, '')) || /[a-h][1-8]/.test(s));
+  const games: string[] = [];
+  let now: string[] = [], moves = false, note = false;
+  const cut = () => { if (moves) games.push(now.join('\n').trim()); now = []; moves = false; };
+  for (const line of text.replace(/\r/g, '').split('\n')) {
+    if (!note && /^\s*\[\s*\w+\s*"/.test(line)) { if (moves) cut(); now.push(line); continue; }
+    let rest = '';
+    for (const c of line) { if (note) note = c !== '}'; else if (c === '{') note = true; else if (c === ';') break; else rest += c; }
+    now.push(line);
+    if (/\d+\s*\.|[a-h][1-8]|O-O/.test(rest)) moves = true;
+    if (moves && !note && /(1-0|0-1|1\/2-1\/2|\*)\s*$/.test(rest)) cut();
+  }
+  cut();
+  return games;
 }
 
 export type Parsed = { kind: 'fen'; fen: string } | { kind: 'games'; games: Game[]; skipped: number };
@@ -71,13 +84,20 @@ function hash(s: string): string {
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
 
-async function get(url: string, accept?: string, signal?: AbortSignal): Promise<Response> {
-  let r: Response;
-  try { r = await fetch(url, { headers: accept ? { Accept: accept } : undefined, signal }); }
+const PATIENCE = 20_000;
+/** Asks a public site. It is given up on after a while, so that nobody waits for ever. */
+async function get(url: string, accept?: string, signal?: AbortSignal, patience = PATIENCE): Promise<Response> {
+  let r: Response, late = false;
+  const stop = new AbortController(), leave = () => stop.abort(new DOMException('Aborted', 'AbortError'));
+  const t = setTimeout(() => { late = true; leave(); }, patience);
+  signal?.addEventListener('abort', leave, { once: true });
+  if (signal?.aborted) leave();
+  try { r = await fetch(url, { headers: accept ? { Accept: accept } : undefined, signal: stop.signal }); }
   catch (e) {
+    if (late) throw new ImportError('The site did not answer in time. Try again in a moment.');
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     throw new ImportError('The site could not be reached. Check your connection, or paste the game instead.');
-  }
+  } finally { clearTimeout(t); signal?.removeEventListener('abort', leave); }
   if (r.status === 404) throw new ImportError('No player or game was found under that name.');
   if (r.status === 429) throw new ImportError('The site is asking for a pause. Wait a minute and try again.');
   if (!r.ok) throw new ImportError(`The site answered with an error (${r.status}). Try again later, or paste the game.`);
@@ -85,25 +105,30 @@ async function get(url: string, accept?: string, signal?: AbortSignal): Promise<
 }
 
 export type Site = 'chess.com' | 'lichess';
-export async function fetchGames(site: Site, user: string, max = 30, signal?: AbortSignal): Promise<Game[]> {
+/** What a site gave: the games that could be read, how many could not, and the days they cover. */
+export interface Found { games: Game[]; skipped: number; from?: string; to?: string }
+export async function fetchGames(site: Site, user: string, max = 30, signal?: AbortSignal, patience?: number): Promise<Found> {
   const name = encodeURIComponent(user.trim().replace(/^@/, ''));
   if (!name) throw new ImportError('Type a username first.');
-  let texts: string[] = [];
+  const games: Game[] = [];
+  let skipped = 0;
+  const take = (texts: string[]) => { for (const t of texts) { if (games.length >= max) return; try { games.push(fromPgn(t)); } catch { skipped++; } } };
   if (site === 'lichess') {
-    const r = await get(`https://lichess.org/api/games/user/${name}?max=${max}&opening=false&clocks=false&evals=false`, 'application/x-chess-pgn', signal);
-    texts = splitPgn(await r.text());
+    const r = await get(`https://lichess.org/api/games/user/${name}?max=${max}&opening=false&clocks=false&evals=false`, 'application/x-chess-pgn', signal, patience);
+    take(splitPgn(await r.text()));
   } else {
-    const list = await (await get(`https://api.chess.com/pub/player/${name.toLowerCase()}/games/archives`, undefined, signal)).json() as { archives?: string[] };
-    for (const url of (list.archives ?? []).reverse().slice(0, 6)) {
+    const list = await (await get(`https://api.chess.com/pub/player/${name.toLowerCase()}/games/archives`, undefined, signal, patience)).json() as { archives?: string[] };
+    // One file for each month with games, newest last. Someone who plays little needs a longer look back.
+    for (const url of (list.archives ?? []).reverse().slice(0, 12)) {
       if (!url.startsWith('https://api.chess.com/pub/player/')) continue;
-      const month = await (await get(url, undefined, signal)).json() as { games?: { pgn?: string; rules?: string }[] };
-      texts.push(...(month.games ?? []).filter((g) => g.rules === 'chess' && g.pgn).map((g) => g.pgn!).reverse());
-      if (texts.length >= max) break;
+      const month = await (await get(url, undefined, signal, patience)).json() as { games?: { pgn?: string; rules?: string }[] };
+      take((month.games ?? []).filter((g) => g.rules === 'chess' && g.pgn).map((g) => g.pgn!).reverse());
+      if (games.length >= max) break;
     }
   }
-  const games = texts.slice(0, max).flatMap((t) => { try { return [fromPgn(t)]; } catch { return []; } });
-  if (!games.length) throw new ImportError('That player has no standard games to show yet.');
-  return games;
+  if (!games.length) throw new ImportError(skipped ? 'None of the games there could be read.' : 'That player has no standard games to show yet.');
+  const days = games.map((g) => g.date).filter((d): d is string => !!d).sort();
+  return { games, skipped, from: days[0], to: days[days.length - 1] };
 }
 
 /** https://lichess.org/abcdefgh(ijkl)?(/black)? */
@@ -120,23 +145,42 @@ const KEY = 'checkmate.games.v2';
 export function loadGames(): Game[] {
   try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
+/** The games opened in this visit, so that a browser with no storage can still show them. */
+const opened = new Map<string, Game>();
+/** What became of a save: everything is in, the game without its review, or nothing. */
+export type Saved = 'all' | 'plain' | 'none';
 /** Keeps the newest games. Reviews are dropped first when the browser runs out of room. */
-export function saveGame(game: Game): void {
-  let all = [game, ...loadGames().filter((g) => g.id !== game.id)].slice(0, 40);
-  all = all.map((g, i) => (i < 10 ? g : { ...g, review: undefined }));
-  for (let keep = 10; keep >= 0; keep -= 2) {
-    try { localStorage.setItem(KEY, JSON.stringify(all.map((g, i) => (i < keep ? g : { ...g, review: undefined })))); return; }
-    catch { /* no room: drop more reviews */ }
+export function storeGames(games: Game[], id = games[0]?.id): Saved {
+  const all = games.slice(0, 40).map((g, i) => (i < 10 ? g : { ...g, review: undefined }));
+  for (let keep = 10; keep >= 0; keep -= keep > 2 ? 2 : 1) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(all.map((g, i) => (i < keep ? g : { ...g, review: undefined }))));
+      return keep === 0 && all.some((g) => g.id === id && g.review) ? 'plain' : 'all';
+    } catch { /* no room: drop more reviews */ }
   }
+  return 'none';
 }
-export function findGame(id: string) { return loadGames().find((g) => g.id === id); }
-export function removeGame(id: string) { try { localStorage.setItem(KEY, JSON.stringify(loadGames().filter((g) => g.id !== id))); } catch { /* storage blocked */ } }
+export function saveGame(game: Game): Saved {
+  opened.set(game.id, game);
+  return storeGames([game, ...loadGames().filter((g) => g.id !== game.id)]);
+}
+export function findGame(id: string) { return opened.get(id) ?? loadGames().find((g) => g.id === id); }
+export function removeGame(id: string): boolean {
+  opened.delete(id);
+  try { localStorage.setItem(KEY, JSON.stringify(loadGames().filter((g) => g.id !== id))); return true; } catch { return false; }
+}
 
-/** A link that carries the whole game in its hash, so it needs no server. */
+const TOLD = ['White', 'Black', 'WhiteElo', 'BlackElo', 'Result', 'Date', 'Event', 'SetUp', 'FEN'];
+/** A link that carries the whole game in its hash, so it needs no server. It holds the moves, the names and the result.
+ *  Notes, clocks and other tags stay behind: they make it long, and nobody expects them in there. */
 export function gameToLink(game: Game): string {
-  const bytes = new TextEncoder().encode(game.pgn);
-  const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `${location.origin}${location.pathname}#/g/${code}`;
+  const full = new Chess(); full.loadPgn(game.pgn);
+  const tags = full.getHeaders(), lean = new Chess(tags.FEN);
+  for (const k of TOLD) if (tags[k]) lean.setHeader(k, tags[k]);
+  full.history().forEach((m) => lean.move(m));
+  let bin = '';
+  for (const b of new TextEncoder().encode(lean.pgn())) bin += String.fromCharCode(b);
+  return `${location.origin}${location.pathname}#/g/${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }
 export function gameFromCode(code: string): Game {
   try {

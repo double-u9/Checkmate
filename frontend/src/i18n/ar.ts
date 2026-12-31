@@ -232,6 +232,24 @@ Copy the PGN|انسخ PGN
 The link holds the game itself. Whoever opens it can review it, with no account.|الرابط يحمل اللعبة نفسها، ومن يفتحه يراجعها بلا حساب.
 Close|إغلاق
 Side to move|صاحب النقلة
+quick review|مراجعة سريعة
+standard review|مراجعة عادية
+deep review|مراجعة عميقة
+Next review:|المراجعة القادمة:
+There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|لا توجد مساحة كافية في هذا المتصفح، لذلك ستضيع هذه المراجعة عند إغلاقه. احذف بعض الألعاب من الشاشة الأولى.
+This browser did not allow the change.|لم يسمح المتصفح بهذا التغيير.
+The site did not answer in time. Try again in a moment.|تأخر الموقع في الرد. حاول بعد قليل.
+None of the games there could be read.|لم نستطع قراءة أي من الألعاب هناك.
+Who is the report about?|عن أي لاعب تريد التقرير؟
+Your games and progress|ألعابك وتقدمك
+They stay in this browser. A backup file takes them to another one.|تبقى في هذا المتصفح. ملف النسخة الاحتياطية ينقلها إلى متصفح آخر.
+Save a backup|احفظ نسخة
+Open a backup|افتح نسخة
+The backup file is saved.|تم حفظ ملف النسخة.
+This file is not a Checkmate backup.|هذا الملف ليس نسخة من Checkmate.
+There is no room left in this browser. Remove some games first.|لا توجد مساحة في هذا المتصفح. احذف بعض الألعاب أولاً.
+Saved on this device. It opens with no connection.|محفوظ على جهازك، ويفتح بلا إنترنت.
+Not saved for use with no connection yet. Keep this page open for a moment.|لم يُحفظ بعد للعمل بلا إنترنت. اترك الصفحة مفتوحة قليلاً.
 A second look at the sharpest moves…|نظرة ثانية على أدق النقلات…
 Which castling is still allowed?|أي تبييت ما زال مسموحاً؟
 The squares alone cannot show it. A king or rook may have moved and come back.|شكل الرقعة وحده لا يبيّن ذلك. ربما تحرك الملك أو القلعة ثم عاد.
@@ -273,7 +291,10 @@ export const LINES: [RegExp, string][] = [
   [/^Not enough pieces to mate, after (\d+) moves? against (\w+)\.$/, 'القطع لا تكفي للمات، بعد $1 نقلة ضد @2.'],
   [/^Engine, (\w+)$/, 'المحرك، @1'],
   [/^Your move, (.+)$/, 'نقلتك \u2066$1\u2069'],
-  [/^Latest games of (.+)$/, 'آخر ألعاب $1'],
+  [/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+)(\.?)$/, '$1 لعبة للاعب \u2068$2\u2069، من \u2066$3\u2069 إلى \u2066$4\u2069$5'],
+  [/^(\d+) games of ([^,]+), ([\d.]+) to ([\d.]+), (\d+) could not be read(\.?)$/, '$1 لعبة للاعب \u2068$2\u2069، من \u2066$3\u2069 إلى \u2066$4\u2069، و$5 لم نستطع قراءتها$6'],
+  [/^(\d+) games of ([^,]+?)(\.?)$/, '$1 لعبة للاعب \u2068$2\u2069$3'],
+  [/^(\d+) had no result, so they are not in the scores\.$/, '$1 بلا نتيجة، فلم تدخل في الحساب.'],
   [/^Report on (.+)$/, 'تقرير عن $1'],
   [/^Opening theory: (.+)$/, 'نقلة افتتاح معروفة: \u2066$1\u2069'],
   [/^Your finest move: (.+)$/, 'أجمل نقلاتك: \u2066$1\u2069'],

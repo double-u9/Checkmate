@@ -14,14 +14,23 @@ export interface Scouting {
   castles: { short: number; long: number; never: number };
   averageMoves: number;
   shortLosses: number;
+  /** Games with no result. They count towards habits and not towards scores. */
+  unfinished: number;
   notes: string[];
 }
 
-/** The name that appears in most games, which is whose file it is. */
+/** Capitals and double spaces do not make another player. */
+const same = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+/** Everyone in the file, the busiest first. */
+export function namesIn(games: ScoutGame[]): { name: string; games: number }[] {
+  const n = new Map<string, { name: string; games: number }>();
+  for (const g of games) for (const p of [g.white, g.black]) { const k = same(p), had = n.get(k); if (had) had.games++; else n.set(k, { name: p.trim(), games: 1 }); }
+  return [...n.values()].sort((a, b) => b.games - a.games);
+}
+/** Whose file it is, when only one name is in every game. Otherwise nobody is guessed. */
 export function likelyPlayer(games: ScoutGame[]): string | undefined {
-  const n = new Map<string, number>();
-  for (const g of games) for (const p of [g.white, g.black]) n.set(p, (n.get(p) ?? 0) + 1);
-  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const [first, second] = namesIn(games);
+  return first && first.games === games.length && second?.games !== games.length ? first.name : undefined;
 }
 const blank = (name: string): Tally => ({ name, games: 0, wins: 0, draws: 0, losses: 0 });
 export const score = (t: Tally) => (t.games ? ((t.wins + t.draws / 2) / t.games) * 100 : 0);
@@ -29,23 +38,23 @@ export const score = (t: Tally) => (t.games ? ((t.wins + t.draws / 2) / t.games)
 export const ENOUGH = 8;
 
 export function scout(all: ScoutGame[], player: string): Scouting {
-  const me = player.trim().toLowerCase();
-  const games = all.filter((g) => g.white.toLowerCase() === me || g.black.toLowerCase() === me);
+  const me = same(player);
+  const games = all.filter((g) => same(g.white) === me || same(g.black) === me);
   const s: Scouting = {
     player, games: games.length, asWhite: blank('White'), asBlack: blank('Black'), firstMoves: [], answers: [], openings: [],
-    castles: { short: 0, long: 0, never: 0 }, averageMoves: 0, shortLosses: 0, notes: [],
+    castles: { short: 0, long: 0, never: 0 }, averageMoves: 0, shortLosses: 0, unfinished: 0, notes: [],
   };
   const first = new Map<string, Tally>(), open = new Map<string, Tally>(), reply = new Map<string, Map<string, Tally>>();
   const hit = (m: Map<string, Tally>, key: string, add: (t: Tally) => void) => { if (!m.has(key)) m.set(key, blank(key)); add(m.get(key)!); };
   let plies = 0;
   for (const g of games) {
-    const white = g.white.toLowerCase() === me;
+    const white = same(g.white) === me;
     const c = new Chess(); c.loadPgn(g.pgn);
     const h = c.history();
     plies += h.length;
     const won = g.result === (white ? '1-0' : '0-1'), lost = g.result === (white ? '0-1' : '1-0'), drew = g.result === '1/2-1/2';
     const add = (t: Tally) => { t.games++; if (won) t.wins++; if (lost) t.losses++; if (drew) t.draws++; };
-    add(white ? s.asWhite : s.asBlack);
+    if (won || lost || drew) add(white ? s.asWhite : s.asBlack); else s.unfinished++;
     if (white && h[0]) hit(first, h[0], add);
     if (!white && h[1]) { if (!reply.has(h[0])) reply.set(h[0], new Map()); hit(reply.get(h[0])!, h[1], add); }
     if (g.opening) hit(open, g.opening, add);
@@ -61,7 +70,7 @@ export function scout(all: ScoutGame[], player: string): Scouting {
 
   const { asWhite: w, asBlack: b } = s;
   if (w.games >= ENOUGH && b.games >= ENOUGH && Math.abs(score(w) - score(b)) >= 15) {
-    s.notes.push(`Scores ${Math.round(score(w))}% as White and ${Math.round(score(b))}% as Black. ${score(w) > score(b) ? 'Taking White against them matters' : 'They are more dangerous with Black'}.`);
+    s.notes.push(`Scores ${Math.round(score(w))}% as White and ${Math.round(score(b))}% as Black. That is over ${w.games} and ${b.games} games.`);
   }
   const f = s.firstMoves[0];
   if (f && w.games >= ENOUGH) s.notes.push(`Opens with 1. ${f.name} in ${f.games} of ${w.games} games as White.`);
@@ -70,9 +79,9 @@ export function scout(all: ScoutGame[], player: string): Scouting {
     if (total >= 5) s.notes.push(`Answers 1. ${a.to} with ${a.replies[0].name} in ${a.replies[0].games} of ${total} games.`);
   }
   const weak = s.openings.filter((o) => o.games >= 5 && score(o) <= 35).sort((x, y) => score(x) - score(y))[0];
-  if (weak) s.notes.push(`Struggles in the ${weak.name}: ${weak.wins} wins in ${weak.games} games.`);
+  if (weak) s.notes.push(`Scores least in the ${weak.name}: ${weak.wins} wins in ${weak.games} games.`);
   const losses = w.losses + b.losses;
-  if (losses >= 5 && s.shortLosses / losses >= 0.4) s.notes.push(`${s.shortLosses} of ${losses} losses came before move 25, so early pressure works.`);
-  if (games.length >= ENOUGH && s.castles.never / games.length >= 0.35) s.notes.push(`Never castled in ${s.castles.never} of ${games.length} games, so the king is often in the centre.`);
+  if (losses >= 5 && s.shortLosses / losses >= 0.4) s.notes.push(`${s.shortLosses} of ${losses} losses came before move 25.`);
+  if (games.length >= ENOUGH && s.castles.never / games.length >= 0.35) s.notes.push(`Never castled in ${s.castles.never} of ${games.length} games.`);
   return s;
 }

@@ -4,9 +4,9 @@ import { ArrowRight, Camera, FileUp, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
-import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Game, type Site } from '@/lib/games';
+import { fetchGames, fetchLichessGame, fromPgn, gameLink, ImportError, loadGames, parseText, removeGame, saveGame, type Found, type Game, type Site } from '@/lib/games';
 import { tr } from '@/i18n';
-import { useKept } from '@/lib/keep';
+import { keep, useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { Board } from '@/ui/Board';
 import { Ratings } from './Ratings';
@@ -26,6 +26,9 @@ function Reel() {
   return <Board fen={m.after} last={m} badge={{ square: m.to, rating: REEL[i].rating }} label="The end of the Opera Game, 1858. Morphy gives up his queen on b8 and mates with the rook" />;
 }
 
+/** Whose games, how many, over which days, and how many could not be read. */
+export const foundNote = (f: Found, who: string) => [`${f.games.length} games of ${who}`, f.from && f.to && (f.from === f.to ? f.from : `${f.from} to ${f.to}`), f.skipped && `${f.skipped} could not be read`].filter(Boolean).join(', ');
+
 export function open(game: Game) { saveGame(game); go(`review/${game.id}`); }
 
 export function Home() {
@@ -40,6 +43,10 @@ export function Home() {
   const file = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLElement>(null);
 
+  // Leaving while a site answers loses nothing: what comes is kept for the next visit, and nobody is sent anywhere.
+  const here = useRef(true);
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
+  const arrive = (game: Game) => { if (here.current) open(game); else saveGame(game); };
   const attempt = async (job: () => Promise<void> | void) => {
     setError(''); setBusy(true);
     try { await job(); } catch (e) { setError(e instanceof ImportError ? e.message : 'Something went wrong. Try again.'); }
@@ -47,14 +54,14 @@ export function Home() {
   };
   const read = (raw: string) => attempt(async () => {
     const link = gameLink(raw);
-    if (link) return open(await fetchLichessGame(link));
+    if (link) return arrive(await fetchLichessGame(link));
     if (/^\s*https?:\/\/\S*chess\.com\//.test(raw)) throw new ImportError('chess.com does not let other sites open a game link. Use the chess.com tab with a username, or copy the PGN from the Share button there.');
     const p = parseText(raw);
     if (p.kind === 'fen') return go(`board/${encodeURIComponent(p.fen)}`);
-    if (p.games.length === 1) return open(p.games[0]);
+    if (p.games.length === 1) return arrive(p.games[0]);
     show(p.games, `${p.games.length} games${p.skipped ? `, ${p.skipped} could not be read` : ''}`);
   });
-  const show = (games: Game[], note: string) => { setList({ games, note }); setTimeout(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+  const show = (games: Game[], note: string) => { if (!here.current) return keep('home:list', { games, note }); setList({ games, note }); setTimeout(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
   const readFile = (f?: File) => { if (f) void attempt(async () => { if (f.size > 8e6) throw new ImportError('That file is over 8 MB. Split it into smaller files.'); await read(await f.text()); }); };
 
   return (
@@ -73,7 +80,7 @@ export function Home() {
           <h1><span className="ln"><span>Every move,</span></span>{' '}<span className="ln"><span>rated.</span></span></h1>
           <p>Bring a game. Find the brilliant move you missed, and the one you played.</p>
           {saved[0] && <button type="button" className="continue" onClick={() => go(`review/${saved[0].id}`)}><span>Continue</span><b>{saved[0].white} against {saved[0].black}</b><ArrowRight size={18} /></button>}
-          <form className="bring" onSubmit={(e) => { e.preventDefault(); if (site === 'paste') void read(text); else void attempt(async () => show(await fetchGames(site, user), `Latest games of ${user.trim()}`)); }}>
+          <form className="bring" onSubmit={(e) => { e.preventDefault(); if (site === 'paste') void read(text); else void attempt(async () => { const f = await fetchGames(site, user); show(f.games, foundNote(f, user.trim())); }); }}>
             <div className="tabs" role="tablist" aria-label="Where is your game?">
               {([['paste', 'Paste'], ['chess.com', 'chess.com'], ['lichess', 'Lichess']] as const).map(([id, name]) => (
                 <button key={id} type="button" role="tab" aria-selected={site === id} onClick={() => { setSite(id); setError(''); }}>{name}</button>
@@ -106,7 +113,7 @@ export function Home() {
         <section className="shelf">
           <h2>Your games</h2>
           <ul className="games">{saved.map((g) => (
-            <li key={g.id}><GameRow game={g} /><button className="icon" aria-label={`Remove ${g.white} against ${g.black}`} onClick={() => { removeGame(g.id); setSaved(loadGames()); }}><Trash2 size={16} /></button></li>
+            <li key={g.id}><GameRow game={g} /><button className="icon" aria-label={`Remove ${g.white} against ${g.black}`} onClick={() => { if (!removeGame(g.id)) setError('This browser did not allow the change.'); setSaved(loadGames()); }}><Trash2 size={16} /></button></li>
           ))}</ul>
         </section>
       )}

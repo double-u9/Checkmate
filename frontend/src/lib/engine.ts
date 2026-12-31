@@ -4,6 +4,7 @@ import { Uci, EngineError, type SearchOptions } from '@/core/uci';
 import { Pool } from '@/core/pool';
 
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+export const ENGINE = 'Stockfish 19 lite';
 const SCRIPT = `${BASE_PATH}/engine/stockfish-19-lite-single.js`;
 
 function spawn(): Uci {
@@ -22,7 +23,9 @@ function spawn(): Uci {
 
 /** Engines for a full review. Phones get two, desktops three. */
 export function createPool(): Pool {
-  const cores = navigator.hardwareConcurrency || 2;
+  const { deviceMemory = 8 } = navigator as Navigator & { deviceMemory?: number };
+  // Each engine holds its own network in memory. A small phone keeps to one, whatever its number of cores.
+  const cores = deviceMemory <= 2 ? 1 : navigator.hardwareConcurrency || 2;
   return new Pool(cores >= 8 ? 3 : cores >= 4 ? 2 : 1, spawn);
 }
 

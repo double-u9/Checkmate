@@ -374,3 +374,4 @@ main { overflow-x: clip; } [data-ready] main[data-way]:not(:has(.steps)) > * { a
 
 .castling { display: grid; gap: 8px; margin-top: 12px; } .castling .dim { margin: 8px 0 0; } .castling .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; } .castling .btn { gap: 4px; padding: 0 4px; font-size: 14px; justify-content: center; } .castling .btn svg { width: 24px; height: 24px; flex: none; } [dir='rtl'] .castling { direction: rtl; }
 @media (max-width: 900px) { .castling { padding-inline: 10px; } }
+.backup { display: grid; gap: 10px; } .backup p { margin: 0; } .who { display: grid; gap: 12px; margin-top: 24px; } .who small { color: var(--ash); }
