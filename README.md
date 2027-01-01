@@ -137,7 +137,7 @@ uvicorn app.main:app --port 8000
 
 It has a request limit but no accounts: anyone who can reach it can use it and can replace a saved profile. Keep it on your own machine or network, or put your own sign-in in front of it.
 
-It needs [Stockfish](https://stockfishchess.org/download/). If it is not on your PATH, set `STOCKFISH_PATH`; [`.env.example`](.env.example) lists every setting. The API describes itself at <http://localhost:8000/docs>.
+It needs [Stockfish](https://stockfishchess.org/download/), which you install separately: the repository no longer carries a Windows copy. If the program is not on your PATH, which is usual on Windows, set `STOCKFISH_PATH` to its full path, for example `C:\stockfish\stockfish.exe`; [`.env.example`](.env.example) lists every setting. The API describes itself at <http://localhost:8000/docs>.
 
 `docker compose up --build` starts the web app on port 8080 with the API behind it.
 

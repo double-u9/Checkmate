@@ -1,9 +1,7 @@
 """One shared Stockfish process: found by itself, restarted when it dies."""
 
 import asyncio
-import os
 import shutil
-from pathlib import Path
 
 import chess
 import chess.engine
@@ -29,9 +27,7 @@ class StockfishEngine:
         """The engine file to run, or None. A path that was set by hand is the only one tried."""
         if self.path:
             return shutil.which(self.path)
-        bundled = Path(self.settings.base_dir) / "stockfish" / "stockfish"
-        windows = [str(p) for p in bundled.glob("stockfish-windows*.exe")] if os.name == "nt" else []
-        return next((hit for p in ("stockfish", *USUAL_PLACES, *windows) if (hit := shutil.which(p))), None)
+        return next((hit for p in ("stockfish", *USUAL_PLACES) if (hit := shutil.which(p))), None)
 
     def _start(self) -> chess.engine.SimpleEngine:
         if self._engine is None:
