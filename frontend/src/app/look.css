@@ -138,3 +138,13 @@ footer .everything { max-width: 640px; margin-bottom: 22px; padding-inline: 16px
 .home .hero { gap: 0; }
 @media (max-width: 900px) { .ways { max-width: none; } .page:not(:has(> .ways)), .setup.hub:not(:has(> .ways)) { padding-top: 20px; } }
 @media (max-width: 700px) { .across i { inset-inline-end: -34px; height: 104%; bottom: -12%; } .across { background: linear-gradient(104deg, transparent 0 62%, var(--red) 62.2%); } [dir='rtl'] .across { background: linear-gradient(-104deg, transparent 0 62%, var(--red) 62.2%); } .across h1 { font-size: clamp(36px, 11vw, 64px) !important; } .across p { max-width: 15ch; } }
+/* today's plan is a score sheet with boxes to tick */
+.plan { background: var(--paper); color: var(--ink); --ash: var(--dull); } .plan h2 { margin: 0; padding: 18px 16px 12px; border-bottom: 3px solid var(--ink); }
+.plan ol { gap: 0; } .plan li + li { border-top: 1px solid var(--rule); } .plan a, .plan [data-ok] a { background: none; box-shadow: none; border-radius: 0; } .plan a:hover { background: #fff; } .plan svg { color: var(--red); } .plan b { font-family: var(--font), var(--kufic), sans-serif; font-weight: 800; }
+.method { margin-inline: 0; width: 100%; max-width: 820px; }
+.race .btn.red.big, .row > .btn.red.big:first-child { margin-inline-start: 0; }
+/* openings are read from a book: small diagrams printed on the page */
+.hub .open-list { background: var(--paper); gap: 0; } .hub .open-list li button { background: none !important; color: var(--ink); --ash: var(--dull); box-shadow: 0 0 0 .5px var(--rule); border-radius: 0; height: 100%; align-content: start; }
+.hub .open-list li button:hover { background: #fff !important; } .open-list b { font-family: var(--font), var(--kufic), sans-serif; font-weight: 820; } .open-list :is(span, em, small) { color: var(--dull) !important; }
+[dir='rtl'] .btn.red > .lucide-chevron-right { transform: scaleX(-1); }
+@media (max-width: 700px) { .across i { height: min(104%, 210px); } .across h1 { max-width: 62%; font-size: clamp(25px, 7.8vw, 56px) !important; } .across:lang(tr) h1 { font-size: clamp(22px, 6.9vw, 50px) !important; } .across:lang(ar) h1, .across:lang(fa) h1 { max-width: 66%; font-size: clamp(34px, 11vw, 64px) !important; } .across:lang(ckb) h1 { font-size: clamp(27px, 8.4vw, 56px) !important; } .home .hero-text p { margin-top: 10px; } }
