@@ -20,16 +20,32 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 </p>
 <p align="center"><sub>The end of the Opera Game, Paris 1858. Six famous games come with the app, so you can try it without one of your own.</sub></p>
 
+## Find your way
+
+The first screen asks what you want to do: play the computer, solve puzzles, play with people, learn, review a game, or turn a photo into a board.
+
+<p align="center">
+  <img src="docs/screenshots/ways.png" alt="Five phone screens: the first screen with six doors, the puzzles page, a search for the word camera on the More page, and the first screen and the More page in Arabic." width="100%" />
+</p>
+
+| Section | What is there |
+| --- | --- |
+| **Play** | The computer, people online, and the Red Tower |
+| **Puzzles** | The puzzle of the day, your own mistakes, and every kind of puzzle and drill |
+| **Learn** | Lessons from zero, openings, and the words of chess |
+| **Review** | A game to review, a photo, the analysis board, and scouting an opponent |
+| **More** | Every feature and setting in one list, with a search that also knows other words for them |
+
 <table><tr>
 <td width="38%"><img src="docs/screenshots/moments.gif" alt="On a phone: the app opens, a knight sacrifice lands as Brilliant, a Blunder cracks the board, and a checkmate brings the king down." width="100%" /></td>
-<td><b>Every move has its moment.</b><br /><br />A captured piece is cut in two. Each of the twelve ratings lands in its own way: a Brilliant move bursts, a Blunder cracks the board. At checkmate the king falls.<br /><br />Try all twelve on the home screen. If your device asks for reduced motion, the app keeps still.</td>
+<td><b>Every move has its moment.</b><br /><br />A captured piece is cut in two. Each of the twelve ratings lands in its own way: a Brilliant move bursts, a Blunder cracks the board. At checkmate the king falls.<br /><br />Try all twelve on the first screen. If your device asks for reduced motion, the app keeps still.</td>
 </tr><tr>
 <td width="38%"><img src="docs/screenshots/endings.gif" alt="On a phone, the three endings: a shock wave throws the losing side off the board, the lights go out around a lost king, and a drawn board splits in two." width="100%" /></td>
 <td><b>Every game has its ending.</b><br /><br />Win, and a shock wave throws the other side off the board. Lose, and the lights go out until only your king is lit. Draw, and the board splits in two. Then you see your accuracy and where the game slipped, with the review one tap away.<br /><br />On a phone, slide a finger along the glass dock to move between sections. Every section stays as you left it, even after a reload.</td>
 </tr></table>
 
 <p align="center">
-  <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a bishop, the Red Tower, the opening coach, and the training and lessons pages in Arabic." width="100%" />
+  <img src="docs/screenshots/learn.png" alt="Five phone screens: a lesson told by a bishop, the Red Tower, the opening coach, and the puzzles and lessons pages in Arabic." width="100%" />
 </p>
 <p align="center"><sub>Learn it from zero, climb a tower of ten opponents, build your openings, in five languages.</sub></p>
 
@@ -44,7 +60,7 @@ Bring a chess game. Checkmate rates every move, shows you where it turned, says 
 | **Photo of a real board** | One photo of the pieces on the table. The app finds the board and the squares where white and black pieces stand. You tap the ones that are not pawns, in the photo or on the board. |
 | **Read a score sheet** | A photo of the moves you wrote by hand. The rules of chess help it read: every word is weighed against the legal moves, and later moves mend earlier ones. It shows you only the words it doubts, and learns your hand from each one you confirm. |
 | **Learn** | Lessons from zero, taught by the six pieces and played on the board, from the first rook move to the first mate. **Kids mode** gives the pieces faces, reads the lessons aloud where the device has a voice, and closes online play. |
-| **Train** | A puzzle of the day, a race, survival, mates in one to three, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
+| **Puzzles** | A puzzle of the day, a race, survival, mates in one and two, and puzzles made from your own mistakes that come back until they stay. Drills for endings, defence, coordinates, knight paths, blind positions and guessing a master's move. |
 | **Openings** | Three questions find the openings that suit you. Learn each line by playing it, add your own, and repeat them on the day they are due. |
 | **Play** | Six levels, from Pawn to King, an opponent built from your own games, and fog of war. Start from a famous position, say your moves aloud, or ask for a hint in three steps. Shuffle the back rank for Chess960, castling included. |
 | **The Red Tower** | A story of ten opponents, each with a way of playing, a rule and a tongue of their own. |
