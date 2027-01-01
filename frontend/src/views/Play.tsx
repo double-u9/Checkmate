@@ -21,7 +21,7 @@ import { loadBook } from '@/lib/useReview';
 import { winOf } from '@/core/winprob';
 import { reviewGame, toMoves } from '@/core/review';
 import { RATING_LABEL } from '@/ui/art';
-import { Badge, Piece } from '@/ui/Badge';
+import { Badge, Mark, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MicMove } from '@/ui/Mic';
 import { MoveList } from '@/ui/MoveList';
@@ -30,6 +30,8 @@ import { Finale, type Outcome } from './Finale';
 import { open } from './Bring';
 import { Match960 } from './Match960';
 
+/** Each strength is a piece, and they stand in a row by what they are worth. */
+const MEN = ['p', 'n', 'b', 'r', 'q', 'k'] as const;
 const TWIN = { name: 'Twin', skill: 20, ms: 350, slip: 0 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,20 +51,19 @@ export function PlayView({ start: from }: { start?: string }) {
   if (setup?.nine !== undefined) return <Match960 key={setup.id} id={setup.id} level={setup.level} side={setup.side} n={setup.nine} onNew={() => setSetup(null)} onAgain={(n) => setSetup({ ...setup, nine: n, id: newId() })} />;
   if (setup) return <Match key={setup.id} {...setup} onNew={() => setSetup(null)} onAgain={() => setSetup({ ...setup, id: newId() })} />;
   return (
-    <div className="setup">
+    <div className="setup match-up">
       {!start && <Ways of="play" now="play" />}
-      <h1>Play the computer</h1>
-      <p>Then review the game with one tap.</p>
+      <header className="across"><h1>Play the computer</h1><p>Then review the game with one tap.</p><i key={twin ? 'twin' : level} aria-hidden><Piece code={twin ? 'n' : MEN[level]} /></i></header>
       {preset && kept && <a className="door" href="#/play"><Swords size={22} aria-hidden /><span><b>You have a game on the board</b><small>Go back to it, or start a new one in its place</small></span><ArrowRight size={18} aria-hidden /></a>}
       <fieldset><legend>Opponent</legend><div className="levels two">
         <label data-on={!twin || undefined}><input type="radio" name="foe" checked={!twin} onChange={() => setTwin(false)} />The engine</label>
         <label data-on={twin || undefined} aria-disabled={!ready || nine !== null}><input type="radio" name="foe" checked={twin} disabled={!ready || nine !== null} onChange={() => setTwin(true)} />Your twin</label>
       </div><small className="dim">{ready ? twin ? `It learned from ${games} games of yours: it repeats your own moves, and elsewhere it plays by your habits and slips as often as you do.` : 'Your twin plays the way you do.' : 'Your twin plays the way you do. It needs three games of yours: play them here, or bring them in and say which name is yours in “My chess”.'}</small></fieldset>
-      {!twin && <fieldset><legend>Strength</legend><div className="levels">
-        {LEVELS.map((l, i) => <label key={l.name} data-on={level === i || undefined}><input type="radio" name="level" checked={level === i} onChange={() => setLevel(i)} /><b>{i + 1}</b>{l.name}</label>)}
+      {!twin && <fieldset><legend>Strength</legend><div className="levels six">
+        {LEVELS.map((l, i) => <label key={l.name} data-on={level === i || undefined}><Mark of={MEN[i]} /><input type="radio" name="level" checked={level === i} onChange={() => setLevel(i)} /><b>{i + 1}</b>{l.name}</label>)}
       </div></fieldset>}
-      <fieldset><legend>Your side</legend><div className="levels three">
-        {([['w', 'White'], ['r', 'Either'], ['b', 'Black']] as const).map(([v, n]) => <label key={v} data-on={side === v || undefined}><input type="radio" name="side" checked={side === v} onChange={() => setSide(v)} />{n}</label>)}
+      <fieldset><legend>Your side</legend><div className="levels three sides">
+        {([['w', 'White'], ['r', 'Either'], ['b', 'Black']] as const).map(([v, n]) => <label key={v} data-v={v} data-on={side === v || undefined}><input type="radio" name="side" checked={side === v} onChange={() => setSide(v)} /><Mark of="k" />{n}</label>)}
       </div></fieldset>
       {!start && <fieldset><legend>Starting position</legend><div className="levels two">
         <label data-on={nine === null || undefined}><input type="radio" name="nine" checked={nine === null} onChange={() => setNine(null)} />The usual one</label>

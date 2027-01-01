@@ -199,8 +199,7 @@ See the final position|Son konumu gör
 Something went wrong. Try again.|Bir şeyler ters gitti. Yeniden dene.
 chess.com does not let other sites open a game link. Use the chess.com tab with a username, or copy the PGN from the Share button there.|chess.com, başka sitelerin oyun bağlantısı açmasına izin vermiyor. chess.com sekmesini kullanıcı adıyla kullan ya da oradaki Paylaş düğmesinden PGN'i kopyala.
 That file is over 8 MB. Split it into smaller files.|Bu dosya 8 MB'tan büyük. Daha küçük dosyalara böl.
-Every move,|Her hamleye
-rated.|bir not.
+Your move.|Sıra sende.
 Bring a game. Find the brilliant move you missed, and the one you played.|Bir oyun getir. Kaçırdığın parlak hamleyi de oynadığını da bul.
 Continue|Devam et
 against|rakip:

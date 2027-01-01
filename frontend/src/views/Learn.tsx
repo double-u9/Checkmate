@@ -33,9 +33,9 @@ function Path() {
       <p className="lead">{n === LESSONS.length ? 'You know the whole game. Come back for the stars that are missing.' : 'Six pieces teach you the game. You learn every rule by moving, not by reading.'}</p>
       {next && <a className="btn red big" href={`#/learn/${next.id}`}>{n ? 'Go on' : 'Start'}<ArrowRight size={20} aria-hidden /></a>}
       {!kids && <section className="list-of"><ul>
-        <Row icon="openings" name="Openings" what={due ? `Lines to repeat: ${due}` : 'Find the ones that suit you, and learn them by playing'} href="#/openings" />
-        <Row icon="words" name="The words of chess" what="Fork, pin, zugzwang: each one played out on a board" href="#/terms" />
-        <Row icon="flag" name="Endings" what="Eleven that everyone needs" href="#/train/endings" />
+        <Row name="Openings" what={due ? `Lines to repeat: ${due}` : 'Find the ones that suit you, and learn them by playing'} href="#/openings" />
+        <Row name="The words of chess" what="Fork, pin, zugzwang: each one played out on a board" href="#/terms" />
+        <Row name="Endings" what="Eleven that everyone needs" href="#/train/endings" />
       </ul></section>}
       {COURSE.map((c) => (
         <section key={c.name}><h2>{c.name}</h2>

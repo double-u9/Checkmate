@@ -43,7 +43,7 @@ export function DrillShelf({ all }: { all: Puzzle[] }) {
     if (mate) { const set = all.filter((x) => mateIn(x) === Number(mate)); return `${set.filter((x) => p.memory[x.id]?.step).length} of ${set.length} solved`; }
     return id === 'test' && last ? `Last time: about ${last}` : p.best[id] ? `Your best: ${p.best[id]}` : n ? `${n} done` : undefined;
   };
-  return <>{PUZZLES.map((g) => <section key={g.name} className="list-of"><h2>{g.name}</h2><ul>{g.items.filter(has).map((i) => <Row key={i.to} icon={i.icon} name={i.name} what={i.what} tag={tag(i.to!.slice(6))} href={`#/${i.to}`} />)}</ul></section>)}</>;
+  return <>{PUZZLES.map((g) => <section key={g.name} className="list-of"><h2>{g.name}</h2><ul>{g.items.filter(has).map((i) => <Row key={i.to} name={i.name} what={i.what} tag={tag(i.to!.slice(6))} href={`#/${i.to}`} />)}</ul></section>)}</>;
 }
 
 export function DrillView({ what }: { what: string }) {

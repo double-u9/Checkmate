@@ -1,13 +1,13 @@
 'use client';
-import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { go } from '@/lib/route';
 import { isCalm } from '@/lib/settings';
+import { Mark } from './Badge';
 
-export interface Section { label: string; href: string; icon: LucideIcon; current: boolean }
+export interface Section { label: string; href: string; piece: 'p' | 'n' | 'b' | 'r' | 'q' | 'k'; current: boolean }
 
-/** The sections of the app under a drop of glass. The drop carries its own copy of the names and enlarges it, which looks
- *  like a lens in every browser. Tap one, use the keyboard, or hold the drop and slide it. */
+/** The sections of the app as one rank of a board, with a piece on each square. The red square carries its own copy of the
+ *  names and enlarges it, and while you hold it, it is a lens of glass. Tap one, use the keyboard, or hold the drop and slide it. */
 export function Dock({ sections }: { sections: Section[] }) {
   const nav = useRef<HTMLElement>(null);
   const body = useRef({ x: 0, w: 0, vx: 0, vw: 0, grip: 0, tx: 0, tw: 0, raf: 0, last: 0, set: false });
@@ -105,8 +105,8 @@ export function Dock({ sections }: { sections: Section[] }) {
       onPointerLeave={(e) => { if (e.pointerId === drag.current.id && !drag.current.moved) end(false); }}
       onClickCapture={(e) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); } }}>
       <i className="dock-bar" aria-hidden />
-      {sections.map((s) => <a key={s.label} href={s.href} draggable={false} aria-current={s.current ? 'page' : undefined}><s.icon size={22} /><span>{s.label}</span></a>)}
-      <div className="dock-drop" aria-hidden><div className="dock-copy">{sections.map((s) => <span key={s.label} className="dock-face"><s.icon size={22} /><span>{s.label}</span></span>)}</div></div>
+      {sections.map((s) => <a key={s.label} href={s.href} draggable={false} aria-current={s.current ? 'page' : undefined}><Mark of={s.piece} /><span>{s.label}</span></a>)}
+      <div className="dock-drop" aria-hidden><div className="dock-copy">{sections.map((s) => <span key={s.label} className="dock-face"><Mark of={s.piece} /><span>{s.label}</span></span>)}</div></div>
     </nav>
   );
 }

@@ -9,7 +9,7 @@ import { Row } from '@/ui/Rows';
 /** Everything the app can do on one page, with a search that knows the other words for it. */
 export function MoreView({ onSettings }: { onSettings: (at: Part) => void }) {
   const [text, setText] = useKept('more:find', ''), found = useMemo(() => findFeatures(text, tr), [text]), asked = text.trim() !== '';
-  const line = (f: Feature) => <Row key={f.name} icon={f.icon} name={f.name} what={f.what} href={f.to && `#/${f.to}`} onClick={f.set && (() => onSettings(f.set!))} />;
+  const line = (f: Feature) => <Row key={f.name} name={f.name} what={f.what} href={f.to && `#/${f.to}`} onClick={f.set && (() => onSettings(f.set!))} />;
   return (
     <div className="page more">
       <h1>Everything in one place</h1>

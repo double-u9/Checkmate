@@ -67,6 +67,9 @@ export function pieceSvg(code: string, size = 100): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"><defs>${PIECE_DEFS}</defs>${pieceMarkup(code)}</svg>`;
 }
 
+/** A piece as one flat shape in the colour of the text around it, for the navigation. */
+export const markMarkup = (k: string) => `<g fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="${SHAPE[k].body}"/>${DOTS[k] ?? ''}<path d="${BASE}"/></g>`;
+
 const RED = '#D0102B', INK = '#0B0B0C', PAPER = '#F6F2EB';
 const bang = (x: number, c: string) => `<path d="M${x} 25v29" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="73" r="6.500" fill="${c}"/>`;
 const quest = (x: number, c: string) => `<path d="M${x - 10} 38c0-17 21-17 21-2 0 10-11 10-11 20" fill="none" stroke="${c}" stroke-width="9.500" stroke-linecap="round"/><circle cx="${x}" cy="73" r="6.500" fill="${c}"/>`;

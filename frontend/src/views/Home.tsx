@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, CircleHelp, LayoutGrid } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import type { Rating } from '@/core/types';
@@ -46,13 +46,17 @@ export function Home() {
       <section className="hero">
         <div className="hero-text">
           {fresh && <div className="tongues" role="group" aria-label="Language">{TONGUES.map(([l, name]) => <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => { updateSettings({ lang: l }); if (l === 'en') setFresh(false); }}>{name}</button>)}</div>}
-          <h1><span className="ln"><span>Every move,</span></span>{' '}<span className="ln"><span>rated.</span></span></h1>
+          <h1><span className="ln"><span>Your move.</span></span></h1>
           <p>Play, solve and learn, then see where your game turned. What do you want to do?</p>
-          <ul className="doors">{DOORS.map(([to, piece, name, what]) => <li key={to}><a href={`#/${to}`}><i aria-hidden><Piece code={piece} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
-          {saved[0] && <button type="button" className="continue" onClick={() => go(`review/${saved[0].id}`)}><span>Continue</span><b>{saved[0].white} against {saved[0].black}</b><ArrowRight size={18} /></button>}
-          <a className="everything" href="#/more"><LayoutGrid size={18} aria-hidden />See everything the app can do<ArrowRight size={18} aria-hidden /></a>
         </div>
-        <div className="hero-board"><Reel /></div>
+        <div className="opening-board">
+          <ul className="doors">{DOORS.map(([to, piece, name, what]) => <li key={to}><a href={`#/${to}`}><i aria-hidden><Piece code={piece} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
+          <div className="hero-board"><Reel /></div>
+        </div>
+        <div className="hero-foot">
+          {saved[0] && <button type="button" className="continue" onClick={() => go(`review/${saved[0].id}`)}><span>Continue</span><b>{saved[0].white} against {saved[0].black}</b><ArrowRight size={18} /></button>}
+          <a className="everything" href="#/more">See everything the app can do<ArrowRight size={18} aria-hidden /></a>
+        </div>
       </section>
       <Today />
       {saved.length > 0 && (
@@ -63,7 +67,7 @@ export function Home() {
       )}
       <Ratings />
       <footer>
-        <a className="everything" href="#/about"><CircleHelp size={18} aria-hidden />How a move gets its rating, and what stays on your device<ArrowRight size={18} aria-hidden /></a>
+        <a className="everything" href="#/about">How a move gets its rating, and what stays on your device<ArrowRight size={18} aria-hidden /></a>
         <p>Free, with no account and no ads. The engine is Stockfish 19 lite, under the GPL. Opening names come from the Lichess opening table. Checkmate is not connected to chess.com or Lichess.</p>
       </footer>
     </div>
