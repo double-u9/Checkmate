@@ -195,8 +195,7 @@ See the final position|دیدن وضعیت پایانی
 Something went wrong. Try again.|مشکلی پیش آمد. دوباره امتحان کن.
 chess.com does not let other sites open a game link. Use the chess.com tab with a username, or copy the PGN from the Share button there.|chess.com نمی‌گذارد سایت‌های دیگر پیوند بازی را باز کنند. از زبانهٔ chess.com با نام کاربری استفاده کن، یا PGN را از دکمهٔ Share آنجا کپی کن.
 That file is over 8 MB. Split it into smaller files.|حجم این فایل بیش از 8 مگابایت است. آن را به فایل‌های کوچک‌تر تقسیم کن.
-Every move,|هر حرکت،
-rated.|یک نمره.
+Your move.|نوبت توست.
 Bring a game. Find the brilliant move you missed, and the one you played.|یک بازی بیاور. حرکت درخشانی را که ندیدی پیدا کن، و آن را که بازی کردی.
 Continue|ادامه
 against|برابر

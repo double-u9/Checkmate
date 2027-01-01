@@ -104,8 +104,7 @@ See the final position|شاهد الوضعية الأخيرة
 Something went wrong. Try again.|حدث خطأ. حاول مرة ثانية.
 chess.com does not let other sites open a game link. Use the chess.com tab with a username, or copy the PGN from the Share button there.|لا يسمح chess.com للمواقع الأخرى بفتح رابط لعبة. استخدم تبويب chess.com مع اسم المستخدم، أو انسخ PGN من زر المشاركة هناك.
 That file is over 8 MB. Split it into smaller files.|الملف أكبر من 8 ميغابايت. قسّمه إلى ملفات أصغر.
-Every move,|لكل نقلة
-rated.|تقييم.
+Your move.|دورك.
 Bring a game. Find the brilliant move you missed, and the one you played.|أضف لعبة، واكتشف النقلة العبقرية التي فاتتك والتي لعبتها.
 Continue|أكمل
 against|ضد

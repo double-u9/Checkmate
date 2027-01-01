@@ -195,8 +195,7 @@ See the final position|دۆخی کۆتایی ببینە
 Something went wrong. Try again.|شتێک هەڵە بوو. دووبارە هەوڵ بدە.
 chess.com does not let other sites open a game link. Use the chess.com tab with a username, or copy the PGN from the Share button there.|chess.com ڕێگە نادات ماڵپەڕی تر بەستەری یاری بکەنەوە. بەشی chess.com بە ناوی بەکارهێنەر بەکار بهێنە، یان PGN لە دوگمەی Share لەوێ کۆپی بکە.
 That file is over 8 MB. Split it into smaller files.|ئەو فایلە لە 8 مێگابایت زیاترە. دابەشی بکە بۆ فایلی بچووکتر.
-Every move,|هەر جووڵەیەک،
-rated.|نمرەیەک.
+Your move.|نۆرەی تۆیە.
 Bring a game. Find the brilliant move you missed, and the one you played.|یارییەک بهێنە. ئەو جووڵە درەوشاوەیەی لەدەستت چوو بیدۆزەوە، ئەوەش کە کردت.
 Continue|بەردەوام بە
 against|دژی
