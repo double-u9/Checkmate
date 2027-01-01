@@ -1,4 +1,95 @@
 (globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,83122,a=>{"use strict";let b={words:`
+Home|سەرەتا
+More|زیاتر
+Play the computer|لەگەڵ کۆمپیوتەر یاری بکە
+Six levels, from easy to very hard|شەش ئاست، لە ئاسانەوە تا زۆر قورس
+Solve puzzles|مەتەڵ شیکار بکە
+A new one every day, and hundreds more|هەموو ڕۆژێک یەکێکی نوێ، و سەدانی تر
+Play with people|لەگەڵ خەڵک یاری بکە
+A friend by link, or anyone online|هاوڕێیەک بە بەستەر، یان هەر کەسێک لەسەر هێڵ
+Learn chess|شەترەنج فێر ببە
+From the first move, step by step|لە یەکەم جوڵەوە، هەنگاو بە هەنگاو
+Review a game|یارییەک بنرخێنە
+See every mistake, and why|هەموو هەڵەیەک و هۆکارەکەی ببینە
+Photo to board|لە وێنەوە بۆ تەختە
+A picture becomes a position|وێنە دەبێتە دۆخێک
+Play, solve and learn, then see where your game turned. What do you want to do?|یاری بکە، شیکار بکە و فێر ببە، پاشان ببینە یارییەکەت لە کوێ وەرگەڕا. دەتەوێت چی بکەیت؟
+See everything the app can do|هەموو ئەو شتانە ببینە کە ئەپەکە دەیکات
+All your games (#)|هەموو یارییەکانت (#)
+Play your twin|لەگەڵ دووانەکەت یاری بکە
+An opponent that plays the way you do|نەیارێک کە وەک خۆت یاری دەکات
+Chess960|=
+The pieces start in a shuffled order|داشەکان بە ڕیزبەندییەکی تێکەڵ دەست پێدەکەن
+You see only what your pieces see|تەنها ئەوە دەبینیت کە داشەکانت دەیبینن
+Play a friend|لەگەڵ هاوڕێیەک یاری بکە
+Send a link and sit down together|بەستەرێک بنێرە و پێکەوە دابنیشن
+Play somebody online, here or on Lichess|لەسەر هێڵ لەگەڵ کەسێک یاری بکە، لێرە یان لە Lichess
+For two friends who are never free together|بۆ دوو هاوڕێ کە هەرگیز پێکەوە کاتیان نییە
+One move ends the game|یەک جوڵە یارییەکە کۆتایی پێدێنێت
+You move, they answer, you mate|تۆ دەجوڵێنیت، وەڵام دەداتەوە، تۆ ماتی دەکەیت
+For when two feels easy|بۆ ئەو کاتەی دوو جوڵە ئاسان بێت
+Paste it, open a file, or bring it from chess.com or Lichess|بیلکێنە، فایلێک بکەرەوە، یان لە chess.com یان Lichess بیهێنە
+Every game you reviewed, ready to open again|هەموو یارییەک کە نرخاندووتە، ئامادەیە بۆ کردنەوە
+Famous games|یارییە بەناوبانگەکان
+Six legends, to try a review without a game of your own|شەش یاری ئەفسانەیی، بۆ تاقیکردنەوەی نرخاندن بەبێ یاری خۆت
+Film and story|فیلم و چیرۆک
+In the report of a game: watch it play itself, or save it as a video|لە ڕاپۆرتی یارییەکەدا: سەیری بکە خۆی یاری دەکات، یان وەک ڤیدیۆ پاشەکەوتی بکە
+Poster, sticker and link|پۆستەر، ستیکەر و بەستەر
+The share button of a review makes them|دوگمەی هاوبەشکردن لە نرخاندندا دروستیان دەکات
+Move the pieces yourself and ask the engine|خۆت داشەکان بجوڵێنە و لە بزوێنەرەکە بپرسە
+A board on your own site|تەختەیەک لە ماڵپەڕی خۆتدا
+“Put it on a website” under the analysis board gives you one line of code|\xabبیخە سەر ماڵپەڕێک\xbb لەژێر تەختەی شیکردنەوە یەک دێڕ کۆدت دەداتێ
+Against the clock|دژی کات
+Scout an opponent|نەیارێک بناسە
+What they open with, and where they lose|بە چی دەست پێدەکات و لە کوێ دەدۆڕێنێت
+Photos and real boards|وێنە و تەختەی ڕاستەقینە
+A screenshot or a diagram becomes a position|وێنەی شاشە یان هێڵکاری دەبێتە دۆخێک
+A moment in a video|ساتێک لە ڤیدیۆیەکدا
+Stop the video where you like, and read the board|ڤیدیۆکە لە هەر کوێ ویستت ڕابگرە و تەختەکە بخوێنەرەوە
+Wooden pieces on a table|داشی دارین لەسەر مێزێک
+The camera writes down every move|کامێراکە هەموو جوڵەیەک دەنووسێت
+The moves that you wrote by hand|ئەو جوڵانەی بە دەست نووسیوتن
+Your level as a picture to send|ئاستەکەت وەک وێنەیەک بۆ ناردن
+Take your games and progress to another device|یاری و پێشکەوتنەکانت ببە بۆ ئامێرێکی تر
+The colours of the board|ڕەنگەکانی تەختەکە
+Board in 3D|تەختەی سێ ڕەهەندی
+A solid board that you can look at from the side|تەختەیەکی بەرجەستە کە لە لاوە دەیبینیت
+Other colours, your own drawing, or a picture|ڕەنگی تر، وێنەکێشانی خۆت، یان وێنەیەک
+Sound and music|دەنگ و مۆسیقا
+Sounds, vibration and tense music|دەنگ، لەرینەوە و مۆسیقای گرژ
+Quick, standard or deep|خێرا، ئاسایی یان قووڵ
+Calm screen|شاشەی هێمن
+Less movement|جوڵەی کەمتر
+Colours for colour blindness|ڕەنگ بۆ کوێریی ڕەنگ
+Blue in place of red|شین لەجیاتی سوور
+Brings the top of the screen down to your thumb|سەرەوەی شاشەکە دێنێتە خوارەوە بۆ پەنجەگەورەت
+Pieces with faces, lessons first, and no strangers|داشی ڕوودار، سەرەتا وانەکان، و بێ نامۆ
+How a move gets its rating, and what stays on your device|جوڵەیەک چۆن هەڵدەسەنگێنرێت، و چی لەسەر ئامێرەکەت دەمێنێتەوە
+Find the checkmate|کش مات بدۆزەرەوە
+Look|شێوە
+Play and review|یاری و نرخاندن
+Comfort|ئاسوودەیی
+Kids|منداڵان
+Your data|داتاکانت
+You have a game on the board|یارییەکت لەسەر تەختەکە هەیە
+Go back to it, or start a new one in its place|بگەڕێوە بۆی، یان لە جێگەیدا یەکێکی نوێ دەست پێ بکە
+A real board or a score sheet?|تەختەی ڕاستەقینە یان پەڕەی جوڵەکان؟
+A position, and one best move to find. Start with the puzzle of the day, or choose a kind below.|دۆخێک، و باشترین جوڵە کە دەبێت بیدۆزیتەوە. بە مەتەڵی ڕۆژ دەست پێ بکە، یان لە خوارەوە جۆرێک هەڵبژێرە.
+Solve it|شیکاری بکە
+Everything in one place|هەموو شتێک لە یەک شوێندا
+Every feature and every setting. Look for one, or scroll.|هەموو تایبەتمەندی و ڕێکخستنێک. بۆ یەکێک بگەڕێ، یان بیانپشکنە.
+Find a feature|گەڕان بۆ تایبەتمەندی
+Puzzles, language, backup…|مەتەڵ، زمان، پاشەکەوت…
+Nothing by that name. Try another word.|هیچ شتێک بەم ناوە نییە. وشەیەکی تر تاقی بکەرەوە.
+Bring a game that is over. Every move gets a rating, with the reason and the better move.|یارییەکی تەواوبوو بهێنە. هەموو جوڵەیەک هەڵدەسەنگێنرێت، لەگەڵ هۆکار و جوڵەی باشتر.
+Ways to play|ڕێگاکانی یاریکردن
+Computer|کۆمپیوتەر
+People|خەڵک
+Ways to learn|ڕێگاکانی فێربوون
+Lessons|وانەکان
+Words|وشەکان
+Ways to review|ڕێگاکانی نرخاندن
+A game|یارییەک
 Checkmate|=
 White won|سپی بردیەوە
 Black won|ڕەش بردیەوە
@@ -279,7 +370,7 @@ To delete it all:|بۆ سڕینەوەی هەمووی:
 remove a game with its button, or clear this site’s data in your browser.|یارییەک بە دوگمەی خۆی لاببە، یان داتای ئەم ماڵپەڕە لە وێبگەڕەکەتدا بسڕەوە.
 Quick rating. The review afterwards looks deeper.|نمرەی خێرا. پێداچوونەوەی دواتر قووڵتر سەیر دەکات.
 Next review:|پێداچوونەوەی داهاتوو:
-There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|لەم وێبگەڕەدا جێگە نەماوە، بۆیە کە دایبخەیت ئەم پێداچوونەوەیە نامێنێت. هەندێک یاری لە پەڕەی یەکەم لاببە.
+There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.|لەم وێبگەڕەدا جێگە نەماوە، بۆیە کە دایبخەیت ئەم پێداچوونەوەیە نامێنێت. هەندێک لە یارییەکانت لە \xabنرخاندن\xbb لاببە.
 This browser did not allow the change.|ئەم وێبگەڕە ڕێگەی بە گۆڕانکارییەکە نەدا.
 The site did not answer in time. Try again in a moment.|ماڵپەڕەکە لە کاتی خۆیدا وەڵامی نەدایەوە. کەمێکی تر دووبارە هەوڵ بدە.
 None of the games there could be read.|هیچ کام لە یارییەکانی ئەوێ نەخوێندرایەوە.

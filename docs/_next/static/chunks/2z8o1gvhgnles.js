@@ -1,4 +1,95 @@
 (globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,44151,a=>{"use strict";let b={words:`
+Home|Ana sayfa
+More|Daha fazla
+Play the computer|Bilgisayara karşı oyna
+Six levels, from easy to very hard|Kolaydan \xe7ok zora altı seviye
+Solve puzzles|Bulmaca \xe7\xf6z
+A new one every day, and hundreds more|Her g\xfcn yeni bir tane ve y\xfczlercesi daha
+Play with people|İnsanlarla oyna
+A friend by link, or anyone online|Bağlantıyla bir arkadaş ya da \xe7evrimi\xe7i herhangi biri
+Learn chess|Satran\xe7 \xf6ğren
+From the first move, step by step|İlk hamleden başlayarak adım adım
+Review a game|Bir oyunu incele
+See every mistake, and why|Her hatayı ve nedenini g\xf6r
+Photo to board|Fotoğraftan tahtaya
+A picture becomes a position|Resim konuma d\xf6n\xfcş\xfcr
+Play, solve and learn, then see where your game turned. What do you want to do?|Oyna, \xe7\xf6z, \xf6ğren, sonra oyununun nerede d\xf6nd\xfcğ\xfcn\xfc g\xf6r. Ne yapmak istersin?
+See everything the app can do|Uygulamanın yapabildiği her şeyi g\xf6r
+All your games (#)|B\xfct\xfcn oyunların (#)
+Play your twin|İkizine karşı oyna
+An opponent that plays the way you do|Senin gibi oynayan bir rakip
+Chess960|=
+The pieces start in a shuffled order|Taşlar karışık dizilişle başlar
+You see only what your pieces see|Yalnızca taşlarının g\xf6rd\xfcğ\xfcn\xfc g\xf6r\xfcrs\xfcn
+Play a friend|Bir arkadaşınla oyna
+Send a link and sit down together|Bağlantı g\xf6nder ve masaya birlikte oturun
+Play somebody online, here or on Lichess|Burada ya da Lichess'te biriyle \xe7evrimi\xe7i oyna
+For two friends who are never free together|Aynı anda boş kalamayan iki arkadaş i\xe7in
+One move ends the game|Tek hamle oyunu bitirir
+You move, they answer, you mate|Sen oynarsın, o yanıtlar, sen mat edersin
+For when two feels easy|İki hamle kolay geldiğinde
+Paste it, open a file, or bring it from chess.com or Lichess|Yapıştır, dosya a\xe7 ya da chess.com veya Lichess'ten getir
+Every game you reviewed, ready to open again|İncelediğin her oyun yeniden a\xe7ılmaya hazır
+Famous games|\xdcnl\xfc oyunlar
+Six legends, to try a review without a game of your own|Kendi oyunun olmadan incelemeyi denemen i\xe7in altı efsane
+Film and story|Film ve hik\xe2ye
+In the report of a game: watch it play itself, or save it as a video|Oyunun raporunda: kendi kendine oynanışını izle ya da video olarak kaydet
+Poster, sticker and link|Afiş, \xe7ıkartma ve bağlantı
+The share button of a review makes them|İncelemedeki paylaş d\xfcğmesi bunları yapar
+Move the pieces yourself and ask the engine|Taşları kendin oynat ve motora sor
+A board on your own site|Kendi sitende bir tahta
+“Put it on a website” under the analysis board gives you one line of code|Analiz tahtasının altındaki “Bir siteye koy” tek satır kod verir
+Against the clock|Zamana karşı
+Scout an opponent|Rakibini araştır
+What they open with, and where they lose|Neyle a\xe7ar, nerede kaybeder
+Photos and real boards|Fotoğraflar ve ger\xe7ek tahtalar
+A screenshot or a diagram becomes a position|Ekran g\xf6r\xfcnt\xfcs\xfc ya da diyagram konuma d\xf6n\xfcş\xfcr
+A moment in a video|Videodaki bir an
+Stop the video where you like, and read the board|Videoyu istediğin yerde durdur ve tahtayı oku
+Wooden pieces on a table|Masadaki ahşap taşlar
+The camera writes down every move|Kamera her hamleyi yazar
+The moves that you wrote by hand|Elle yazdığın hamleler
+Your level as a picture to send|Seviyen, g\xf6ndermelik bir resim olarak
+Take your games and progress to another device|Oyunlarını ve ilerlemeni başka cihaza taşı
+The colours of the board|Tahtanın renkleri
+Board in 3D|3D tahta
+A solid board that you can look at from the side|Yandan bakabileceğin ger\xe7ek gibi bir tahta
+Other colours, your own drawing, or a picture|Başka renkler, kendi \xe7izimin ya da bir resim
+Sound and music|Ses ve m\xfczik
+Sounds, vibration and tense music|Sesler, titreşim ve gerilim m\xfcziği
+Quick, standard or deep|Hızlı, standart ya da derin
+Calm screen|Sakin ekran
+Less movement|Daha az hareket
+Colours for colour blindness|Renk k\xf6rl\xfcğ\xfc i\xe7in renkler
+Blue in place of red|Kırmızı yerine mavi
+Brings the top of the screen down to your thumb|Ekranın \xfcst\xfcn\xfc başparmağına indirir
+Pieces with faces, lessons first, and no strangers|Y\xfczl\xfc taşlar, \xf6nce dersler ve yabancı yok
+How a move gets its rating, and what stays on your device|Bir hamle notunu nasıl alır ve cihazında ne kalır
+Find the checkmate|Matı bul
+Look|G\xf6r\xfcn\xfcm
+Play and review|Oyun ve inceleme
+Comfort|Rahatlık
+Kids|\xc7ocuklar
+Your data|Verilerin
+You have a game on the board|Tahtada bir oyunun var
+Go back to it, or start a new one in its place|Ona d\xf6n ya da yerine yenisini başlat
+A real board or a score sheet?|Ger\xe7ek tahta mı, hamle k\xe2ğıdı mı?
+A position, and one best move to find. Start with the puzzle of the day, or choose a kind below.|Bir konum ve bulman gereken tek bir doğru hamle. G\xfcn\xfcn bulmacasıyla başla ya da aşağıdan bir t\xfcr se\xe7.
+Solve it|\xc7\xf6z
+Everything in one place|Her şey tek yerde
+Every feature and every setting. Look for one, or scroll.|Her \xf6zellik ve her ayar. Birini ara ya da kaydır.
+Find a feature|\xd6zellik ara
+Puzzles, language, backup…|Bulmaca, dil, yedek…
+Nothing by that name. Try another word.|Bu adda bir şey yok. Başka bir s\xf6zc\xfck dene.
+Bring a game that is over. Every move gets a rating, with the reason and the better move.|Bitmiş bir oyun getir. Her hamle bir not alır, nedeni ve daha g\xfc\xe7l\xfc hamleyle birlikte.
+Ways to play|Oynama yolları
+Computer|Bilgisayar
+People|İnsanlar
+Ways to learn|\xd6ğrenme yolları
+Lessons|Dersler
+Words|S\xf6zc\xfckler
+Ways to review|İnceleme yolları
+A game|Oyun
 Checkmate|=
 White won|Beyaz kazandı
 Black won|Siyah kazandı
@@ -279,7 +370,7 @@ To delete it all:|Hepsini silmek i\xe7in:
 remove a game with its button, or clear this site’s data in your browser.|bir oyunu d\xfcğmesiyle kaldır ya da tarayıcında bu sitenin verilerini temizle.
 Quick rating. The review afterwards looks deeper.|Hızlı not. Sonraki inceleme daha derine bakar.
 Next review:|Sıradaki inceleme:
-There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|Bu tarayıcıda yer kalmadı, kapattığında bu inceleme silinir. İlk ekrandan birka\xe7 oyun kaldır.
+There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.|Bu tarayıcıda yer kalmadı, kapattığında bu inceleme silinir. İncele b\xf6l\xfcm\xfcnden birka\xe7 oyununu kaldır.
 This browser did not allow the change.|Bu tarayıcı değişikliğe izin vermedi.
 The site did not answer in time. Try again in a moment.|Site zamanında yanıt vermedi. Birazdan yeniden dene.
 None of the games there could be read.|Oradaki oyunların hi\xe7biri okunamadı.
