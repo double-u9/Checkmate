@@ -3,6 +3,97 @@ import type { Pack } from './index.ts';
 
 export const PACK: Pack = {
   words: `
+Home|Ana sayfa
+More|Daha fazla
+Play the computer|Bilgisayara karşı oyna
+Six levels, from easy to very hard|Kolaydan çok zora altı seviye
+Solve puzzles|Bulmaca çöz
+A new one every day, and hundreds more|Her gün yeni bir tane ve yüzlercesi daha
+Play with people|İnsanlarla oyna
+A friend by link, or anyone online|Bağlantıyla bir arkadaş ya da çevrimiçi herhangi biri
+Learn chess|Satranç öğren
+From the first move, step by step|İlk hamleden başlayarak adım adım
+Review a game|Bir oyunu incele
+See every mistake, and why|Her hatayı ve nedenini gör
+Photo to board|Fotoğraftan tahtaya
+A picture becomes a position|Resim konuma dönüşür
+Play, solve and learn, then see where your game turned. What do you want to do?|Oyna, çöz, öğren, sonra oyununun nerede döndüğünü gör. Ne yapmak istersin?
+See everything the app can do|Uygulamanın yapabildiği her şeyi gör
+All your games (#)|Bütün oyunların (#)
+Play your twin|İkizine karşı oyna
+An opponent that plays the way you do|Senin gibi oynayan bir rakip
+Chess960|=
+The pieces start in a shuffled order|Taşlar karışık dizilişle başlar
+You see only what your pieces see|Yalnızca taşlarının gördüğünü görürsün
+Play a friend|Bir arkadaşınla oyna
+Send a link and sit down together|Bağlantı gönder ve masaya birlikte oturun
+Play somebody online, here or on Lichess|Burada ya da Lichess'te biriyle çevrimiçi oyna
+For two friends who are never free together|Aynı anda boş kalamayan iki arkadaş için
+One move ends the game|Tek hamle oyunu bitirir
+You move, they answer, you mate|Sen oynarsın, o yanıtlar, sen mat edersin
+For when two feels easy|İki hamle kolay geldiğinde
+Paste it, open a file, or bring it from chess.com or Lichess|Yapıştır, dosya aç ya da chess.com veya Lichess'ten getir
+Every game you reviewed, ready to open again|İncelediğin her oyun yeniden açılmaya hazır
+Famous games|Ünlü oyunlar
+Six legends, to try a review without a game of your own|Kendi oyunun olmadan incelemeyi denemen için altı efsane
+Film and story|Film ve hikâye
+In the report of a game: watch it play itself, or save it as a video|Oyunun raporunda: kendi kendine oynanışını izle ya da video olarak kaydet
+Poster, sticker and link|Afiş, çıkartma ve bağlantı
+The share button of a review makes them|İncelemedeki paylaş düğmesi bunları yapar
+Move the pieces yourself and ask the engine|Taşları kendin oynat ve motora sor
+A board on your own site|Kendi sitende bir tahta
+“Put it on a website” under the analysis board gives you one line of code|Analiz tahtasının altındaki “Bir siteye koy” tek satır kod verir
+Against the clock|Zamana karşı
+Scout an opponent|Rakibini araştır
+What they open with, and where they lose|Neyle açar, nerede kaybeder
+Photos and real boards|Fotoğraflar ve gerçek tahtalar
+A screenshot or a diagram becomes a position|Ekran görüntüsü ya da diyagram konuma dönüşür
+A moment in a video|Videodaki bir an
+Stop the video where you like, and read the board|Videoyu istediğin yerde durdur ve tahtayı oku
+Wooden pieces on a table|Masadaki ahşap taşlar
+The camera writes down every move|Kamera her hamleyi yazar
+The moves that you wrote by hand|Elle yazdığın hamleler
+Your level as a picture to send|Seviyen, göndermelik bir resim olarak
+Take your games and progress to another device|Oyunlarını ve ilerlemeni başka cihaza taşı
+The colours of the board|Tahtanın renkleri
+Board in 3D|3D tahta
+A solid board that you can look at from the side|Yandan bakabileceğin gerçek gibi bir tahta
+Other colours, your own drawing, or a picture|Başka renkler, kendi çizimin ya da bir resim
+Sound and music|Ses ve müzik
+Sounds, vibration and tense music|Sesler, titreşim ve gerilim müziği
+Quick, standard or deep|Hızlı, standart ya da derin
+Calm screen|Sakin ekran
+Less movement|Daha az hareket
+Colours for colour blindness|Renk körlüğü için renkler
+Blue in place of red|Kırmızı yerine mavi
+Brings the top of the screen down to your thumb|Ekranın üstünü başparmağına indirir
+Pieces with faces, lessons first, and no strangers|Yüzlü taşlar, önce dersler ve yabancı yok
+How a move gets its rating, and what stays on your device|Bir hamle notunu nasıl alır ve cihazında ne kalır
+Find the checkmate|Matı bul
+Look|Görünüm
+Play and review|Oyun ve inceleme
+Comfort|Rahatlık
+Kids|Çocuklar
+Your data|Verilerin
+You have a game on the board|Tahtada bir oyunun var
+Go back to it, or start a new one in its place|Ona dön ya da yerine yenisini başlat
+A real board or a score sheet?|Gerçek tahta mı, hamle kâğıdı mı?
+A position, and one best move to find. Start with the puzzle of the day, or choose a kind below.|Bir konum ve bulman gereken tek bir doğru hamle. Günün bulmacasıyla başla ya da aşağıdan bir tür seç.
+Solve it|Çöz
+Everything in one place|Her şey tek yerde
+Every feature and every setting. Look for one, or scroll.|Her özellik ve her ayar. Birini ara ya da kaydır.
+Find a feature|Özellik ara
+Puzzles, language, backup…|Bulmaca, dil, yedek…
+Nothing by that name. Try another word.|Bu adda bir şey yok. Başka bir sözcük dene.
+Bring a game that is over. Every move gets a rating, with the reason and the better move.|Bitmiş bir oyun getir. Her hamle bir not alır, nedeni ve daha güçlü hamleyle birlikte.
+Ways to play|Oynama yolları
+Computer|Bilgisayar
+People|İnsanlar
+Ways to learn|Öğrenme yolları
+Lessons|Dersler
+Words|Sözcükler
+Ways to review|İnceleme yolları
+A game|Oyun
 Checkmate|=
 White won|Beyaz kazandı
 Black won|Siyah kazandı
@@ -283,7 +374,7 @@ To delete it all:|Hepsini silmek için:
 remove a game with its button, or clear this site’s data in your browser.|bir oyunu düğmesiyle kaldır ya da tarayıcında bu sitenin verilerini temizle.
 Quick rating. The review afterwards looks deeper.|Hızlı not. Sonraki inceleme daha derine bakar.
 Next review:|Sıradaki inceleme:
-There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|Bu tarayıcıda yer kalmadı, kapattığında bu inceleme silinir. İlk ekrandan birkaç oyun kaldır.
+There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.|Bu tarayıcıda yer kalmadı, kapattığında bu inceleme silinir. İncele bölümünden birkaç oyununu kaldır.
 This browser did not allow the change.|Bu tarayıcı değişikliğe izin vermedi.
 The site did not answer in time. Try again in a moment.|Site zamanında yanıt vermedi. Birazdan yeniden dene.
 None of the games there could be read.|Oradaki oyunların hiçbiri okunamadı.

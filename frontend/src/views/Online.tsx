@@ -1,4 +1,5 @@
 'use client';
+import { Ways } from '@/ui/Ways';
 import { Pick } from '@/ui/Pick';
 import { CalendarDays, Check, Copy, Link2, LogOut, Radar, Search, Send, Share2, Swords } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -107,7 +108,7 @@ export function OnlineView({ code }: { code?: string }) {
   if (code || o.joining) return <Join code={code ?? o.joining!.code} />;
   return (
     <div className="online">
-      <header className="online-head"><h1>Play people</h1>
+      <Ways of="play" now="online" /><header className="online-head"><h1>Play people</h1>
         <p role="status" title={`${o.round}/${o.up}`}>{!o.up ? 'Connecting…' : o.people.length === 0 ? 'You are the first one here.' : `${o.people.length} ${o.people.length === 1 ? 'player is' : 'players are'} here now`}</p></header>
       <Hall people={o.people} searching={!!o.seek || o.lichess.busy} onPick={(p) => !p.busy && !o.out && ask(p, tc, false, stake)} />
       <div className="online-body">

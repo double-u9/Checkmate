@@ -13,7 +13,7 @@ import { loadPicture, type Picture } from '@/lib/scan';
 import { cueFor, play } from '@/lib/sound';
 import { Board } from '@/ui/Board';
 import { MoveList } from '@/ui/MoveList';
-import { open } from './Home';
+import { open } from './Bring';
 import { Picker } from './Scan';
 
 const TICK = 250, WIDE = 960;

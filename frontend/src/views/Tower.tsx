@@ -1,4 +1,5 @@
 'use client';
+import { Ways } from '@/ui/Ways';
 import { Lock, Star, Swords, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { reached, TOWER, type Foe } from '@/core/story';
@@ -26,7 +27,7 @@ function Climb({ top, tower }: { top: number; tower: Record<string, number> }) {
   const total = Object.values(tower).reduce((a, b) => a + b, 0);
   return (
     <div className="tower" data-done={done || undefined}>
-      <header><h1>The Red Tower</h1><p className="lead">{done ? 'The tower is yours. Every floor is open for more stars.' : 'Ten floors, ten opponents, and one king at the top.'}</p><p className="dim">{total} of 30 stars</p></header>
+      <Ways of="play" now="tower" /><header><h1>The Red Tower</h1><p className="lead">{done ? 'The tower is yours. Every floor is open for more stars.' : 'Ten floors, ten opponents, and one king at the top.'}</p><p className="dim">{total} of 30 stars</p></header>
       <ol reversed>
         {[...TOWER].reverse().map((f) => {
           const n = TOWER.indexOf(f), shut = n > top, now = n === top && !done;

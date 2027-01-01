@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSICS } from '@/core/classics';
 import { masterPgn, MASTERS } from '@/core/masters';
 import { bossOf, brilliants, convertTask, ENDINGS, FAMOUS, famousTask, fromMine, guessPoints, hardness, holdTask, knightMoves, knightTask, masterPoints, nextAsked, nextRating, nextSquare, onlies, TEST, FIRST, weekOf, type DrillData, type KnightTask, type Task } from '@/core/drills';
-import { answers, queue, type Puzzle } from '@/core/puzzles';
+import { PUZZLES } from '@/core/features';
+import { answers, mateIn, queue, type Puzzle } from '@/core/puzzles';
 import type { ReviewedMove, Side } from '@/core/types';
 import { dayAndMonth } from '@/i18n/dates';
 import { ask, engineMessage } from '@/lib/engine';
@@ -18,6 +19,7 @@ import { RATING_LABEL } from '@/ui/art';
 import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { EvalBar } from '@/ui/Eval';
+import { Row } from '@/ui/Rows';
 import { Solver } from '@/ui/Solver';
 import { MiniBoard } from './MiniBoard';
 import { Match } from './Play';
@@ -27,44 +29,21 @@ const cut = (uci: string) => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), prom
 const pgnOf = (id: string) => CLASSICS.find((c) => c.id === id)!.pgn;
 const newId = () => Date.now().toString(36);
 
-/* The list on the training page. */
-interface Entry { to: string; big: string; name: string; what: string; best?: string }
-const GROUPS: { name: string; items: Entry[] }[] = [
-  { name: 'Judge like a master', items: [
-    { to: 'test', big: '10', name: 'Find your level', what: 'Ten positions that adapt to you' },
-    { to: 'brilliant', big: '!!', name: 'Where is the Brilliant?', what: 'A sacrifice is hidden in each position' },
-    { to: 'steady', big: '1', name: 'Do not blunder', what: 'Every move loses, except one', best: 'steady' },
-    { to: 'master', big: 'M', name: 'Guess the master’s move', what: 'Play through famous games', best: 'master' },
-    { to: 'guess', big: '±', name: 'Guess the evaluation', what: 'Who is better, and by how much?', best: 'guess' },
-  ] },
-  { name: 'Play it to the end', items: [
-    { to: 'boss', big: '7', name: 'The boss of the week', what: 'A new position every Monday' },
-    { to: 'endings', big: '♔', name: 'Endings', what: 'Eleven that everyone needs' },
-    { to: 'convert', big: '+', name: 'Win the won game', what: 'You are better. Now prove it' },
-    { to: 'hold', big: '=', name: 'Save the lost game', what: 'You are worse. Do not give up' },
-    { to: 'famous', big: '★', name: 'Famous positions', what: 'Take over where the masters stood' },
-  ] },
-  { name: 'The board in your head', items: [
-    { to: 'squares', big: 'e4', name: 'Squares', what: 'Find them against the clock', best: 'squares' },
-    { to: 'knight', big: '♘', name: 'The knight’s way', what: 'The fewest jumps to the target', best: 'knight' },
-    { to: 'blind', big: '?', name: 'Blindfold', what: 'The pieces disappear, the puzzle stays' },
-  ] },
-];
-const NAMES = GROUPS.flatMap((g) => g.items.map((i) => i.to));
+/* The list on the puzzles page. The clock and the mates belong to the training page, the others are drills. */
+const NAMES = PUZZLES.slice(2).flatMap((g) => g.items.map((i) => i.to!.slice(6)));
 export const isDrill = (what: string) => NAMES.includes(what.split('/')[0]);
 
-export function DrillShelf() {
+export function DrillShelf({ all }: { all: Puzzle[] }) {
   const p = useProgress();
-  const done = (kind: string) => Object.keys(p.drills).filter((k) => k.startsWith(`${kind}/`)).length;
-  return <>{GROUPS.map((g) => (
-    <section key={g.name} className="drill-group">
-      <h2>{g.name}</h2>
-      <ul className="legends">{g.items.map((i) => {
-        const last = i.to === 'test' ? p.tests[p.tests.length - 1]?.rating : undefined, n = done(i.to);
-        return <li key={i.to}><button onClick={() => go(`train/${i.to}`)}><time>{i.big}</time><b>{i.name}</b><span>{i.what}</span>{last ? <em>Last time: about {last}</em> : i.best && p.best[i.best] ? <em>Your best: {p.best[i.best]}</em> : n > 0 ? <em>{n} done</em> : null}</button></li>;
-      })}</ul>
-    </section>
-  ))}</>;
+  /** A mate in three only exists when one of your own games had it. */
+  const has = (i: { to?: string }) => { const n = /mate-(\d)$/.exec(i.to!)?.[1]; return !n || all.some((x) => mateIn(x) === Number(n)); };
+  /** How far you are with one of them, when there is anything to say. */
+  const tag = (id: string) => {
+    const mate = /^mate-(\d)$/.exec(id)?.[1], last = p.tests[p.tests.length - 1]?.rating, n = Object.keys(p.drills).filter((k) => k.startsWith(`${id}/`)).length;
+    if (mate) { const set = all.filter((x) => mateIn(x) === Number(mate)); return `${set.filter((x) => p.memory[x.id]?.step).length} of ${set.length} solved`; }
+    return id === 'test' && last ? `Last time: about ${last}` : p.best[id] ? `Your best: ${p.best[id]}` : n ? `${n} done` : undefined;
+  };
+  return <>{PUZZLES.map((g) => <section key={g.name} className="list-of"><h2>{g.name}</h2><ul>{g.items.filter(has).map((i) => <Row key={i.to} icon={i.icon} name={i.name} what={i.what} tag={tag(i.to!.slice(6))} href={`#/${i.to}`} />)}</ul></section>)}</>;
 }
 
 export function DrillView({ what }: { what: string }) {

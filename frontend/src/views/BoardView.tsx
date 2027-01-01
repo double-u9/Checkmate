@@ -18,7 +18,7 @@ import { Editor, EMPTY } from '@/ui/Editor';
 import { EvalBar, scoreText } from '@/ui/Eval';
 import { MoveList } from '@/ui/MoveList';
 import { EmbedMaker } from './Embed';
-import { open } from './Home';
+import { open } from './Bring';
 
 const START = new Chess().fen();
 

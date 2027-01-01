@@ -280,7 +280,7 @@ To delete it all:|لحذف كل شيء:
 remove a game with its button, or clear this site’s data in your browser.|احذف اللعبة بزرها، أو امسح بيانات هذا الموقع من متصفحك.
 Quick rating. The review afterwards looks deeper.|تصنيف سريع. المراجعة بعد اللعبة أعمق.
 Next review:|المراجعة القادمة:
-There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|لا توجد مساحة كافية في هذا المتصفح، لذلك ستضيع هذه المراجعة عند إغلاقه. احذف بعض الألعاب من الشاشة الأولى.
+There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.|لا توجد مساحة كافية في هذا المتصفح، لذلك ستضيع هذه المراجعة عند إغلاقه. احذف بعض ألعابك من «المراجعة».
 This browser did not allow the change.|لم يسمح المتصفح بهذا التغيير.
 The site did not answer in time. Try again in a moment.|تأخر الموقع في الرد. حاول بعد قليل.
 None of the games there could be read.|لم نستطع قراءة أي من الألعاب هناك.

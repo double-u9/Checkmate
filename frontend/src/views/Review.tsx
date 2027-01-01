@@ -39,7 +39,7 @@ export function ReviewView({ game }: { game: Game }) {
       <div className="notice" role="alert">
         <h1>The review stopped</h1>
         <p>{state.message}</p>
-        <div className="row"><button className="btn red" onClick={again}>Try again</button><button className="btn" onClick={() => go('')}>Back to start</button></div>
+        <div className="row"><button className="btn red" onClick={again}>Try again</button><button className="btn" onClick={() => go('review')}>Back to start</button></div>
       </div>
     );
   }
@@ -309,7 +309,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
             <Pulse review={review} pgn={game.pgn} names={[game.white, game.black]} onPick={(p) => jump(p, true)} />
             <Alike moves={review.moves} onPick={(p) => { jump(p, true); top.current?.scrollIntoView({ block: 'start' }); }} />
             {review.opening && <p className="opening"><Badge rating="book" size={20} />{review.opening.eco} {review.opening.name}</p>}
-            {(saved === 'none' || saved === 'plain') && <p className="error" role="status">There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.</p>}
+            {(saved === 'none' || saved === 'plain') && <p className="error" role="status">There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.</p>}
             <p className="foot">
               {review.made && <span>{review.made.engine}, {MADE[Object.keys(NODES).find((k) => NODES[k as Settings['depth']] === review.made!.nodes) as Settings['depth']] ?? ''}, <bdi>{new Date(review.made.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric', year: 'numeric' })}</bdi>. </span>}
               Next review:{' '}

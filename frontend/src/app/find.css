@@ -1,0 +1,57 @@
+/* The ways in: the doors on the first screen, the switches between neighbours, and the lists that are the same everywhere. */
+.page { max-width: 1040px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.page h1 { font-size: clamp(34px, 6vw, 60px); letter-spacing: -.03em; }
+
+/* Neighbours in one section */
+.ways { display: flex; gap: 4px; padding: 4px; justify-self: start; max-width: 100%; background: rgba(0, 0, 0, .34); border-radius: 99px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); overflow-x: auto; scrollbar-width: none; }
+.ways a { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 42px; padding: 0 18px; border-radius: 99px; text-decoration: none; font-weight: 650; font-size: 15px; color: var(--ash); white-space: nowrap; transition: background .18s, color .18s; }
+.ways a:hover { color: var(--paper); background: rgba(255, 255, 255, .08); } .ways a[aria-current] { color: var(--paper); background: var(--key); box-shadow: var(--rim-s); } .ways a[aria-current] svg { color: var(--hot-ink); }
+main > .ways { width: fit-content; margin: 4px auto 6px; } .online > .ways { margin-bottom: 18px; width: fit-content; } .tower > .ways { width: fit-content; margin: 14px 0 0 clamp(16px, 4vw, 40px); margin-inline: clamp(16px, 4vw, 40px) 0; } .scanner > .ways { grid-column: 1 / -1; align-self: start; }
+
+/* One line of a list */
+.list-of { display: grid; gap: 12px; } .list-of h2 { font-size: 22px; } .hub .list-of, .more .list-of { margin-top: 10px; }
+.list-of ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.entry { width: 100%; height: 100%; min-height: 66px; display: flex; align-items: center; gap: 14px; padding: 10px 14px; text-align: start; text-decoration: none; background: var(--card); box-shadow: var(--rim-s); border-radius: 18px; transition: background .18s; }
+.entry:hover { background: var(--lit); } .entry > span { flex: 1; min-width: 0; display: grid; gap: 2px; } .entry b { font-size: 16px; font-weight: 700; line-height: 1.25; } .entry small { font-size: 14px; line-height: 1.35; color: var(--ash); text-wrap: pretty; }
+.entry em { flex: none; max-width: 38%; font-style: normal; font-size: 13px; font-weight: 650; text-align: end; color: var(--hot-ink); font-variant-numeric: tabular-nums; }
+.glyph { flex: none; width: 42px; height: 42px; display: grid; place-items: center; font-style: normal; font-weight: 850; font-stretch: 125%; font-size: 20px; line-height: 1; border-radius: 13px; color: #fff; background: linear-gradient(160deg, var(--red-hot), var(--red) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38); }
+.entry .glyph svg { width: 22px; height: 22px; }
+
+/* The first screen */
+.hero-text .tongues { display: flex; flex-wrap: wrap; gap: 6px; } .tongues button { min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--key); box-shadow: var(--rim-s); font-size: 15px; font-weight: 600; } .tongues button[aria-pressed='true'] { background: var(--paper); color: var(--ink); }
+.home .hero { min-height: 0; padding-top: clamp(20px, 4vh, 48px); } .home .hero h1 { font-size: clamp(40px, 5vw, 76px); } .home .hero-text { gap: 18px; } .home .hero-text > p { max-width: 46ch; }
+.doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.doors a { position: relative; isolation: isolate; overflow: hidden; height: 100%; min-height: 148px; display: grid; align-content: start; gap: 3px; padding: 14px 16px 15px; text-decoration: none; background: var(--card), rgba(20, 20, 23, .82); box-shadow: var(--rim-s); border-radius: var(--r); transition: transform .2s var(--ease); }
+.doors a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--red); clip-path: polygon(0 0, 118% 0, 100% 100%, 0 100%); transform: translateX(-120%); transition: transform .4s var(--ease); } [dir='rtl'] .doors a::before { transform: translateX(120%); } .doors a:is(:hover, :focus-visible)::before { transform: none; }
+.doors i { width: 62px; height: 62px; margin: -4px 0 4px -6px; margin-inline: -6px 0; transition: transform .3s var(--ease); } .doors i svg { width: 100%; height: 100%; } .doors a:hover i { transform: translateY(-3px) scale(1.06); } .doors a:active { transform: scale(.98); }
+.doors b { font-size: 19px; font-weight: 800; font-stretch: 112%; line-height: 1.15; } .doors small { font-size: 14px; line-height: 1.35; color: #cdc7be; text-wrap: pretty; }
+.everything { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; text-decoration: none; font-weight: 650; background: var(--card), rgba(20, 20, 23, .82); box-shadow: var(--rim-s); border-radius: var(--r-s); } .everything:hover { background: var(--lit); } .everything > svg:last-child { margin-inline-start: auto; } [dir='rtl'] .everything > svg:last-child { transform: scaleX(-1); } .home .continue { margin: 0; background: var(--key), rgba(20, 20, 23, .82); }
+footer .everything { max-width: 640px; margin-bottom: 22px; color: var(--paper); font-size: 16px; } .row.between { justify-content: space-between; margin-bottom: 14px; } .row.between h2 { margin: 0; }
+
+/* The puzzle of the day, at the head of the puzzles */
+.feature { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 12px; } .feature > a { background: var(--card); box-shadow: var(--rim-s); border-radius: var(--r); text-decoration: none; transition: background .18s; } .feature > a:hover { background: var(--lit); }
+.feature-main { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 22px; align-items: center; padding: 16px; } .feature-main .board { pointer-events: none; border-radius: 8px; overflow: hidden; } .feature-main > span { display: grid; gap: 8px; justify-items: start; } .feature-main b { font-size: clamp(22px, 3vw, 32px); font-weight: 800; font-stretch: 118%; line-height: 1.08; } .feature small { color: var(--ash); font-size: 15px; line-height: 1.35; } .feature em { display: flex; align-items: center; gap: 6px; font-style: normal; font-weight: 700; color: var(--hot-ink); } .feature .btn { margin-top: 6px; }
+.feature-side { display: grid; align-content: center; gap: 6px; padding: 18px; } .feature-side svg { color: var(--hot-ink); } .feature-side b { font-size: 20px; font-weight: 750; line-height: 1.2; }
+
+/* Where a game comes in */
+.arrive-at { position: relative; } .arrive-at .page { max-width: 1360px; padding: 24px clamp(16px, 4vw, 56px) 8px; } .arrive-at .bring { max-width: 640px; } .arrive-at[data-over]::after { content: ''; position: fixed; inset: 12px; z-index: 9; border: 4px solid var(--red); background: rgba(11, 11, 12, .6); pointer-events: none; border-radius: 24px; }
+.more .find { margin: 0; } .about .method { padding-inline: 0; }
+
+/* Settings in parts */
+.parts section { display: grid; gap: 18px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); scroll-margin-top: 128px; } .parts h3 { font-size: 19px; }
+.parts .chips { position: sticky; top: 64px; z-index: 2; display: flex; gap: 6px; margin: -4px -18px 0; padding: 8px 18px; overflow-x: auto; scrollbar-width: none; background: #19191d; } .chips button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--key); box-shadow: var(--rim-s); font-size: 14px; font-weight: 650; } .parts > section:nth-child(2) { border: 0; padding-top: 0; }
+html[data-glass='plain'] .parts .chips { background: #17171a; }
+
+/* The way back to the section, on a phone */
+.up { display: none; }
+@media (max-width: 900px) {
+  .up { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; margin-inline-start: -14px; padding: 0 8px; font-weight: 750; font-size: 16px; text-decoration: none; white-space: nowrap; } .up svg { flex: none; color: var(--hot-ink); } [dir='rtl'] .up svg { transform: scaleX(-1); } .top[data-up] .logo span { display: none; }
+  .page, .arrive-at .page, :is(.setup, .scout, .scanner):has(> .ways) { padding-top: 12px; } .ways { justify-self: stretch; } main > .ways, .online > .ways { width: auto; margin-inline: 12px; } .online > .ways { margin-inline: 0; } .tower > .ways { width: auto; margin: 12px 12px 0; } .ways a { flex: 1 0 auto; padding: 0 12px; } .ways svg { display: none; }
+  .home .hero { padding: 10px 16px 32px; gap: 30px; } .home .hero-text { gap: 12px; } .home .hero h1 { font-size: clamp(34px, 11vw, 64px); } .home .hero h1 .ln { display: inline-block; } .home .hero-text > p { font-size: 16px; line-height: 1.35; }
+  .home .hero::before { top: auto; bottom: 0; height: 520px; }
+}
+@media (max-width: 700px) {
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .doors a { min-height: 118px; padding: 10px 13px 12px; } .doors i { width: 46px; height: 46px; margin-block: -2px 0; } .doors b { font-size: 17px; } .doors small { font-size: 13px; line-height: 1.3; }
+  .feature { grid-template-columns: minmax(0, 1fr); gap: 8px; } .feature-main { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; padding: 12px; } .feature-main b { font-size: 21px; } .feature-main small { font-size: 14px; } .feature-main .btn { min-height: 48px; padding: 0 16px; font-size: 16px; } .feature-side { grid-template-columns: 26px 1fr; column-gap: 14px; padding: 14px 16px; } .feature-side svg { grid-row: span 2; align-self: center; }
+  .list-of h2 { font-size: 20px; }
+}

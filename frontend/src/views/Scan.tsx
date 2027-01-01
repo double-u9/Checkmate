@@ -1,4 +1,6 @@
 'use client';
+import { Row } from '@/ui/Rows';
+import { Ways } from '@/ui/Ways';
 import { Camera, Eye, FlipVertical2, HardDrive, Images, Lightbulb, ImageUp, RotateCcw, Search, Swords, Trash2, Video, NotebookPen } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
@@ -136,14 +138,18 @@ export function ScanView({ shared }: { shared?: boolean }) {
 
   if (pic === undefined) return null;
   if (!pic) return (
-    <>{film}<div className="scanner" data-over={over || undefined} {...drop}>
+    <>{film}<Ways of="review" now="scan" /><div className="scanner" data-over={over || undefined} {...drop}>
       <div className="scan-text">
         <h1>Picture to position</h1>
         <p className="lead">Show a board. Get it back ready to analyse.</p>
         <div className="row">{pickers}</div>
         {error && <p className="error" role="alert">{error}</p>}
         <p className="dim">Works with screenshots, book diagrams and photos of a screen, even at an angle. For wooden pieces, use the button below.</p>
-        <div className="row"><button type="button" className="btn" onClick={() => go('wood')}><Camera size={18} />Photo of a real board</button><button type="button" className="btn" onClick={() => go('follow')}><Video size={18} />Follow a game on a real board</button><button type="button" className="btn" onClick={() => go('notes')}><NotebookPen size={18} />Read a score sheet</button></div>
+        <section className="list-of"><h2>A real board or a score sheet?</h2><ul>
+          <Row icon="wood" name="Photo of a real board" what="Wooden pieces on a table" href="#/wood" />
+          <Row icon="video" name="Follow a real game" what="The camera writes down every move" href="#/follow" />
+          <Row icon="notes" name="Read a score sheet" what="The moves that you wrote by hand" href="#/notes" />
+        </ul></section>
         <p className="stays"><HardDrive size={18} />Read on this device. Your picture is not uploaded.</p>
       </div>
       <button className="example" onClick={() => fetch(`${BASE_PATH}/data/example.jpg`).then((r) => r.blob()).then(take).catch(() => setError('The example did not load.'))}>

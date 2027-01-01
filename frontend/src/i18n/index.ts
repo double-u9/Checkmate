@@ -6,6 +6,7 @@ import { AR_PICS } from './ar-pics.ts';
 import { AR_LESSONS, LINES_LESSONS } from './ar-lessons.ts';
 import { AR_OPENINGS, LINES_OPENINGS } from './ar-openings.ts';
 import { AR_WORDS, LINES_WORDS } from './ar-words.ts';
+import { AR_FIND } from './ar-find.ts';
 import { AR_ONLINE, LINES_ONLINE } from './ar-online.ts';
 
 import { readSays, sayIn, sayInArabic, type Says, type Spoken, type Voice } from './moves.ts';
@@ -13,7 +14,7 @@ import { readSays, sayIn, sayInArabic, type Says, type Spoken, type Voice } from
 export type Lang = 'en' | 'ar' | 'tr' | 'fa' | 'ckb';
 type Line = [find: RegExp, put: string];
 const LINES: Line[] = [...LINES_LESSONS, ...LINES_OPENINGS, ...LINES_WORDS, ...LINES_ONLINE, ...LINES_ME, ...LINES_DRILLS, ...LINES_STORY, ...BASE];
-const words = new Map(`${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR_ME.trim()}\n${AR_DRILLS.trim()}\n${AR_WORDS.trim()}\n${AR_OPENINGS.trim()}\n${AR_LESSONS.trim()}\n${AR_PICS.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
+const words = new Map(`${AR_FIND.trim()}\n${AR_ONLINE.trim()}\n${AR_STORY.trim()}\n${AR_ME.trim()}\n${AR_DRILLS.trim()}\n${AR_WORDS.trim()}\n${AR_OPENINGS.trim()}\n${AR_LESSONS.trim()}\n${AR_PICS.trim()}\n${AR.trim()}`.split('\n').map((l) => l.split('|') as [string, string]));
 
 /** A language that comes in a file of its own, which is fetched when somebody chooses it. */
 export interface Pack { words: string; lines: Line[]; says: Says }

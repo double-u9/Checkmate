@@ -2,6 +2,7 @@
 import { Brush, Smile } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { makeBackup, readBackup } from '@/lib/backup';
+import type { Part } from '@/core/features';
 import { go } from '@/lib/route';
 import { levelNow } from '@/lib/level';
 import { EARNED, updateSettings, useLangFailed, useSettings, type Settings } from '@/lib/settings';
@@ -83,32 +84,45 @@ function Gate({ onClose, onPass }: { onClose: () => void; onPass: () => void }) 
   );
 }
 
-export function SettingsSheet({ onClose }: { onClose: () => void }) {
+const PARTS: [Part, string][] = [['language', 'Language'], ['look', 'Look'], ['sound', 'Sound'], ['play', 'Play and review'], ['ease', 'Comfort'], ['kids', 'Kids'], ['data', 'Your data']];
+
+/** The settings in parts, each with its name. `at` opens the sheet at one of them. */
+export function SettingsSheet({ onClose, at }: { onClose: () => void; at?: Part }) {
   const { lang, kids } = useSettings(), failed = useLangFailed();
-  const [passed, setPassed] = useState(!kids);
+  const [passed, setPassed] = useState(!kids), box = useRef<HTMLDivElement>(null);
+  const show = (p: Part) => box.current?.querySelector(`[data-part="${p}"]`)?.scrollIntoView({ block: 'start' });
+  useEffect(() => { if (at && passed) show(at); }, [at, passed]);
   if (!passed) return <Gate onClose={onClose} onPass={() => setPassed(true)} />;
+  const inside: Record<Part, React.ReactNode> = {
+    language: <>
+      <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية'], ['tr', 'Türkçe'], ['fa', 'فارسی'], ['ckb', 'کوردی']]} />
+      {failed && <p className="error" role="alert">This language could not be fetched. Check your connection.</p>}
+      {lang !== 'en' && lang !== 'ar' && <p className="dim">Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.</p>}
+      {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}</>,
+    look: <>
+      <Looks />
+      <Choice name="view" title="Board view" options={[['flat', 'Flat'], ['solid', 'Solid, in 3D']]} note="In 3D, pieces that you drew keep their colours but not their shape." />
+      <a className="btn" href="#/pieces" onClick={onClose}><Brush size={18} />Design your own pieces</a>
+      <Switch name="coords" title="Letters and numbers on the board" />
+      <Switch name="mood" title="Light and cracks show who is winning" /></>,
+    sound: <>
+      <Switch name="sound" title="Sound and vibration" />
+      <Switch name="music" title="Tense music while you play" /></>,
+    play: <>
+      <Switch name="live" title="Rate my moves as I play" />
+      <Choice name="depth" title="Review strength" options={[['quick', 'Quick'], ['standard', 'Standard'], ['deep', 'Deep']]} /></>,
+    ease: <>
+      <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
+      <Choice name="sight" title="Colour" options={[['red', 'Red'], ['blue', 'Blue, for colour blindness']]} />
+      <Choice name="hand" title="One hand" options={[['off', 'Off'], ['right', 'Right'], ['left', 'Left']]} note="On a phone, a button near your thumb brings the top of the screen down." /></>,
+    kids: <Kids />,
+    data: <><Backup /><Offline /></>,
+  };
   return (
     <Dialog title="Settings" onClose={onClose}>
-      <div className="settings">
-        <Choice name="lang" title="Language" options={[['en', 'English'], ['ar', 'العربية'], ['tr', 'Türkçe'], ['fa', 'فارسی'], ['ckb', 'کوردی']]} />
-        {failed && <p className="error" role="alert">This language could not be fetched. Check your connection.</p>}
-        {lang !== 'en' && lang !== 'ar' && <p className="dim">Nobody who grew up with this language has checked it yet. If something sounds wrong, it is.</p>}
-        {lang === 'ar' && <Choice name="voice" title="Move explanations" options={[['written', 'Written Arabic'], ['iraqi', 'Iraqi']]} />}
-        <Kids />
-        <Looks />
-        <Choice name="view" title="Board view" options={[['flat', 'Flat'], ['solid', 'Solid, in 3D']]} note="In 3D, pieces that you drew keep their colours but not their shape." />
-        <a className="btn" href="#/pieces" onClick={onClose}><Brush size={18} />Design your own pieces</a>
-        <Choice name="motion" title="Motion" options={[['full', 'Full'], ['calm', 'Calm']]} />
-        <Choice name="sight" title="Colour" options={[['red', 'Red'], ['blue', 'Blue, for colour blindness']]} />
-        <Choice name="hand" title="One hand" options={[['off', 'Off'], ['right', 'Right'], ['left', 'Left']]} note="On a phone, a button near your thumb brings the top of the screen down." />
-        <Choice name="depth" title="Review strength" options={[['quick', 'Quick'], ['standard', 'Standard'], ['deep', 'Deep']]} />
-        <Switch name="sound" title="Sound and vibration" />
-        <Switch name="music" title="Tense music while you play" />
-        <Switch name="mood" title="Light and cracks show who is winning" />
-        <Switch name="coords" title="Letters and numbers on the board" />
-        <Switch name="live" title="Rate my moves as I play" />
-        <Backup />
-        <Offline />
+      <div className="settings parts" ref={box}>
+        <div className="chips">{PARTS.map(([id, name]) => <button key={id} type="button" onClick={() => show(id)}>{name}</button>)}</div>
+        {PARTS.map(([id, name]) => <section key={id} data-part={id} aria-label={name}>{id !== 'kids' && id !== 'language' && <h3>{name}</h3>}{inside[id]}</section>)}
       </div>
     </Dialog>
   );

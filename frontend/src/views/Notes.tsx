@@ -12,7 +12,7 @@ import { useKept } from '@/lib/keep';
 import { loadPicture, type Picture } from '@/lib/scan';
 import { cueFor, play } from '@/lib/sound';
 import { Board } from '@/ui/Board';
-import { open } from './Home';
+import { open } from './Bring';
 import { Picker } from './Scan';
 
 type Page = Picture & { gray: Gray };

@@ -50,7 +50,7 @@ export function MeView() {
       </header>
       <Plan s={s} mine={mine} today={today} />
       {names.length > 0 && <fieldset className="names"><legend>Which of these is you?</legend><div className="row">{names.slice(0, 12).map((n) => <button key={n} className="btn" aria-pressed={p.me.some((m) => m.toLowerCase() === n.toLowerCase())} onClick={() => pick(n)}>{n}</button>)}</div></fieldset>}
-      {mine.length === 0 ? <div className="empty"><p>{names.length ? 'Mark your name above, and your games are added up here.' : 'Your weak spots show up here after the first game you review. Play one, or bring one in.'}</p><div className="row"><a className="btn red" href="#/play">Play the engine</a><a className="btn" href="#/">Bring in a game</a></div></div> : <>
+      {mine.length === 0 ? <div className="empty"><p>{names.length ? 'Mark your name above, and your games are added up here.' : 'Your weak spots show up here after the first game you review. Play one, or bring one in.'}</p><div className="row"><a className="btn red" href="#/play">Play the engine</a><a className="btn" href="#/review">Bring in a game</a></div></div> : <>
         <section aria-labelledby="me-n"><h2 id="me-n">{mine.length === 1 ? 'From one game' : `From ${mine.length} games`}</h2>
           <dl className="me-num"><div><dt>Accuracy</dt><dd>{one(s.acc)}</dd></div><div><dt>You play like</dt><dd>{s.strength ?? '–'}</dd></div><div><dt>Won, drawn, lost</dt><dd className="tri"><span>{s.won}</span><i>-</i><span>{s.drawn}</span><i>-</i><span>{s.lost}</span></dd></div></dl>
           {s.strength && <p className="dim">The strength is a rough guess from your last ten games, not an official rating.</p>}</section>

@@ -24,6 +24,8 @@ function apply(s: Settings) {
   const root = document.documentElement;
   root.lang = s.lang; root.dir = isRtl(s.lang) ? 'rtl' : 'ltr'; root.dataset.motion = s.motion; root.dataset.sight = s.sight; root.dataset.hand = s.hand; root.dataset.kids = String(s.kids);
 }
+/** True until somebody has chosen anything here. */
+export const firstVisit = () => { try { return localStorage.getItem(KEY) === null; } catch { return false; } };
 /** True when the app should keep still. */
 export const isCalm = () => read().motion === 'calm' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 

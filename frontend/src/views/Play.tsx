@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, ArrowUp, Castle, Check, Crown, Flag, Lightbulb, RotateCcw, Shield, Shuffle, Target, Undo2 } from 'lucide-react';
+import { ArrowRight, ArrowUp, Check, Crown, Flag, Lightbulb, RotateCcw, Shield, Shuffle, Swords, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { seen } from '@/core/fog';
 import { choose, says, stars, type Foe } from '@/core/story';
@@ -9,7 +9,8 @@ import type { Task } from '@/core/drills';
 import type { ReviewedMove, Side } from '@/core/types';
 import { ask, engineMessage, JUDGE } from '@/lib/engine';
 import { fromPgn } from '@/lib/games';
-import { useKept } from '@/lib/keep';
+import { keep, useKept } from '@/lib/keep';
+import { go } from '@/lib/route';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { cueFor, play, playRating, tension } from '@/lib/sound';
 import { useProgress } from '@/lib/train';
@@ -24,28 +25,35 @@ import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MicMove } from '@/ui/Mic';
 import { MoveList } from '@/ui/MoveList';
+import { Ways } from '@/ui/Ways';
 import { Finale, type Outcome } from './Finale';
-import { open } from './Home';
+import { open } from './Bring';
 import { Match960 } from './Match960';
 
 const TWIN = { name: 'Twin', skill: 20, ms: 350, slip: 0 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function PlayView({ start }: { start?: string }) {
-  const [setup, setSetup] = useKept<{ level: number; side: Side; fen?: string; id: string; twin?: boolean; fog?: boolean; nine?: number } | null>(`play:${start ?? ''}`, null);
+/** Ways to play that a link can open with the choice already made. */
+const PRESETS = ['twin', '960', 'fog'];
+export function PlayView({ start: from }: { start?: string }) {
+  const preset = from?.startsWith('new') ? PRESETS.find((x) => from === `new/${x}`) ?? 'plain' : undefined, start = preset ? undefined : from;
+  const [kept, setSetup] = useKept<{ level: number; side: Side; fen?: string; id: string; twin?: boolean; fog?: boolean; nine?: number } | null>(`play:${start ?? ''}`, null);
+  const setup = preset ? null : kept;
   const newId = () => Date.now().toString(36);
   const [level, setLevel] = useState(1);
-  const [side, setSide] = useState<Side | 'r'>('w'), [twin, setTwin] = useState(false), [fog, setFog] = useState(false), { me } = useProgress(), [games] = useState(() => twinGames(me)), ready = games >= TWIN_NEEDS;
+  const [side, setSide] = useState<Side | 'r'>('w'), [fog, setFog] = useState(preset === 'fog'), { me } = useProgress(), [games] = useState(() => twinGames(me)), ready = games >= TWIN_NEEDS, [twin, setTwin] = useState(preset === 'twin' && ready);
   const { live, music: wanted, sound } = useSettings();
-  const [nine, setNine] = useState<number | null>(null), number = nine ?? 518;
+  const [nine, setNine] = useState<number | null>(() => (preset === '960' ? Math.floor(Math.random() * 960) : null)), number = nine ?? 518;
+  // A choice that came with a link starts on the ordinary page, so that going back does not ask for it again.
+  const begin = (x: NonNullable<typeof kept>) => { setSetup(x); if (preset) { keep('play:', x); go('play'); } };
   if (setup?.nine !== undefined) return <Match960 key={setup.id} id={setup.id} level={setup.level} side={setup.side} n={setup.nine} onNew={() => setSetup(null)} onAgain={(n) => setSetup({ ...setup, nine: n, id: newId() })} />;
   if (setup) return <Match key={setup.id} {...setup} onNew={() => setSetup(null)} onAgain={() => setSetup({ ...setup, id: newId() })} />;
   return (
     <div className="setup">
-      <h1>Play the engine</h1>
+      {!start && <Ways of="play" now="play" />}
+      <h1>Play the computer</h1>
       <p>Then review the game with one tap.</p>
-      {!start && <a className="door" href="#/train"><Target size={22} aria-hidden /><span><b>Or solve puzzles</b><small>The puzzle of the day, your own mistakes, a race</small></span><ArrowRight size={18} aria-hidden /></a>}
-      {!start && <a className="door" href="#/tower"><Castle size={22} aria-hidden /><span><b>Or climb the Red Tower</b><small>A story of ten opponents, each with their own rules</small></span><ArrowRight size={18} aria-hidden /></a>}
+      {preset && kept && <a className="door" href="#/play"><Swords size={22} aria-hidden /><span><b>You have a game on the board</b><small>Go back to it, or start a new one in its place</small></span><ArrowRight size={18} aria-hidden /></a>}
       <fieldset><legend>Opponent</legend><div className="levels two">
         <label data-on={!twin || undefined}><input type="radio" name="foe" checked={!twin} onChange={() => setTwin(false)} />The engine</label>
         <label data-on={twin || undefined} aria-disabled={!ready || nine !== null}><input type="radio" name="foe" checked={twin} disabled={!ready || nine !== null} onChange={() => setTwin(true)} />Your twin</label>
@@ -68,7 +76,7 @@ export function PlayView({ start }: { start?: string }) {
       {fog ? <small className="dim">You see only your own pieces and the squares they reach, and any piece that gives you check. The rules stay the same. The opponent sees the whole board.</small> :
       <label className="check"><input type="checkbox" checked={live} onChange={(e) => updateSettings({ live: e.target.checked })} />Rate my moves as I play</label>}
       {start && <p className="dim">The game starts from the position on your board.</p>}
-      <button className="btn red big" onClick={() => setSetup({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, id: newId(), twin, fog, nine: nine ?? undefined })}>Start</button>
+      <button className="btn red big" onClick={() => begin({ level, side: side === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : side, fen: start, id: newId(), twin, fog, nine: nine ?? undefined })}>Start</button>
     </div>
   );
 }

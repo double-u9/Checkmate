@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, BookA, CalendarDays, Castle, Flame, HeartCrack, Network, RotateCcw, Share2, Swords, Target, Timer, UserRound, GraduationCap } from 'lucide-react';
+import { ArrowRight, CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { tr } from '@/i18n';
@@ -10,9 +10,7 @@ import { useKept } from '@/lib/keep';
 import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
 import { oneMore, progress, useBank, useProgress, type Progress, solvedDays } from '@/lib/train';
-import { dueLines } from './Openings';
 import { DrillShelf, DrillView, isDrill } from './Drills';
-import { LESSONS } from '@/core/lessons';
 import { Board } from '@/ui/Board';
 import { Remind } from '@/ui/Remind';
 import { Solver, type Result } from '@/ui/Solver';
@@ -68,23 +66,22 @@ export function TrainView({ what }: { what?: string }) {
 }
 
 function Hub({ all }: { all: Puzzle[] }) {
-  const p = useProgress(), today = useToday(), { now, done } = useMine(), run = streak(solvedDays(p), today), lines = dueLines(p, today).length, learnt = Object.keys(p.lessons ?? {}).length;
+  const p = useProgress(), today = useToday(), { now, done } = useMine(), run = streak(solvedDays(p), today), daily = all[dailyIndex(today, all.length)], did = p.daily[today];
+  const days = run === 1 ? '1 day in a row' : `${run} days in a row`;
   return (
     <div className="setup hub">
-      <h1>Train</h1>
-      <p className="lead">Every puzzle here has one right answer, checked by the engine. No account, no limit.</p>
-      <ul className="legends">
-        <li><button onClick={() => go('train/daily')}><time>{run}</time><b>Puzzle of the day</b><span>{run === 1 ? 'day in a row' : 'days in a row'}</span><em>{p.daily[today] ? 'Done for today.' : 'Waiting for you.'}</em></button></li>
-        <li><button onClick={() => go('train/mine')}><time>{now.length}</time><b>Your own mistakes</b><span>From the games you reviewed</span><em>{done ? `${done} learned for good.` : 'Each one comes back until it stays.'}</em></button></li>
-        <li><button onClick={() => go('train/race')}><time>3:00</time><b>Race</b><span>As many as you can in three minutes</span><em>Your best: {p.best.race ?? 0}</em></button></li>
-        <li><button onClick={() => go('train/survival')}><time>3</time><b>Survival</b><span>Three mistakes and it is over</span><em>Your best: {p.best.survival ?? 0}</em></button></li>
-        {[1, 2, 3].map((n) => { const set = all.filter((x) => mateIn(x) === n); return set.length > 0 && <li key={n}><button onClick={() => go(`train/mate-${n}`)}><time>{n}</time><b>{n === 1 ? 'Mate in one' : `Mate in ${n}`}</b><span>{set.length} puzzles</span><em>{set.filter((x) => p.memory[x.id]?.step).length} solved</em></button></li>; })}
-      </ul>
+      <h1>Puzzles</h1>
+      <p className="lead">A position, and one best move to find. Start with the puzzle of the day, or choose a kind below.</p>
+      <div className="feature">
+        <a className="feature-main" href="#/train/daily">
+          <Board fen={daily.fen} flipped={daily.side === 'b'} label="Puzzle of the day" />
+          <span><small>{daily.side === 'w' ? 'White to move' : 'Black to move'}</small><b>Puzzle of the day</b>{run > 0 && <em><Flame size={16} aria-hidden />{days}</em>}<small>{did ? (did.shown ? 'Seen. A new one comes at midnight.' : 'Solved. A new one comes at midnight.') : 'One position, the same for everyone.'}</small>
+            <span className={did ? 'btn big' : 'btn red big'}>{did ? 'Look again' : 'Solve it'}<ArrowRight size={20} aria-hidden /></span></span>
+        </a>
+        <a className="feature-side" href="#/train/mine"><Target size={26} aria-hidden /><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : done ? `${done} learned for good.` : 'Made from the games you review'}</small></a>
+      </div>
+      <DrillShelf all={all} />
       <Remind />
-      <a className="door" href="#/learn"><GraduationCap size={22} aria-hidden /><span><b>Lessons from zero</b><small>{learnt ? `Lessons done: ${learnt} of ${LESSONS.length}` : 'Learn chess by playing it, from the first piece to the first mate'}</small></span><ArrowRight size={18} aria-hidden /></a>
-      <a className="door" href="#/openings"><Network size={22} aria-hidden /><span><b>Openings</b><small>{lines ? `Lines to repeat: ${lines}` : 'Find the ones that suit you, and learn them by playing'}</small></span><ArrowRight size={18} aria-hidden /></a>
-      <a className="door" href="#/terms"><BookA size={22} aria-hidden /><span><b>The words of chess</b><small>Fork, pin, zugzwang: each one played out on a board</small></span><ArrowRight size={18} aria-hidden /></a>
-      <DrillShelf />
       <p className="dim">The engine found these positions in its own games. They come from no other site.</p>
     </div>
   );
@@ -149,7 +146,7 @@ function Mine() {
         <dl className="tally"><div><dt>Waiting for you</dt><dd>{now.length}</dd></div><div><dt>Coming back later</dt><dd>{all.length - now.length - done}</dd></div><div><dt>Learned</dt><dd>{done}</dd></div></dl>
         <button className="btn red big" onClick={() => setRound({ ids: (now.length ? now : [...new Set([...all.filter((x) => !learned(p.memory[x.id])), ...all])]).slice(0, 30).map((x) => x.id), i: 0 })}>{now.length ? 'Start' : 'Practise anyway'}</button>
       </> : <div className="empty"><p>{names.length ? (others.length ? 'Mark your name above. If nothing shows up then, those games had no real mistakes of yours.' : 'No real mistakes in your reviewed games so far.') : 'Nothing here yet. Play or bring in a game and let it be reviewed. Its mistakes turn up here by themselves.'}</p>
-        <div className="row"><a className="btn red" href="#/play"><Swords size={18} />Play the engine</a><a className="btn" href="#/">Bring in a game</a></div></div>}
+        <div className="row"><a className="btn red" href="#/play"><Swords size={18} />Play the engine</a><a className="btn" href="#/review">Bring in a game</a></div></div>}
     </div>
   );
 }

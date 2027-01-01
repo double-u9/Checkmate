@@ -1,4 +1,5 @@
 'use client';
+import { Ways } from '@/ui/Ways';
 import { Chess } from 'chess.js';
 import { ArrowRight, Check, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -67,7 +68,7 @@ function Hub({ due }: { due: number }) {
   );
   return (
     <div className="setup hub">
-      <h1>Openings</h1><p className="lead">Learn a line by playing it. It comes back after a day, then three, then a week, until it stays.</p>
+      <Ways of="learn" now="openings" /><h1>Openings</h1><p className="lead">Learn a line by playing it. It comes back after a day, then three, then a week, until it stays.</p>
       {due > 0 && <a className="btn red big" href="#/openings/due"><RotateCcw size={20} />{due === 1 ? 'Repeat 1 line now' : `Repeat ${due} lines now`}</a>}
       <Coach />
       {shelf('With White', all.filter((r) => r.side === 'w' && !r.id.startsWith('own')))}

@@ -12,7 +12,7 @@ import { Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { MoveList } from '@/ui/MoveList';
 import { Finale, type Outcome } from './Finale';
-import { open } from './Home';
+import { open } from './Bring';
 
 const other = (c: Colour): Colour => (c === 'w' ? 'b' : 'w');
 const leftOf = (t: Table, c: Colour, now: number) => Math.max(0, t.clock[c] - (t.since && (t.line.length % 2 ? 'b' : 'w') === c ? now - t.since : 0));

@@ -1,4 +1,8 @@
 'use client';
+import { Row } from '@/ui/Rows';
+import { Ways } from '@/ui/Ways';
+import { dueLines } from './Openings';
+import { useToday } from './Train';
 import { ArrowRight, Check, Lightbulb, RotateCcw, Star, Swords, Volume2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { answer, begin, COURSE, grade, LESSONS, TEACHERS, way, type Going, type Lesson } from '@/core/lessons';
@@ -21,12 +25,18 @@ export function LearnView({ what }: { what?: string }) {
 /** All the lessons, as a road from the first piece to the first game. */
 function Path() {
   const done = useProgress().lessons ?? {}, next = LESSONS.find((l) => !done[l.id]), n = Object.keys(done).length;
-  const { kids } = useSettings();
+  const { kids } = useSettings(), p = useProgress(), due = dueLines(p, useToday()).length;
   return (
     <div className="setup learn">
+      <Ways of="learn" now="learn" />
       <h1>{kids ? 'Come and play' : 'Lessons from zero'}</h1>
       <p className="lead">{n === LESSONS.length ? 'You know the whole game. Come back for the stars that are missing.' : 'Six pieces teach you the game. You learn every rule by moving, not by reading.'}</p>
       {next && <a className="btn red big" href={`#/learn/${next.id}`}>{n ? 'Go on' : 'Start'}<ArrowRight size={20} aria-hidden /></a>}
+      {!kids && <section className="list-of"><ul>
+        <Row icon="openings" name="Openings" what={due ? `Lines to repeat: ${due}` : 'Find the ones that suit you, and learn them by playing'} href="#/openings" />
+        <Row icon="words" name="The words of chess" what="Fork, pin, zugzwang: each one played out on a board" href="#/terms" />
+        <Row icon="flag" name="Endings" what="Eleven that everyone needs" href="#/train/endings" />
+      </ul></section>}
       {COURSE.map((c) => (
         <section key={c.name}><h2>{c.name}</h2>
           <ul>{c.lessons.map((l) => (

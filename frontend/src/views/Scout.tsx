@@ -1,4 +1,5 @@
 'use client';
+import { Ways } from '@/ui/Ways';
 import { FileUp, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
@@ -6,7 +7,7 @@ import { ENOUGH, likelyPlayer, namesIn, scout, score, type Scouting, type Tally 
 import { fetchGames, ImportError, parseText, type Game, type Site } from '@/lib/games';
 import { keep, useKept } from '@/lib/keep';
 import { loadBook } from '@/lib/useReview';
-import { foundNote, open } from './Home';
+import { foundNote, open } from './Bring';
 
 export function ScoutView() {
   const [site, setSite] = useKept<Site>('scout:site', 'chess.com');
@@ -42,7 +43,7 @@ export function ScoutView() {
   };
   return (
     <div className="scout">
-      <h1>Know who you are facing</h1>
+      <Ways of="review" now="scout" /><h1>Know who you are facing</h1>
       <p className="lead">Bring the games of any player. See what they open with, where they lose and what to aim for.</p>
       <form className="bring" onSubmit={(e) => { e.preventDefault(); void read(async () => { const player = user.trim().replace(/^@/, ''), f = await fetchGames(site, user, 100); return { games: f.games, player, note: foundNote(f, player) }; }); }}>
         <div className="tabs" role="tablist" aria-label="Site">{(['chess.com', 'lichess'] as const).map((s) => <button key={s} type="button" role="tab" aria-selected={site === s} onClick={() => setSite(s)}>{s === 'lichess' ? 'Lichess' : s}</button>)}</div>

@@ -3,6 +3,97 @@ import type { Pack } from './index.ts';
 
 export const PACK: Pack = {
   words: `
+Home|خانه
+More|بیشتر
+Play the computer|با رایانه بازی کن
+Six levels, from easy to very hard|شش سطح، از آسان تا خیلی سخت
+Solve puzzles|معما حل کن
+A new one every day, and hundreds more|هر روز یکی تازه، و صدها تای دیگر
+Play with people|با آدم‌ها بازی کن
+A friend by link, or anyone online|دوستت با یک پیوند، یا هر کسی آنلاین
+Learn chess|شطرنج یاد بگیر
+From the first move, step by step|از حرکت اول، قدم به قدم
+Review a game|یک بازی را بررسی کن
+See every mistake, and why|هر اشتباه و دلیلش را ببین
+Photo to board|از عکس تا صفحه
+A picture becomes a position|عکس به یک وضعیت تبدیل می‌شود
+Play, solve and learn, then see where your game turned. What do you want to do?|بازی کن، حل کن و یاد بگیر، بعد ببین بازی‌ات کجا برگشت. می‌خواهی چه کار کنی؟
+See everything the app can do|همهٔ کارهای برنامه را ببین
+All your games (#)|همهٔ بازی‌هایت (#)
+Play your twin|با همزادت بازی کن
+An opponent that plays the way you do|حریفی که مثل خودت بازی می‌کند
+Chess960|=
+The pieces start in a shuffled order|مهره‌ها با چینش درهم شروع می‌کنند
+You see only what your pieces see|فقط چیزی را می‌بینی که مهره‌هایت می‌بینند
+Play a friend|با دوستت بازی کن
+Send a link and sit down together|یک پیوند بفرست و با هم بنشینید
+Play somebody online, here or on Lichess|آنلاین با کسی بازی کن، اینجا یا در Lichess
+For two friends who are never free together|برای دو دوست که هیچ‌وقت هم‌زمان وقت ندارند
+One move ends the game|یک حرکت بازی را تمام می‌کند
+You move, they answer, you mate|تو بازی می‌کنی، جواب می‌دهد، مات می‌کنی
+For when two feels easy|برای وقتی که دو حرکت آسان شده
+Paste it, open a file, or bring it from chess.com or Lichess|بچسبان، فایل باز کن، یا از chess.com یا Lichess بیاور
+Every game you reviewed, ready to open again|هر بازی‌ای که بررسی کرده‌ای، آمادهٔ باز شدن دوباره
+Famous games|بازی‌های مشهور
+Six legends, to try a review without a game of your own|شش بازی افسانه‌ای، تا بدون بازی خودت بررسی را امتحان کنی
+Film and story|فیلم و داستان
+In the report of a game: watch it play itself, or save it as a video|در گزارش بازی: ببین خودش بازی می‌شود، یا به‌صورت ویدیو ذخیره‌اش کن
+Poster, sticker and link|پوستر، استیکر و پیوند
+The share button of a review makes them|دکمهٔ هم‌رسانی در بررسی آن‌ها را می‌سازد
+Move the pieces yourself and ask the engine|خودت مهره‌ها را حرکت بده و از موتور بپرس
+A board on your own site|یک صفحه در سایت خودت
+“Put it on a website” under the analysis board gives you one line of code|دکمهٔ «گذاشتن در یک سایت» زیر صفحهٔ تحلیل یک خط کد به تو می‌دهد
+Against the clock|در برابر زمان
+Scout an opponent|حریف را بشناس
+What they open with, and where they lose|با چه شروع می‌کند و کجا می‌بازد
+Photos and real boards|عکس‌ها و صفحه‌های واقعی
+A screenshot or a diagram becomes a position|عکس صفحه یا نمودار به وضعیت تبدیل می‌شود
+A moment in a video|لحظه‌ای از یک ویدیو
+Stop the video where you like, and read the board|ویدیو را هر جا خواستی نگه دار و صفحه را بخوان
+Wooden pieces on a table|مهره‌های چوبی روی میز
+The camera writes down every move|دوربین هر حرکت را می‌نویسد
+The moves that you wrote by hand|حرکت‌هایی که با دست نوشتی
+Your level as a picture to send|سطحت به شکل عکسی برای فرستادن
+Take your games and progress to another device|بازی‌ها و پیشرفتت را به دستگاه دیگر ببر
+The colours of the board|رنگ‌های صفحه
+Board in 3D|صفحهٔ سه‌بعدی
+A solid board that you can look at from the side|صفحه‌ای حجم‌دار که از کنار می‌بینی
+Other colours, your own drawing, or a picture|رنگ‌های دیگر، نقاشی خودت یا یک عکس
+Sound and music|صدا و موسیقی
+Sounds, vibration and tense music|صداها، لرزش و موسیقی پرتنش
+Quick, standard or deep|سریع، معمولی یا عمیق
+Calm screen|صفحهٔ آرام
+Less movement|حرکت کمتر
+Colours for colour blindness|رنگ‌ها برای کوررنگی
+Blue in place of red|آبی به جای قرمز
+Brings the top of the screen down to your thumb|بالای صفحه را تا شستت پایین می‌آورد
+Pieces with faces, lessons first, and no strangers|مهره‌های صورت‌دار، اول درس‌ها، و بدون غریبه
+How a move gets its rating, and what stays on your device|یک حرکت چطور نمره می‌گیرد و چه چیزی در دستگاهت می‌ماند
+Find the checkmate|مات را پیدا کن
+Look|ظاهر
+Play and review|بازی و بررسی
+Comfort|راحتی
+Kids|کودکان
+Your data|داده‌هایت
+You have a game on the board|یک بازی روی صفحه داری
+Go back to it, or start a new one in its place|به آن برگرد، یا به جایش یکی تازه شروع کن
+A real board or a score sheet?|صفحهٔ واقعی یا برگهٔ حرکت‌ها؟
+A position, and one best move to find. Start with the puzzle of the day, or choose a kind below.|یک وضعیت، و یک حرکت برتر که باید پیدایش کنی. با معمای روز شروع کن، یا از پایین نوعی را انتخاب کن.
+Solve it|حلش کن
+Everything in one place|همه چیز در یک جا
+Every feature and every setting. Look for one, or scroll.|همهٔ امکانات و همهٔ تنظیمات. یکی را جست‌وجو کن، یا مرور کن.
+Find a feature|جست‌وجوی یک امکان
+Puzzles, language, backup…|معما، زبان، پشتیبان…
+Nothing by that name. Try another word.|چیزی به این نام نیست. کلمهٔ دیگری امتحان کن.
+Bring a game that is over. Every move gets a rating, with the reason and the better move.|یک بازی تمام‌شده بیاور. هر حرکت نمره می‌گیرد، همراه با دلیل و حرکت بهتر.
+Ways to play|راه‌های بازی
+Computer|رایانه
+People|آدم‌ها
+Ways to learn|راه‌های یادگیری
+Lessons|درس‌ها
+Words|واژه‌ها
+Ways to review|راه‌های بررسی
+A game|یک بازی
 Checkmate|=
 White won|سفید برد
 Black won|سیاه برد
@@ -283,7 +374,7 @@ To delete it all:|برای پاک کردن همه:
 remove a game with its button, or clear this site’s data in your browser.|هر بازی را با دکمهٔ خودش بردار، یا دادهٔ این سایت را در مرورگرت پاک کن.
 Quick rating. The review afterwards looks deeper.|نمرهٔ سریع. بررسی بعدی عمیق‌تر نگاه می‌کند.
 Next review:|بررسی بعدی:
-There is no room left in this browser, so this review will be gone when you close it. Remove some games on the first screen.|در این مرورگر جایی نمانده، پس این بررسی با بستن آن از بین می‌رود. چند بازی را از صفحهٔ اول بردار.
+There is no room left in this browser, so this review will be gone when you close it. Remove some of your games in Review.|در این مرورگر جایی نمانده، پس این بررسی با بستن آن از بین می‌رود. چند بازی‌ات را در «بررسی» بردار.
 This browser did not allow the change.|این مرورگر اجازهٔ تغییر نداد.
 The site did not answer in time. Try again in a moment.|سایت به‌موقع پاسخ نداد. کمی بعد دوباره امتحان کن.
 None of the games there could be read.|هیچ‌کدام از بازی‌های آنجا خوانده نشد.

@@ -4,7 +4,7 @@ import { ENGINE } from '@/lib/engine';
 export function Method() {
   return (
     <section className="shelf method" id="method">
-      <h2>How it works</h2>
+      
       <details><summary>How a move gets its rating</summary>
         <ol>
           <li>{`${ENGINE} looks at the position before your move and after it.`}</li>
