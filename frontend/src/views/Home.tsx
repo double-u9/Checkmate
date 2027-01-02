@@ -50,7 +50,7 @@ export function Home() {
           <p>Play, solve and learn, then see where your game turned. What do you want to do?</p>
         </div>
         <div className="opening-board">
-          <ul className="doors">{DOORS.map(([to, piece, name, what]) => <li key={to}><a href={`#/${to}`}><i aria-hidden><Piece code={piece} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
+          <ul className="doors">{DOORS.map(([to, piece, name, what]) => <li key={to}><a href={`#/${to}`}><i aria-hidden><Piece code={piece} /><Piece code={piece.toLowerCase()} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
           <div className="hero-board"><Reel /></div>
         </div>
         <div className="hero-foot">
