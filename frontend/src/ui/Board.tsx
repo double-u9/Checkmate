@@ -62,6 +62,8 @@ interface Press {
   gone: number; was: string | null; over: string | null; reach: number;
   /** Its square is marked as chosen. */
   shown: boolean;
+  /** Where the board is. The page does not scroll while a piece is held, so this is read once. */
+  box: DOMRect;
 }
 const FILES = 'abcdefgh';
 const clock = () => performance.now();
@@ -127,9 +129,13 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     setFelt(how && last?.from === how.from ? how.by : 'far'); setHow(null);
   }
 
+  const press = useRef<Press | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [focus, setFocus] = useState('e2');
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  /** The choice outlived the touch that made it. Until then the board's own touch rules stay as they are, as changing them is slow. */
+  const [fixed, setFixed] = useState(false);
+  if (fixed && !picked) setFixed(false);
   const stand = `${fen} ${movable ?? ''}`, [pickedAt, setPickedAt] = useState(stand);
   if (pickedAt !== stand) { setPickedAt(stand); setPicked(null); setPromo(null); }
   // A board that was yours to play stays the same board while the other side thinks.
@@ -159,9 +165,10 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   };
   /** The middle of a square on the solid board. */
   const spotOf = (sq: string) => { const { x, y } = at(sq); return { u: (x + 0.5) / 8 - 0.5, v: (y + 0.5) / 8 - 0.5 }; };
-  const groundAt = (x: number, y: number) => { const b = root.current!.getBoundingClientRect(); return ground((x - b.left) / b.width - 0.5, (y - b.top) / b.height - 0.5); };
+  const boxOf = () => press.current?.box ?? root.current!.getBoundingClientRect();
+  const groundAt = (x: number, y: number) => { const b = boxOf(); return ground((x - b.left) / b.width - 0.5, (y - b.top) / b.height - 0.5); };
   const squareAt = (x: number, y: number, tall = false): string | null => {
-    const b = root.current!.getBoundingClientRect();
+    const b = boxOf();
     if (deep) {
       const { u, v } = groundAt(x, y), f = Math.floor((u + 0.5) * 8), r = Math.floor((v + 0.5) * 8);
       const flat = f < 0 || f > 7 || r < 0 || r > 7 ? null : flipped ? FILES[7 - f] + (r + 1) : FILES[f] + (8 - r);
@@ -189,12 +196,12 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const activate = (sq: string) => {
     if (onSquare) return onSquare(sq);
     if (picked && picked !== sq && attempt(picked, sq)) return;
-    setPicked(picked === sq || !canMove(sq) ? null : sq);
+    setPicked(picked === sq || !canMove(sq) ? null : sq); setFixed(true);
   };
 
   /* One pointer handler serves tap-tap and drag, on touch and with a mouse.
      While a piece is in the hand nothing is drawn by React: the piece and the mark under it are moved directly. */
-  const swallow = useRef(false), press = useRef<Press | null>(null), aim = useRef<HTMLElement>(null), frame = useRef(0);
+  const swallow = useRef(false), aim = useRef<HTMLElement>(null), frame = useRef(0);
   /** A drop that has landed on screen and is about to be played. */
   const pending = useRef(false), homeward = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** The newest values, for work that starts now and ends a moment later. */
@@ -209,7 +216,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   /** Puts the piece where the finger is. The distance at which it was picked up closes during the first moments. */
   const carry = () => {
     const h = press.current; if (!h || !root.current) return;
-    const b = root.current.getBoundingClientRect(), k = h.gone ? Math.max(0, 1 - (clock() - h.gone) / 110) ** 2 : 1;
+    const b = h.box, k = h.gone ? Math.max(0, 1 - (clock() - h.gone) / 110) ** 2 : 1;
     const x = ((h.x - b.left) / b.width) * 8 + h.dx * k, y = ((h.y - b.top) / b.height) * 8 + h.dy * k;
     if (deep) { const g = groundAt(b.left + (x / 8) * b.width, b.top + ((y - (h.touch ? 0.55 : 0)) / 8) * b.height), m = men.find((q) => q.sq === h.sq); if (m) hands.current?.hold(m.id, g.u, g.v); }
     else if (h.man) h.man.style.transform = `translate(${(x - 0.5) * 100}%, ${(y - 0.5) * 100}%)`;
@@ -249,7 +256,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     if (!sq || !canMove(sq) || more?.some((m) => m.from === picked && m.to === sq)) return;
     const b = root.current!.getBoundingClientRect(), { x, y } = at(sq), man = manAt(sq), touch = e.pointerType !== 'mouse';
     // On the solid board a tall piece is grabbed by its head, which is not over its square.
-    press.current = { id: e.pointerId, sq, man, art: (man?.firstElementChild as SVGElement) ?? null, size: picked === sq ? 1.07 : 1, t0: clock(), touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x + 0.5 - ((e.clientX - b.left) / b.width) * 8, dy: y + 0.5 - ((e.clientY - b.top) / b.height) * 8, gone: 0, was: picked, over: sq, shown: picked === sq, reach: touch ? Math.max(9, b.width / 34) : 4 };
+    press.current = { id: e.pointerId, sq, man, art: (man?.firstElementChild as SVGElement) ?? null, size: picked === sq ? 1.07 : 1, t0: clock(), touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x + 0.5 - ((e.clientX - b.left) / b.width) * 8, dy: y + 0.5 - ((e.clientY - b.top) / b.height) * 8, gone: 0, was: picked, over: sq, shown: picked === sq, box: b, reach: touch ? Math.max(9, b.width / 34) : 4 };
     clearTimeout(homeward.current);
     if (man) { man.style.transition = ''; man.dataset.held = touch ? 'touch' : 'mouse'; }
     if (press.current.art) press.current.art.style.transition = 'none';
@@ -263,6 +270,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const h = press.current;
     if (!h || e.pointerId !== h.id) return;
     h.x = e.clientX; h.y = e.clientY;
+    // A wheel can move the page under a mouse.
+    if (!h.touch) h.box = root.current!.getBoundingClientRect();
     if (!h.gone) { if (Math.hypot(h.x - h.x0, h.y - h.y0) < h.reach) { carry(); return; } h.gone = clock(); }
     carry();
     const over = squareAt(e.clientX, e.clientY);
@@ -273,7 +282,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const h = release()!, to = e.type === 'pointerup' && h.gone ? squareAt(e.clientX, e.clientY) : null;
     swallow.current = true; choose(h);
     if (to && to !== h.sq && legal(h.sq, to)) return drop(h, to);
-    settle(h.gone ? 210 : 120);
+    settle(h.gone ? 210 : 120); setFixed(true);
     if (e.type !== 'pointerup' || (!h.gone && h.was === h.sq)) setPicked(null);
   };
   /** The piece lands first and the move is played when it stands, so that a busy page cannot hold the landing up. */
@@ -380,7 +389,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
 
   const interactive = !!onSquare || (!!onMove && !!(movable || seat));
   // The page scrolls from empty squares. It does not from your own pieces, nor while one is chosen, nor while you wait for your turn.
-  const own = movable ?? (seat !== turn && !game?.isGameOver() ? seat : null), free = interactive && !onSquare && !deep && !picked;
+  const own = movable ?? (seat !== turn && !game?.isGameOver() ? seat : null), free = interactive && !onSquare && !deep && !(picked && fixed);
   const grip = (sq: string) => !!own && !!pieces[sq] && (own === 'both' || (pieces[sq] < 'a' ? 'w' : 'b') === own);
   const rows = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const cols = flipped ? [...FILES].reverse() : [...FILES];
