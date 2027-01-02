@@ -76,7 +76,7 @@ test('a move whose rating is open is searched again, longer, beside the leading 
   const s = scripted({ [m.before]: first, [m.after]: { e5: 60 } }, { [m.before]: { e4: 40, d4: 35, Nf3: 30, a4: 38 } });
   const r = await reviewGame([m], s.engine, { nodes: 1000 });
   const second = s.asked.filter((a) => a.moves);
-  assert.equal(second.length, 1); assert.ok(second[0].nodes! > 1000); assert.deepEqual([...second[0].moves!].sort(), ['a2a4', 'd2d4', 'e2e4', 'g1f3']);
+  assert.equal(second.length, 1); assert.ok(second[0].nodes! > 1000); assert.deepEqual([...second[0].moves!].sort(), ['a2a4', 'd2d4', 'e2e4']);
   assert.equal(r.moves[0].rating, 'best', 'the long look finds it as good as e4');
 });
 test('every open move gets its second look, however many there are', async () => {

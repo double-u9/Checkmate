@@ -4,6 +4,7 @@ import { Chess } from 'chess.js';
 import { judge, type MoveContext } from '../src/core/classify.ts';
 import { toMoves } from '../src/core/review.ts';
 import { RATINGS, type EngineLine } from '../src/core/types.ts';
+import { winFromCp } from '../src/core/winprob.ts';
 
 /** The last move of a short line, with made-up engine scores in centipawns. */
 function ctx(line: string, before: [string, number][], afterCp: number, extra: Partial<MoveContext> & { fen?: string; next?: [string, number][] } = {}): MoveContext {
@@ -150,4 +151,13 @@ test('Mistake and Blunder are about points, whoever moves', () => {
   for (const [line, before] of [['e4 e5 a3', [['Nf3', 100], ['Nc3', 90]]], ['e4 a6', [['e5', 100], ['c5', 90]]]] as [string, [string, number][]][]) {
     assert.equal(judge(ctx(line, before, -80)).rating, 'mistake'); assert.equal(judge(ctx(line, before, -300)).rating, 'blunder');
   }
+});
+test('A lead is read a little higher than the small engine gives it, the same for both sides, and never past a mate', () => {
+  assert.equal(winFromCp(0), 50);
+  for (const cp of [10, 80, 300, 900, 5000]) {
+    const plain = 100 / (1 + Math.exp(-0.00368208 * Math.min(cp, 1500)));
+    assert.ok(winFromCp(cp) >= plain - 1e-9 && winFromCp(cp) < 100);
+    assert.ok(Math.abs(winFromCp(cp) + winFromCp(-cp) - 100) < 1e-9);
+  }
+  for (let cp = -2000; cp < 2000; cp++) assert.ok(winFromCp(cp + 1) >= winFromCp(cp), 'a better score never means a worse chance');
 });

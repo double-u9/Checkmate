@@ -355,6 +355,7 @@ deep review|پێداچوونەوەی قووڵ
 How it works|چۆن کار دەکات
 How a move gets its rating|جووڵەیەک چۆن نمرە وەردەگرێت
 Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|Stockfish 19 lite سەیری دۆخی پێش و پاش جووڵەکەت دەکات. ئەگەر ئەم دوو سەیرکردنە وەک یەک نەبن، یان نمرەکە نزیکی سنوورێک بێت، دووبارە و بۆ ماوەیەکی درێژتر لە جووڵە باشەکان و جووڵەکەی تۆ دەگەڕێت.
+The engine is a small one and reads a clear lead about a sixth too low, so such a score is raised a little first.|ئەم بزوێنەرە بچووکە و پێشکەوتنی ڕوون نزیکەی شەشیەک کەمتر لە ڕاستی دەخوێنێتەوە، بۆیە سەرەتا ئەو خاڵە کەمێک بەرز دەکرێتەوە.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|خاڵەکەی دەبێتە هەلی بردنەوە لە 0 تا 100، بەو چەماوەیەی Lichess بڵاوی دەکاتەوە.
 The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|ئەو خاڵانەی جووڵەکەت دەیاندۆڕێنێت نمرەکە دادەنێن: کەمتر لە نیو خاڵ دەبێتە Best، تا 2 دەبێتە Excellent، تا 5 دەبێتە Good، تا 10 دەبێتە Inaccuracy، تا 20 دەبێتە Mistake، و زیاتر دەبێتە Blunder.
 Then the move itself is looked at, and five ratings come from there:|پاشان سەیری خودی جووڵەکە دەکرێت، و پێنج نمرە لێرەوە دێن:

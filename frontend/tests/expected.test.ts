@@ -34,14 +34,14 @@ const CASES: Case[] = [
   // Tricky.
   { why: 'the Blackburne trap: Nxe5 is the natural answer and loses to Qg5', moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4', want: 'tricky' },
   // Miss.
-  { why: 'Black put the queen where the knight takes it, and White looked away', moves: 'e4 e5 Nf3 Qh4 Nc3', want: 'miss' },
+  { why: 'Black put the queen where the knight takes it, and White looked away', moves: 'e4 e5 Nf3 Qg5 a3', want: 'miss' },
   // Points.
   { why: 'walks into mate in one', moves: 'f3 e5 g4', want: 'blunder' },
   { why: 'stalemate throws away a whole queen', fen: '7k/8/6K1/8/8/8/5Q2/8 w - - 0 1', moves: 'Qf7', want: 'blunder' },
   { why: 'promoting to a queen is stalemate', fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', moves: 'f8=Q', want: 'blunder' },
   { why: 'promoting to a rook wins', fen: '8/5P1k/5K2/8/8/8/8/8 w - - 0 1', moves: 'f8=R', want: 'best' },
   { why: 'mate in one put off by a few moves still wins', fen: '6k1/5ppp/8/8/8/8/1R3PPP/RQ4K1 w - - 0 1', moves: 'h3', want: 'excellent' },
-  { why: 'in a hopeless game no quiet move costs more than a point', fen: '6k1/5ppp/8/8/8/3q4/5PPP/6K1 w - - 0 1', moves: 'h3', want: 'excellent' },
+  { why: 'in a hopeless game no quiet move costs anything', fen: '6k1/5ppp/8/8/8/3q4/5PPP/6K1 w - - 0 1', moves: 'h3', want: 'best' },
   { why: 'but walking into mate in one is a slip even there', fen: '6k1/5ppp/8/8/8/3q4/5PPP/6K1 w - - 0 1', moves: 'Kh1', want: 'inaccuracy' },
 ];
 for (const c of CASES) test(`${c.want}: ${c.why}`, async () => {

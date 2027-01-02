@@ -1,9 +1,15 @@
 import type { EngineLine } from './types.ts';
 
+/** How much the small net reads an advantage too low. Set against the full-size engine on
+ *  twenty real games: the small one shows about a sixth less once a side is clearly ahead,
+ *  and the gap closes towards an equal position. */
+export const READING = { lift: 0.2, from: 300 };
+
 /** Win chance in percent for a centipawn score, from the same side.
  *  The curve is the one lichess publishes, fitted on real rated games. */
 export function winFromCp(cp: number): number {
-  const c = Math.max(-1500, Math.min(1500, cp));
+  const fair = cp * (1 + READING.lift * Math.min(1, Math.abs(cp) / READING.from));
+  const c = Math.max(-1500, Math.min(1500, fair));
   return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
 }
 

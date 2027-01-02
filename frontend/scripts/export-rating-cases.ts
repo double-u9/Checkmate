@@ -6,7 +6,7 @@ import { CLASSICS } from '../src/core/classics.ts';
 import { judge, type MoveContext } from '../src/core/classify.ts';
 import { toMoves } from '../src/core/review.ts';
 import type { EngineLine } from '../src/core/types.ts';
-import { winOf } from '../src/core/winprob.ts';
+import { READING, winOf } from '../src/core/winprob.ts';
 import { pool } from '../tests/engine-node.ts';
 
 const EXTRA = [
@@ -14,6 +14,7 @@ const EXTRA = [
   '1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0',
   '1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be2 Bg7 7. O-O O-O 8. Bg5 Nxe4 9. Nxe4 Bxd4 10. Qxd4 Nc6 11. Qd2 f6 12. Bh6 Rf7 13. Nc3 Be6 14. Rad1 Qa5 15. b3 Raf8 *',
 ];
+READING.lift = 0; // the server runs the full-size engine, which reads advantages in full
 const engine = pool(4);
 const short = (l: EngineLine[]) => l.map(({ cp, mate, pv }) => ({ ...(mate === undefined ? { cp } : { mate }), pv: pv.slice(0, 1) }));
 const out: unknown[] = [], count: Record<string, number> = {};

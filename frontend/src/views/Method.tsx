@@ -8,6 +8,7 @@ export function Method() {
       <details><summary>How a move gets its rating</summary>
         <ol>
           <li>{`${ENGINE} looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.`}</li>
+          <li>The engine is a small one and reads a clear lead about a sixth too low, so such a score is raised a little first.</li>
           <li>Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.</li>
           <li>The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.</li>
           <li>Then the move itself is looked at, and five ratings come from there:</li>

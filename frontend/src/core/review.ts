@@ -154,7 +154,7 @@ function evalAfter(move: GameMove, after: Analysis, drawn: boolean) {
 }
 
 /** How the second look is spent. Kept in one place, so that it can be measured and tuned. */
-export const LOOK = { factor: 4, near: 1, special: true };
+export const LOOK = { factor: 4, near: 1.5, rivals: 2, special: true };
 
 const step = (loss: number) => [LIMITS.same, LIMITS.excellent, LIMITS.good, LIMITS.inaccuracy, LIMITS.mistake].filter((x) => loss > x).length;
 
@@ -166,8 +166,8 @@ export function unsure(ctx: MoveContext): boolean {
   if (move.san.endsWith('#')) return false;
   // The next position tells another story than the list did.
   if (w.listed && after.lines.length && !ctx.drawn && step(loss) !== step(Math.max(w.other, w.next) - w.next)) return true;
-  // The move was not in the list, so it was only seen from the other side of the board, and it lies close to a limit.
-  if (!w.listed && mate === undefined && step(loss - LOOK.near) !== step(loss + LOOK.near)) return true;
+  // Too close to a limit for a short search to tell on which side it lies.
+  if (!w.isTop && mate === undefined && step(loss - LOOK.near) !== step(loss + LOOK.near)) return true;
   return LOOK.special && ['brilliant', 'great', 'forced', 'tricky'].includes(judge(ctx).rating);
 }
 
@@ -179,7 +179,8 @@ async function settle(contexts: MoveContext[], analyses: Analysis[], engine: Ana
   await Promise.all(Array.from({ length: Math.max(1, engine.size) }, async () => {
     while (next < open.length) {
       const i = open[next++], { move, before } = contexts[i];
-      const moves = [...new Set([...before.lines.map((l) => l.pv[0]), move.uci])];
+      const rivals = before.lines.map((l) => l.pv[0]).filter((m) => m !== move.uci).slice(0, LOOK.rivals);
+      const moves = [...rivals, move.uci];
       analyses[i] = await engine.analyse(before.fen, { nodes: nodes * LOOK.factor, multipv: moves.length, searchmoves: moves }, signal);
       look?.(++done / open.length);
     }

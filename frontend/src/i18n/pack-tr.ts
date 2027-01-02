@@ -355,6 +355,7 @@ deep review|derin inceleme
 How it works|Nasıl çalışır
 How a move gets its rating|Bir hamle notunu nasıl alır
 Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|Stockfish 19 lite, hamlenden önceki ve sonraki konuma bakar. İki bakış uyuşmazsa ya da not bir sınıra yakınsa, öndeki hamleleri ve seninkini daha uzun süre yeniden arar.
+The engine is a small one and reads a clear lead about a sixth too low, so such a score is raised a little first.|Bu küçük bir motordur ve belirgin bir üstünlüğü yaklaşık altıda bir düşük okur, bu yüzden böyle bir puan önce biraz yükseltilir.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|Verdiği puan, Lichess'in yayımladığı eğriyle 0 ile 100 arasında bir kazanma şansına dönüşür.
 The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|Notu, hamlenin kaybettirdiği puanlar belirler: yarım puandan azı Best, 2 ve altı Excellent, 5 Good, 10 Inaccuracy, 20 Mistake, fazlası Blunder.
 Then the move itself is looked at, and five ratings come from there:|Sonra hamlenin kendisine bakılır ve beş not buradan çıkar:
