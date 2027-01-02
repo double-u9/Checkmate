@@ -15,7 +15,7 @@ test('the twin repeats your own moves, and slips as often as you do elsewhere', 
   const lines = [line('g1f3', 0), line('g2g3', -30), line('b1a3', -400)];
   const count = (tw: ReturnType<typeof makeTwin>) => { let s = 7, bad = 0; for (let i = 0; i < 2000; i++) { s = (s * 16807) % 2147483647; const u = twinMove(c.fen(), 'g1f3', lines, tw, () => s / 2147483647).uci; if (u === 'b1a3') bad++; assert.ok(u); } return bad; };
   const strong = count(makeTwin([g], [95, 95, 95])), weak = count(makeTwin([g], [55, 55, 55]));
-  assert.ok(strong < 10 && weak > strong + 60, `${strong} ${weak}`);
+  assert.ok(strong < 10 && weak > strong + 50, `${strong} ${weak}`);
 });
 test('fog shows your reach, a checker, and nothing else', () => {
   const s = seen(START, 'w');

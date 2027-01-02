@@ -11,10 +11,10 @@ const book = openingLookup(JSON.parse(readFileSync(new URL('../public/data/openi
 const engine = pool(4);
 after(() => engine.close());
 
-async function review(pgn: string, useBook = true) {
+async function review(pgn: string, useBook = true, nodes = 150_000) {
   const g = new Chess();
   g.loadPgn(pgn);
-  const r = await reviewGame(toMoves(g), engine, { nodes: 150_000, book: useBook ? book : undefined });
+  const r = await reviewGame(toMoves(g), engine, { nodes, book: useBook ? book : undefined });
   const at = (n: number, side = 'w') => r.moves[(n - 1) * 2 + (side === 'w' ? 0 : 1)];
   return { r, at };
 }
@@ -49,7 +49,8 @@ test('Lasker: the double bishop sacrifice is Brilliant twice', async () => {
 });
 
 test('Blackburne Shilling trap is Tricky when it is not treated as theory', async () => {
-  const { at } = await review('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3# 0-1', false);
+  const { at } = await review('1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 *', false, 800_000);
+  // 3...Nd4 costs about nine points, one short of a Mistake, so a short search can fall on either side.
   assert.equal(at(3, 'b').rating, 'tricky');
   assert.match(at(3, 'b').explanation, /Nxe5 runs into Qg5/);
 });
@@ -65,7 +66,7 @@ test('the same game gets the same review every time', async () => {
   // 15...Nxd7 walks into mate in two. A short search calls it best; the next position shows it is not.
   assert.equal(a.at(15, 'b').san, 'Nxd7');
   assert.ok(!['best', 'forced', 'great'].includes(a.at(15, 'b').rating), a.at(15, 'b').rating);
-  assert.match(a.at(15, 'b').explanation, /Qxd7 would have lasted longer/);
+  assert.match(a.at(15, 'b').explanation, /Qb8\+, which forces mate in 2/);
   assert.deepEqual(a.r.moves.map((m) => [m.rating, m.loss]), b.r.moves.map((m) => [m.rating, m.loss]));
 });
 
