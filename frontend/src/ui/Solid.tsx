@@ -44,9 +44,9 @@ function setup(canvas: HTMLCanvasElement) {
   return { gl, where, shapes, bind(s: Shape) { gl.bindBuffer(gl.ARRAY_BUFFER, s.buf); gl.vertexAttribPointer(slots[0], 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(slots[1], 3, gl.FLOAT, false, 28, 12); gl.vertexAttribPointer(slots[2], 1, gl.FLOAT, false, 28, 24); } };
 }
 
-/** Sends every piece on its way to where it now stands. */
+/** Sends every piece on its way to where it now stands. True when the held one has been put down. */
 function arrange(all: Map<number, Body>, men: SolidMan[], held: { id: number; u: number; v: number } | null, turned: boolean, slow: boolean) {
-  const now = performance.now(), calm = isCalm();
+  const now = performance.now(), calm = isCalm(); let landed = false;
   const here = new Set(men.map((m) => m.id));
   for (const [id, b] of all) if (!here.has(id) && !b.gone) { if (calm) all.delete(id); else b.gone = now + (slow ? 1500 : 130); }
   for (const m of men) {
@@ -54,9 +54,11 @@ function arrange(all: Map<number, Body>, men: SolidMan[], held: { id: number; u:
     if (!b || turned || calm) { all.set(m.id, { code: m.code, u: m.u, v: m.v, fu: m.u, fv: m.v, tu: m.u, tv: m.v, from: 0, ms: 0, hop: 0, up: 0, fall: b?.fall ?? 0 }); continue; }
     b.code = m.code; b.gone = undefined;
     if (b.tu === m.u && b.tv === m.v) continue;
-    const h = held?.id === m.id ? held : null, far = Math.hypot(m.u - (h?.u ?? b.u), m.v - (h?.v ?? b.v));
+    const h = held?.id === m.id ? held : null; if (h) landed = true;
+    const far = Math.hypot(m.u - (h?.u ?? b.u), m.v - (h?.v ?? b.v));
     Object.assign(b, { fu: h?.u ?? b.u, fv: h?.v ?? b.v, tu: m.u, tv: m.v, from: now, ms: slow ? 1900 : h ? 120 : 230 + far * 260, hop: h ? 0 : m.code.toLowerCase() === 'n' ? 0.13 : 0.018 });
   }
+  return landed;
 }
 
 export function Solid({ men, flipped, picked, fallen, slow, onFail, ref }: { men: SolidMan[]; flipped: boolean; /** Lifted a little. */ picked?: number; /** A king that was mated. */ fallen?: number; slow?: boolean; onFail: () => void; ref?: React.Ref<SolidHandle> }) {
@@ -65,7 +67,12 @@ export function Solid({ men, flipped, picked, fallen, slow, onFail, ref }: { men
   const own = usePieces(), look = useRef({ flipped, picked, fallen, white: '#f4eee3', black: '#303037' });
   const wake = useRef<() => void>(() => undefined);
 
-  useImperativeHandle(ref, () => ({ hold(id, u = 0, v = 0) { held.current = id === null ? null : { id, u, v }; wake.current(); } }), []);
+  useImperativeHandle(ref, () => ({ hold(id, u = 0, v = 0) {
+    const h = held.current, b = h && id === null ? bodies.current.get(h.id) : undefined;
+    // A piece that was let go and did not move glides back to its square.
+    if (h && b && !isCalm()) Object.assign(b, { fu: h.u, fv: h.v, from: performance.now(), ms: 210, hop: 0 });
+    held.current = id === null ? null : { id, u, v }; wake.current();
+  } }), []);
 
   useEffect(() => {
     const el = canvas.current!, s = (stage.current = setup(el));
@@ -109,7 +116,7 @@ export function Solid({ men, flipped, picked, fallen, slow, onFail, ref }: { men
   useEffect(() => {
     const turned = look.current.flipped !== flipped;
     look.current = { flipped, picked, fallen, white: own.on ? own.wf : '#f4eee3', black: own.on ? own.bf : '#303037' };
-    arrange(bodies.current, men, held.current, turned, !!slow);
+    if (arrange(bodies.current, men, held.current, turned, !!slow)) held.current = null;
     wake.current();
   }, [men, flipped, picked, fallen, slow, own]);
 

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Rating } from '@/core/types';
 import { usePieces } from '@/lib/pieces';
 import { useSettings } from '@/lib/settings';
@@ -11,10 +12,10 @@ export function Badge({ rating, size = 22, label = false }: { rating: Rating; si
   );
 }
 
-export function Piece({ code, size }: { code: string; size?: number }) {
+export const Piece = memo(function Piece({ code, size }: { code: string; size?: number }) {
   usePieces(); useSettings();
   return <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden dangerouslySetInnerHTML={{ __html: pieceMarkup(code) }} />;
-}
+});
 
 /** One of the six pieces as a flat shape. */
 export const Mark = ({ of }: { of: 'p' | 'n' | 'b' | 'r' | 'q' | 'k' }) => <svg className="figure" viewBox="0 0 100 100" aria-hidden dangerouslySetInnerHTML={{ __html: markMarkup(of) }} />;

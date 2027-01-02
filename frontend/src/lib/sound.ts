@@ -13,6 +13,9 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** Gets the sound ready inside a touch, for a cue that follows a moment later. */
+export const wakeSound = () => { audio(); };
+
 /** Music for a game: a low drone and a heart that beats faster as the danger grows. 0 is calm, 1 is the edge. */
 let score: { low: OscillatorNode; sour: OscillatorNode; all: GainNode; edge: GainNode; f: BiquadFilterNode; at: number; next: ReturnType<typeof setTimeout> } | null = null;
 export function tension(level: number | null) {

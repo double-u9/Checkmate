@@ -1,11 +1,13 @@
 'use client';
 import { Chess, type Square } from 'chess.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { Rating, Side } from '@/core/types';
 import { PIECE_NAME } from '@/core/board';
 import { CSS_CAMERA, ground, project, TALL, under } from '@/core/view3d';
 import { Solid, type SolidHandle } from './Solid';
 import { isCalm, useSettings, type BoardTheme } from '@/lib/settings';
+import { wakeSound } from '@/lib/sound';
 import { Badge, Piece } from './Badge';
 import { RATING_LABEL } from './art';
 
@@ -35,13 +37,26 @@ interface Props {
   more?: { from: string; to: string }[];
   /** May be shown as a solid board, when the reader chose that. */
   solid?: boolean;
+  /** A game with little time: pieces travel faster. */
+  swift?: boolean;
   /** A look other than the reader's own. */
   look?: BoardTheme;
   children?: React.ReactNode;
 }
 
 interface Man { id: number; code: string; sq: string }
+/** A piece in the hand. */
+interface Press {
+  id: number; sq: string; man: HTMLElement | null; touch: boolean;
+  /** Where the finger is, and where it came down. */
+  x: number; y: number; x0: number; y0: number;
+  /** From the finger to the middle of the square, in squares. */
+  dx: number; dy: number;
+  /** When it left its place, or 0 while it may still be a tap. */
+  gone: number; was: string | null; over: string | null; reach: number;
+}
 const FILES = 'abcdefgh';
+const clock = () => performance.now();
 let nextId = 1;
 
 function placement(fen: string): Record<string, string> {
@@ -78,7 +93,7 @@ export function describeSquare(sq: string, code?: string) {
   return code ? `${sq}, ${code < 'a' ? 'white' : 'black'} ${PIECE_NAME[code.toLowerCase()]}` : `${sq}, empty`;
 }
 
-export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, solid, more, children }: Props) {
+export function Board({ fen, flipped = false, movable = null, onMove, last, badge, arrows = [], marks = {}, onSquare, label = 'Chess board', mood, camera, slow, sight, look, solid, swift, more, children }: Props) {
   const { theme, coords, mood: feels, view } = useSettings();
   const [broken, setBroken] = useState(false), deep = !!solid && view === 'solid' && !onSquare && !broken;
   const hands = useRef<SolidHandle>(null);
@@ -88,20 +103,30 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   // Counts the positions shown, so that the same effect can play twice in a row.
   const [beat, setBeat] = useState(0);
   const [taken, setTaken] = useState<Man | null>(null);
+  /** How the last move came about: dropped by hand, tapped here, or played by the other side. */
+  const [how, setHow] = useState<{ from: string; by: 'hand' | 'tap' } | null>(null), [felt, setFelt] = useState<'hand' | 'tap' | 'far'>('far');
+  /** The rook that castled, and a pawn that became something else. */
+  const [tail, setTail] = useState<string | null>(null), [grown, setGrown] = useState<string | null>(null);
   if (shown !== fen) {
     const next = follow(men, fen);
     const gone = men.filter((m) => !next.some((n) => n.id === m.id));
     setShown(fen); setMen(next); setBeat(beat + 1);
     // One man missing is a capture. More than that is a jump to another part of the game.
     setTaken(gone.length === 1 && men.length - next.length === 1 ? gone[0] : null);
+    const was = new Map(men.map((m) => [m.id, m])), went = next.filter((m) => was.get(m.id)?.sq !== m.sq), king = went.find((m) => m.code.toLowerCase() === 'k'), rook = went.find((m) => m.code.toLowerCase() === 'r');
+    setTail(went.length === 2 && king && rook && men.length === next.length && king.code < 'a' === rook.code < 'a' ? rook.sq : null);
+    setGrown(went.length === 1 && was.get(went[0].id)?.code.toLowerCase() === 'p' && went[0].code.toLowerCase() !== 'p' ? went[0].sq : null);
+    setFelt(how && last?.from === how.from ? how.by : 'far'); setHow(null);
   }
 
   const [picked, setPicked] = useState<string | null>(null);
   const [focus, setFocus] = useState('e2');
   const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
-  const [drag, setDrag] = useState<{ sq: string; over: string | null } | null>(null);
-  const [pickedAt, setPickedAt] = useState(fen);
-  if (pickedAt !== fen) { setPickedAt(fen); setPicked(null); setPromo(null); setDrag(null); }
+  const stand = `${fen} ${movable ?? ''}`, [pickedAt, setPickedAt] = useState(stand);
+  if (pickedAt !== stand) { setPickedAt(stand); setPicked(null); setPromo(null); }
+  // A board that was yours to play stays the same board while the other side thinks.
+  const [seat, setSeat] = useState<Side | 'both' | null>(null);
+  if (movable && onMove && movable !== seat) setSeat(movable);
 
   const pieces = useMemo(() => placement(fen), [fen]);
   const turn = fen.split(' ')[1] as Side;
@@ -143,10 +168,12 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     return FILES[f] + (8 - r);
   };
 
+  const legal = (from: string, to: string) => targets.has(to) || !!game?.moves({ square: from as Square, verbose: true }).some((m) => m.to === to) || !!more?.some((m) => m.from === from && m.to === to);
+  const promotes = (from: string, to: string) => pieces[from]?.toLowerCase() === 'p' && /[18]/.test(to[1]);
   const attempt = (from: string, to: string) => {
-    if (!targets.has(to) && !game?.moves({ square: from as Square, verbose: true }).some((m) => m.to === to) && !more?.some((m) => m.from === from && m.to === to)) return false;
-    if (pieces[from]?.toLowerCase() === 'p' && /[18]/.test(to[1])) { setPromo({ from, to }); return true; }
-    setPicked(null);
+    if (!legal(from, to)) return false;
+    if (promotes(from, to)) { setPromo({ from, to }); return true; }
+    setPicked(null); setHow({ from, by: 'tap' });
     onMove?.(from, to);
     return true;
   };
@@ -157,85 +184,151 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     setPicked(picked === sq || !canMove(sq) ? null : sq);
   };
 
-  // One pointer handler serves tap-tap and drag, on touch and with a mouse.
-  const press = useRef<{ sq: string; x: number; y: number; moved: boolean; was: string | null } | null>(null);
+  /* One pointer handler serves tap-tap and drag, on touch and with a mouse.
+     While a piece is in the hand nothing is drawn by React: the piece and the mark under it are moved directly. */
+  const swallow = useRef(false), press = useRef<Press | null>(null), aim = useRef<HTMLElement>(null), frame = useRef(0);
+  /** A drop that has landed on screen and is about to be played. */
+  const pending = useRef(false), homeward = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** The newest values, for work that starts now and ends a moment later. */
+  const now = useRef({ fen, movable, onMove, flipped });
+  const place = (sq: string) => { const { x, y } = at(sq); return `translate(${x * 100}%, ${y * 100}%)`; };
+  const manAt = (sq: string) => root.current!.querySelector<HTMLElement>(`[data-man="${sq}"]`);
+  const pointAt = (sq: string | null, good = false) => {
+    const el = aim.current; if (!el) return;
+    if (!sq) { delete el.dataset.on; return; }
+    el.style.transform = place(sq); el.dataset.on = good ? 'yes' : 'no';
+  };
+  /** Puts the piece where the finger is. The distance at which it was picked up closes during the first moments. */
+  const carry = () => {
+    const h = press.current; if (!h || !root.current) return;
+    const b = root.current.getBoundingClientRect(), k = h.gone ? Math.max(0, 1 - (clock() - h.gone) / 110) ** 2 : 1;
+    const x = ((h.x - b.left) / b.width) * 8 + h.dx * k, y = ((h.y - b.top) / b.height) * 8 + h.dy * k;
+    if (deep) { const g = groundAt(b.left + (x / 8) * b.width, b.top + ((y - (h.touch ? 0.55 : 0)) / 8) * b.height), m = men.find((q) => q.sq === h.sq); if (m) hands.current?.hold(m.id, g.u, g.v); }
+    else if (h.man) h.man.style.transform = `translate(${(x - 0.5) * 100}%, ${(y - 0.5) * 100}%)`;
+    cancelAnimationFrame(frame.current);
+    if (h.gone && k > 0) frame.current = requestAnimationFrame(carry);
+  };
+  /** Opens the hand. What happens to the piece is up to the caller. */
+  const release = () => {
+    const h = press.current; press.current = null; cancelAnimationFrame(frame.current);
+    if (h?.man) delete h.man.dataset.held;
+    if (root.current) delete root.current.dataset.drag;
+    pointAt(null);
+    return h;
+  };
+  /** Every piece goes back to the square it stands on. */
+  const settle = (ms: number) => {
+    hands.current?.hold(null);
+    root.current?.querySelectorAll<HTMLElement>('.man').forEach((el) => {
+      const to = place(el.dataset.man!); if (el.style.transform === to) return;
+      el.style.transition = `transform ${ms}ms cubic-bezier(.2, .8, .2, 1)`; el.style.transform = to;
+    });
+  };
   const onPointerDown = (e: React.PointerEvent) => {
+    // A second finger does not disturb the piece in the hand.
+    if (press.current || pending.current) return;
     swallow.current = false;
     zoom.current?.cancel();
     if (e.button !== 0 || promo || onSquare) return;
     const sq = squareAt(e.clientX, e.clientY, true);
     // A tap on the rook finishes castling when the king was picked first.
     if (!sq || !canMove(sq) || more?.some((m) => m.from === picked && m.to === sq)) return;
-    press.current = { sq, x: e.clientX, y: e.clientY, moved: false, was: picked };
+    const b = root.current!.getBoundingClientRect(), { x, y } = at(sq), man = manAt(sq), touch = e.pointerType !== 'mouse';
+    // On the solid board a tall piece is grabbed by its head, which is not over its square.
+    press.current = { id: e.pointerId, sq, man, touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x + 0.5 - ((e.clientX - b.left) / b.width) * 8, dy: y + 0.5 - ((e.clientY - b.top) / b.height) * 8, gone: 0, was: picked, over: sq, reach: touch ? Math.max(9, b.width / 34) : 4 };
+    clearTimeout(homeward.current);
+    if (man) { man.style.transition = ''; man.dataset.held = touch ? 'touch' : 'mouse'; }
+    root.current!.dataset.drag = '';
     root.current!.setPointerCapture(e.pointerId);
-    setPicked(sq);
+    if (picked !== sq) setPicked(sq);
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    const p = press.current;
-    if (!p) return;
-    if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
-    p.moved = true;
-    const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
-    const b = root.current!.getBoundingClientRect();
-    if (deep) { const g = groundAt(e.clientX, e.clientY), held = men.find((m) => m.sq === p.sq); if (held) hands.current?.hold(held.id, g.u, g.v); }
-    else if (man) {
-      const lift = e.pointerType === 'touch' ? b.width / 14 : 0;
-      man.style.transform = `translate(${((e.clientX - b.left) / b.width) * 800 - 50}%, ${((e.clientY - b.top - lift) / b.height) * 800 - 50}%) scale(1.18)`;
-    }
+    const h = press.current;
+    if (!h || e.pointerId !== h.id) return;
+    h.x = e.clientX; h.y = e.clientY;
+    if (!h.gone) { if (Math.hypot(h.x - h.x0, h.y - h.y0) < h.reach) { if (!deep) carry(); return; } h.gone = clock(); }
+    carry();
     const over = squareAt(e.clientX, e.clientY);
-    if (!drag || drag.over !== over) setDrag({ sq: p.sq, over });
+    if (over !== h.over) { h.over = over; pointAt(over === h.sq ? null : over, !!over && targets.has(over)); }
   };
   const onPointerUp = (e: React.PointerEvent) => {
-    const p = press.current;
-    press.current = null;
-    if (!p) return;
-    const man = root.current!.querySelector<HTMLElement>(`[data-man="${p.sq}"]`);
-    if (man) { const { x, y } = at(p.sq); man.style.transform = `translate(${x * 100}%, ${y * 100}%)`; }
-    dropped.current = p.moved;
-    // A dropped piece settles from where it was let go.
-    if (deep) setTimeout(() => hands.current?.hold(null), 40);
-    setDrag(null);
-    if (e.type === 'pointercancel') return setPicked(null);
-    if (p.moved) {
-      const to = squareAt(e.clientX, e.clientY);
-      if (to && to !== p.sq) attempt(p.sq, to);
-    } else if (p.was === p.sq) setPicked(null);
+    if (e.pointerId !== press.current?.id) return;
+    const h = release()!, to = e.type === 'pointerup' && h.gone ? squareAt(e.clientX, e.clientY) : null;
     swallow.current = true;
+    if (to && to !== h.sq && legal(h.sq, to)) return drop(h, to);
+    settle(h.gone ? 210 : 120);
+    if (e.type !== 'pointerup' || (!h.gone && h.was === h.sq)) setPicked(null);
   };
-  const swallow = useRef(false);
-
-  // The piece that just moved: knights jump, a Brilliant one rises, a dropped one settles.
-  const dropped = useRef(false), zoom = useRef<Animation | null>(null);
-  const landed = last?.to, struck = !!taken, king = checked, hero = badge?.rating === 'brilliant';
+  /** The piece lands first and the move is played one frame later, so that a busy page cannot hold the landing up. */
+  const drop = (h: Press, to: string) => {
+    wakeSound();
+    if (h.man) { h.man.style.transition = 'transform .11s cubic-bezier(.3, .7, .3, 1)'; h.man.style.transform = place(to); }
+    if (promotes(h.sq, to)) return setPromo({ from: h.sq, to });
+    pending.current = true;
+    const from = h.sq, { fen: then } = now.current;
+    const go = () => {
+      if (!pending.current) return;
+      pending.current = false; clearTimeout(late);
+      const n = now.current;
+      if (n.fen === then && n.movable) flushSync(() => { setPicked(null); setHow({ from, by: 'hand' }); n.onMove?.(from, to); });
+      // Not taken, or not yet: the piece waits a moment and goes back.
+      if (now.current.fen === then) homeward.current = setTimeout(() => { if (!press.current) { setHow(null); settle(240); } }, 260); else settle(160);
+    };
+    const late = setTimeout(go, 60);
+    requestAnimationFrame(() => setTimeout(go));
+  };
+  // When the position, the turn or the view changes under a held piece, the hand lets go of it.
   useLayoutEffect(() => {
-    const set = dropped.current;
-    dropped.current = false; zoom.current?.cancel();
+    now.current = { fen, movable, onMove, flipped };
+    if (press.current) { release(); swallow.current = true; settle(160); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fen, movable, flipped]);
+  useLayoutEffect(() => { now.current.onMove = onMove; });
+  useEffect(() => () => { cancelAnimationFrame(frame.current); clearTimeout(homeward.current); pending.current = false; }, []);
+  // Without this a phone may take the touch for a swipe of the page. React listens too late for that.
+  useEffect(() => {
+    const el = root.current!, hold = (e: TouchEvent) => { if (press.current && e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchstart', hold, { passive: false });
+    return () => el.removeEventListener('touchstart', hold);
+  }, []);
+
+  // The piece that just moved: it leans into its way, knights jump, a Brilliant one rises, a dropped one settles.
+  const zoom = useRef<Animation | null>(null);
+  const landed = last?.to, struck = !!taken, king = checked, hero = badge?.rating === 'brilliant';
+  const way = last ? { x: at(last.to).x - at(last.from).x, y: at(last.to).y - at(last.from).y } : { x: 0, y: 0 }, far = Math.hypot(way.x, way.y);
+  /** How long the piece is on its way, in milliseconds. Everything else in a move is timed by it. */
+  const ms = Math.round(felt === 'hand' ? 90 : (felt === 'tap' ? 145 + far * 13 : 185 + far * 17) * (swift ? 0.72 : 1));
+  useLayoutEffect(() => {
+    zoom.current?.cancel();
+    root.current?.querySelectorAll<HTMLElement>('.man[style*="transition"]').forEach((el) => { if (felt !== 'hand' || el.dataset.man !== landed) el.style.transition = ''; });
     if (!beat || !landed || isCalm()) return;
     if (slow || (camera && (hero || mated || badge?.rating === 'blunder'))) zoom.current = closeUp(root.current!, at(landed), slow ? 1.7 : 1.32, slow ? 4600 : hero ? 1500 : 1150);
-    const el = root.current?.querySelector<HTMLElement>(`[data-man="${landed}"]`);
-    const code = el?.dataset.code?.toLowerCase();
+    const el = manAt(landed), code = el?.dataset.code?.toLowerCase();
     if (!el) return;
-    const art = el.firstElementChild!;
+    const art = el.firstElementChild!, lean = Math.max(-1, Math.min(1, way.x / 3)) * 7;
     if (slow) { art.animate([{ transform: 'none' }, { transform: 'scale(1.3)', offset: 0.5 }, { transform: 'scale(1.25)', offset: 0.85 }, { transform: 'none' }], { duration: 2050, easing: 'ease-in-out' }); return; }
-    if (code === 'r') root.current!.animate([0, 1.1, -0.7, 0.35, 0].map((y) => ({ translate: `0 ${y}%` })), { duration: 300, delay: 170, easing: 'ease-out' });
-    if (set) art.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(.94)', offset: 0.6 }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-    else if (code === 'n') art.animate([{ transform: 'none' }, { transform: 'translateY(-46%) scale(1.22) rotate(-7deg)', offset: 0.45 }, { transform: 'translateY(4%) scale(1.08, .9)', offset: 0.8 }, { transform: 'none' }], { duration: 340, easing: 'ease-in-out' });
-    else art.animate([{ transform: 'none' }, { transform: 'scale(1.12)', offset: 0.4 }, { transform: 'scale(1.06, .95)', offset: 0.75 }, { transform: 'none' }], { duration: 290, easing: 'ease-out' });
+    if (code === 'r') root.current!.animate([0, 1.1, -0.7, 0.35, 0].map((y) => ({ translate: `0 ${y}%` })), { duration: 300, delay: ms * 0.8, easing: 'ease-out' });
+    if (grown) art.animate([{ transform: 'scale(.3) rotate(-50deg)' }, { transform: 'translateY(-14%) scale(1.38) rotate(6deg)', offset: 0.45 }, { transform: 'scale(1.1, .9)', offset: 0.75 }, { transform: 'none' }], { duration: 430, delay: felt === 'hand' ? 0 : ms * 0.6, easing: 'cubic-bezier(.3, .6, .3, 1)' });
+    else if (felt === 'hand') art.animate([{ transform: 'none' }, { transform: 'translateY(3%) scale(1.1, .9)', offset: 0.35 }, { transform: 'translateY(-2%) scale(.97, 1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 210, delay: 70, easing: 'ease-out' });
+    else if (code === 'n') art.animate([{ transform: 'none' }, { transform: `translateY(-46%) scale(1.24) rotate(${lean * 1.6 || -7}deg)`, offset: 0.42 }, { transform: 'translateY(4%) scale(1.1, .88)', offset: 0.76 }, { transform: 'translateY(-2%) scale(.98, 1.03)', offset: 0.9 }, { transform: 'none' }], { duration: ms * 1.3 + 50, easing: 'ease-in-out' });
+    else art.animate([{ transform: 'none' }, { transform: `translateY(-7%) scale(1.14) rotate(${lean}deg)`, offset: 0.3 }, { transform: `translateY(2%) scale(1.08, .92) rotate(${-lean * 0.35}deg)`, offset: 0.72 }, { transform: 'scale(.98, 1.03)', offset: 0.88 }, { transform: 'none' }], { duration: ms * 1.35 + 30, easing: 'ease-out' });
     if (hero) art.animate([{ transform: 'none' }, { transform: 'translateY(-10%) scale(1.42)', offset: 0.35 }, { transform: 'none' }], { duration: 760, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    // The rook leaps over its king.
+    if (tail) manAt(tail)?.firstElementChild?.animate([{ transform: 'none' }, { transform: `translateY(-40%) scale(1.16) rotate(${way.x > 0 ? -8 : 8}deg)`, offset: 0.45 }, { transform: 'translateY(3%) scale(1.12, .86)', offset: 0.8 }, { transform: 'none' }], { duration: 330, delay: 70, easing: 'ease-in-out' });
     // A capture shoves the pieces around it, and a check makes the king flinch.
-    const push = (sq: string, frames: Keyframe[], options: KeyframeAnimationOptions) => root.current?.querySelector(`[data-man="${sq}"]`)?.firstElementChild?.animate(frames, options);
+    const push = (sq: string, frames: Keyframe[], options: KeyframeAnimationOptions) => manAt(sq)?.firstElementChild?.animate(frames, options);
     if (struck) for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) {
       if (!dx && !dy) continue;
-      const sq = String.fromCharCode(landed.charCodeAt(0) + dx) + (Number(landed[1]) + dy), way = flipped ? -1 : 1;
-      push(sq, [{ transform: 'none' }, { transform: `translate(${dx * way * 13}%, ${-dy * way * 13}%) rotate(${dx * way * 9}deg)`, offset: 0.3 }, { transform: `translate(${-dx * way * 3}%, 0)`, offset: 0.7 }, { transform: 'none' }], { duration: 360, delay: 150, easing: 'ease-out' });
+      const sq = String.fromCharCode(landed.charCodeAt(0) + dx) + (Number(landed[1]) + dy), side = flipped ? -1 : 1;
+      push(sq, [{ transform: 'none' }, { transform: `translate(${dx * side * 13}%, ${-dy * side * 13}%) rotate(${dx * side * 9}deg)`, offset: 0.3 }, { transform: `translate(${-dx * side * 3}%, 0)`, offset: 0.7 }, { transform: 'none' }], { duration: 360, delay: ms * 0.65, easing: 'ease-out' });
     }
-    if (king && !mated) push(king, [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}%) rotate(${x * 0.8}deg)` })), { duration: 420, delay: 200, easing: 'ease-out' });
+    if (king && !mated) push(king, [0, -9, 8, -6, 4, 0].map((x) => ({ transform: `translateX(${x}%) rotate(${x * 0.8}deg)` })), { duration: 420, delay: ms * 0.9 + 90, easing: 'ease-out' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat, landed, hero]);
   // The board holds the pointer while a piece is dragged, so clicks are read here, not on the squares.
   const onClick = (e: React.MouseEvent) => {
     const el = e.target as HTMLElement;
-    if (el.closest('.promo') || promo) return;
+    if (el.closest('.promo') || promo || press.current) return;
     if (swallow.current) { swallow.current = false; return; }
     const sq = e.detail === 0 ? el.closest<HTMLElement>('[data-sq]')?.dataset.sq : squareAt(e.clientX, e.clientY, true);
     if (sq) activate(sq);
@@ -254,7 +347,10 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     root.current!.querySelector<HTMLElement>(`[data-sq="${sq}"]`)?.focus();
   };
 
-  const interactive = !!onSquare || (!!movable && !!onMove);
+  const interactive = !!onSquare || (!!onMove && !!(movable || seat));
+  // The page scrolls from empty squares. It does not from your own pieces, nor while one is chosen, nor while you wait for your turn.
+  const own = movable ?? (seat !== turn && !game?.isGameOver() ? seat : null), free = interactive && !onSquare && !deep && !picked;
+  const grip = (sq: string) => !!own && !!pieces[sq] && (own === 'both' || (pieces[sq] < 'a' ? 'w' : 'b') === own);
   const rows = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
   const cols = flipped ? [...FILES].reverse() : [...FILES];
   const flatSpot = (sq: string) => ({ left: `${at(sq).x * 12.5}%`, top: `${at(sq).y * 12.5}%` });
@@ -265,6 +361,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     return { left: `${(p.x + 0.5) * 100 - 6.25}%`, top: `${(p.y + 0.5) * 100 - 6.25}%` };
   };
   const solidMen = useMemo(() => (deep ? men.filter((m) => !sight || sight.has(m.sq)).map((m) => { const f = FILES.indexOf(m.sq[0]), r = 8 - Number(m.sq[1]); return { id: m.id, code: m.code, u: ((flipped ? 7 - f : f) + 0.5) / 8 - 0.5, v: ((flipped ? 7 - r : r) + 0.5) / 8 - 0.5 }; }) : []), [deep, men, sight, flipped]);
+  /** The squares that the check comes from. */
+  const rays = useMemo(() => { try { return checked && game ? game.attackers(checked as Square, turn === 'w' ? 'b' : 'w').filter((sq) => !sight || sight.has(sq)) : []; } catch { return []; } }, [checked, game, turn, sight]);
   const idAt = (sq?: string | null) => (sq ? men.find((m) => m.sq === sq)?.id : undefined);
   const base = (
     <>
@@ -277,8 +375,9 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
             if (!see(sq)) cls.push('fogged');
             if (picked === sq) cls.push('picked');
             if (checked === sq) cls.push('checked');
-            if (drag?.over === sq && targets.has(sq)) cls.push('over');
             if (targets.has(sq)) cls.push(targets.get(sq) ? 'take' : 'go');
+            if (free && grip(sq)) cls.push('grip');
+            const near = picked && targets.has(sq) ? { ['--d' as string]: Math.max(Math.abs(at(sq).x - at(picked).x), Math.abs(at(sq).y - at(picked).y)) } : undefined;
             const inner = (
               <>
                 {marks[sq] && <i className="mark" style={{ background: marks[sq] }} />}
@@ -287,7 +386,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
               </>
             );
             return interactive ? (
-              <button key={sq} type="button" role="gridcell" data-sq={sq} className={cls.join(' ')} tabIndex={focus === sq ? 0 : -1}
+              <button key={sq} type="button" role="gridcell" data-sq={sq} className={cls.join(' ')} style={near} tabIndex={focus === sq ? 0 : -1}
                 aria-label={(see(sq) ? describeSquare(sq, pieces[sq]) : `${sq}, in the fog`) + (targets.has(sq) ? ', can move here' : '')} aria-selected={picked === sq}
                 onFocus={() => setFocus(sq)}>
                 {inner}
@@ -299,18 +398,26 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
 
       {mood !== undefined && feels && <Mood share={flipped ? 100 - mood : mood} />}
       {beat > 0 && last && last.from !== last.to && pieces[last.to] && see(last.from) && see(last.to) && <i key={`land${beat}`} className="land" data-p={pieces[last.to].toLowerCase()} style={{ ...flatSpot(last.to), ['--turn' as string]: `${Math.atan2(at(last.to).y - at(last.from).y, at(last.to).x - at(last.from).x)}rad` }} aria-hidden><b /></i>}
-      {beat > 0 && last && last.from !== last.to && see(last.from) && see(last.to) && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
+      {beat > 0 && last && last.from !== last.to && see(last.from) && see(last.to) && felt !== 'hand' && <Streak key={`streak${beat}`} a={at(last.from)} b={at(last.to)} />}
+      {beat > 0 && tail && see(tail) && <i key={`tail${beat}`} className="land" data-p="r" data-late style={flatSpot(tail)} aria-hidden><b /></i>}
+      {beat > 0 && grown && see(grown) && <i key={`grow${beat}`} className="grow" style={flatSpot(grown)} aria-hidden><b /></i>}
+      {beat > 0 && checked && rays.map((sq) => <Streak key={`ray${beat}${sq}`} kind="ray" a={at(sq)} b={at(checked)} />)}
+      <i className="aim" ref={aim} aria-hidden />
       {beat > 0 && checked && !mated && <i key={`alarm${beat}`} className="alarm" style={flatSpot(checked)} aria-hidden />}
       <div className="men" aria-hidden>
         {taken && (() => { const { x, y } = at(taken.sq); return (
-          <div key={`cut${beat}`} className="cut" style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%` }}>
-            <Piece code={taken.code} /><Piece code={taken.code} /><i />
+          <div key={`cut${beat}`} className="cut" style={{ left: `${x * 12.5}%`, top: `${y * 12.5}%`, ['--px' as string]: far ? way.x / far : 0, ['--py' as string]: far ? way.y / far : 0 }}>
+            <Piece code={taken.code} /><Piece code={taken.code} /><i />{[-52, -24, 4, 31, 58].map((a, i) => <b key={a} style={{ ['--a' as string]: `${(Math.atan2(way.y, way.x) * 180) / Math.PI + a}deg`, ['--r' as string]: `${[120, 175, 210, 160, 130][i]}%` }} />)}
           </div>
         ); })()}
         {men.filter((m) => see(m.sq)).map((m, i) => {
-          const { x, y } = at(m.sq);
+          const { x, y } = at(promo?.from === m.sq ? promo.to : m.sq), cls = ['man'];
+          if (mated && m.sq === checked) cls.push('mated');
+          if (picked === m.sq) cls.push('up');
+          if (beat > 0 && m.sq === landed) cls.push('mover');
+          if (beat > 0 && m.sq === tail) cls.push('tail');
           return (
-            <div key={m.id} data-man={m.sq} data-code={m.code} className={`man${drag?.sq === m.sq ? ' held' : ''}${mated && m.sq === checked ? ' mated' : ''}`} style={{ ['--i' as string]: i, transform: `translate(${x * 100}%, ${y * 100}%)` }}>
+            <div key={m.id} data-man={m.sq} data-code={m.code} className={cls.join(' ')} style={{ ['--i' as string]: i, transform: `translate(${x * 100}%, ${y * 100}%)` }}>
               <Piece code={m.code} />
             </div>
           );
@@ -329,9 +436,9 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   );
 
   return (
-    <div className="board" data-solid={deep || undefined} data-theme={look ?? theme} data-drag={!!drag || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} ref={root} role={interactive ? 'grid' : 'img'}
+    <div className="board" data-solid={deep || undefined} data-theme={look ?? theme} data-free={free || undefined} data-beat={beat ? (beat % 2 ? 'a' : 'b') : '0'} data-slow={slow || undefined} data-hit={mated ? 'mate' : badge?.rating} style={{ ['--go' as string]: `${ms}ms` }} ref={root} role={interactive ? 'grid' : 'img'}
       aria-label={interactive ? label : `${label}. ${Object.keys(pieces).length} pieces, ${turn === 'w' ? 'White' : 'Black'} to move.`}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onContextMenu={(e) => { if (press.current) e.preventDefault(); }} onClick={interactive ? onClick : undefined} onKeyDown={interactive ? onKey : undefined}
       data-live={interactive || undefined}>
       {deep ? <><div className="ground" style={{ transform: CSS_CAMERA }}>{base}</div><Solid ref={hands} men={solidMen} flipped={flipped} picked={idAt(picked)} fallen={mated ? idAt(checked) : undefined} slow={slow} onFail={() => setBroken(true)} /></> : base}
       {mated && <div key={`mate${beat}`} className="mate" aria-hidden><b>Checkmate</b></div>}
@@ -344,7 +451,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         </div>
       )}
       {promo && <Promotion white={turn === 'w'} style={{ left: `${at(promo.to).x * 12.5}%`, [at(promo.to).y === 0 ? 'top' : 'bottom']: 0 }}
-        up={at(promo.to).y !== 0} onPick={(p) => { setPromo(null); setPicked(null); onMove?.(promo.from, promo.to, p); }} onClose={() => { setPromo(null); setPicked(null); }} />}
+        up={at(promo.to).y !== 0} onPick={(p) => { setPromo(null); setPicked(null); setHow({ from: promo.from, by: 'hand' }); onMove?.(promo.from, promo.to, p); }} onClose={() => { setPromo(null); setPicked(null); }} />}
       {children}
     </div>
   );
@@ -385,9 +492,9 @@ const WEAR = [[130, 610], [330, 760], [40, 470]].map((starts, n) => starts.map((
 }).join(''));
 
 /** The path of the last move, which burns out behind the piece. */
-function Streak({ a, b }: { a: { x: number; y: number }; b: { x: number; y: number } }) {
+function Streak({ a, b, kind = 'streak' }: { a: { x: number; y: number }; b: { x: number; y: number }; kind?: 'streak' | 'ray' }) {
   const dx = b.x - a.x, dy = b.y - a.y;
-  return <i className="streak" aria-hidden style={{ left: `${a.x * 12.5 + 6.25}%`, top: `${a.y * 12.5 + 6.25}%`, width: `${Math.hypot(dx, dy) * 12.5}%`, rotate: `${Math.atan2(dy, dx)}rad` }}><b /></i>;
+  return <i className={kind} aria-hidden style={{ left: `${a.x * 12.5 + 6.25}%`, top: `${a.y * 12.5 + 6.25}%`, width: `${Math.hypot(dx, dy) * 12.5}%`, rotate: `${Math.atan2(dy, dx)}rad` }}><b /></i>;
 }
 
 /** A Blunder breaks the board, from the square where it happened to the edges. */
