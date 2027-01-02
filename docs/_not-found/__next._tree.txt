@@ -1,5 +1,5 @@
-:HL["/Checkmate/_next/static/chunks/3bpnv9w5wfid9.css","style"]
-:HL["/Checkmate/_next/static/chunks/0lqf4c5p1reb3.css","style"]
+:HL["/Checkmate/_next/static/chunks/03hjpkqojt5l_.css","style"]
+:HL["/Checkmate/_next/static/chunks/1r45e5rp4zlvu.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"rvgU4c8okM1l-t2IyWv5o","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"_4eB7hlleEPa2BQa1x6hJ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
