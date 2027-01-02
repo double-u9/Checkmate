@@ -359,7 +359,8 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const onClick = (e: React.MouseEvent) => {
     const el = e.target as HTMLElement;
     if (el.closest('.promo') || promo || press.current) return;
-    if (swallow.current) { swallow.current = false; return; }
+    // After a touch there is no click to swallow, so a press from the keyboard is never taken for one.
+    if (swallow.current) { swallow.current = false; if (e.detail) return; }
     const sq = e.detail === 0 ? el.closest<HTMLElement>('[data-sq]')?.dataset.sq : squareAt(e.clientX, e.clientY, true);
     if (sq) activate(sq);
   };
@@ -443,7 +444,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
         {men.filter((m) => see(m.sq)).map((m, i) => {
           const { x, y } = at(promo?.from === m.sq ? promo.to : m.sq), cls = ['man'];
           if (mated && m.sq === checked) cls.push('mated');
-          if (picked === m.sq) cls.push('up');
+          if (picked === m.sq) cls.push('raised');
           if (beat > 0 && m.sq === landed) cls.push('mover');
           if (beat > 0 && m.sq === tail) cls.push('tail');
           return (
