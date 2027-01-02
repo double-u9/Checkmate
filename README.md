@@ -89,18 +89,20 @@ Checkmate turns the engine's score into a chance of winning, from 0 to 100, and 
 | --- | --- | --- |
 | <img src="docs/badges/brilliant.svg" width="34" alt="" /> | **Brilliant** | A sound sacrifice of a piece that is best or nearly best, while the game is still open |
 | <img src="docs/badges/great.svg" width="34" alt="" /> | **Great** | The only good move, and not an obvious one such as taking back |
-| <img src="docs/badges/best.svg" width="34" alt="" /> | **Best** | The engine's first choice |
+| <img src="docs/badges/best.svg" width="34" alt="" /> | **Best** | The engine's first choice, or a move less than half a point behind it |
 | <img src="docs/badges/excellent.svg" width="34" alt="" /> | **Excellent** | Gives away 2 points or less |
 | <img src="docs/badges/good.svg" width="34" alt="" /> | **Good** | Gives away 5 points or less |
 | <img src="docs/badges/book.svg" width="34" alt="" /> | **Book** | A known opening move |
 | <img src="docs/badges/forced.svg" width="34" alt="" /> | **Forced** | The only legal move, or a plain recapture or way out of check when nothing else holds |
 | <img src="docs/badges/tricky.svg" width="34" alt="" /> | **Tricky** | Not the best move, but it sets a real trap: the tempting reply is wrong |
-| <img src="docs/badges/inaccuracy.svg" width="34" alt="" /> | **Inaccuracy** | Gives away 5 to 10 points |
+| <img src="docs/badges/inaccuracy.svg" width="34" alt="" /> | **Inaccuracy** | Gives away 5 to 10 points, or misses a mate in three or fewer, or walks into one |
 | <img src="docs/badges/mistake.svg" width="34" alt="" /> | **Mistake** | Gives away 10 to 20 points |
-| <img src="docs/badges/miss.svg" width="34" alt="" /> | **Miss** | Lets go of a win the opponent has just offered |
+| <img src="docs/badges/miss.svg" width="34" alt="" /> | **Miss** | Lets go of a winning position the opponent has just offered |
 | <img src="docs/badges/blunder.svg" width="34" alt="" /> | **Blunder** | Gives away more than 20 points |
 
 The names are the ones chess.com players know. chess.com publishes only part of its method, so expect some moves to be rated differently there. The rules for Forced and Tricky are our own. All of them are in [`classify.ts`](frontend/src/core/classify.ts), and each has a test.
+
+Two things are certain: a checkmate, and that a move was the only legal one. Every other rating rests on how deep the engine looks. The moves of a position are compared inside one search and at one depth, and where a rating is still open the leading moves and the played one are searched again for longer. A move close to a limit can still change its rating in a deeper review.
 
 ## From a picture to a position
 

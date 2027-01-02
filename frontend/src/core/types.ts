@@ -67,5 +67,5 @@ export interface GameReview {
   keyMoments: number[];
   startEval: { cp?: number; mate?: number };
   /** What made this review, so that two reviews can be compared fairly. Reviews from before December 2026 have none. */
-  made?: { engine: string; nodes: number; at: number };
+  made?: { engine: string; nodes: number; at: number; /** The version of the rules, see RULES in review.ts. Missing before January 2027. */ rules?: number };
 }

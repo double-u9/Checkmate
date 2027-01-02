@@ -7,12 +7,21 @@ export function Method() {
       
       <details><summary>How a move gets its rating</summary>
         <ol>
-          <li>{`${ENGINE} looks at the position before your move and after it.`}</li>
+          <li>{`${ENGINE} looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.`}</li>
           <li>Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.</li>
-          <li>The points your move gives away set the rating: 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.</li>
-          <li>Then the move itself is looked at. A sound sacrifice can be Brilliant. The only good move can be Great. A trap can be Tricky. With one real choice, it is Forced.</li>
+          <li>The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.</li>
+          <li>Then the move itself is looked at, and five ratings come from there:</li>
         </ol>
-        <p>Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there. A deeper review can change a rating too.</p>
+        <ul>
+          <li>Brilliant: a sound sacrifice of a piece, best or nearly best, while the game is still open.</li>
+          <li>Great: the only good move, and not an obvious one such as taking back.</li>
+          <li>Forced: the only legal move, or a plain recapture or way out of check when nothing else holds.</li>
+          <li>Tricky: not the best move, but it sets a trap, and the tempting reply is wrong.</li>
+          <li>Miss: the other side slipped and you had a winning position, but the move lets it go.</li>
+          <li>A known opening move is Book, unless it gives away 20 points or more. Missing a mate in three or fewer, or walking into one, is never better than Inaccuracy.</li>
+        </ul>
+        <p>Checkmate and the only legal move are certain. Every other rating rests on how deep the engine looks, so a move close to a limit can change its rating in a deeper review.</p>
+        <p>Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there.</p>
         <p>In a game against the engine your moves get a quick look. The review afterwards looks deeper, and its rating is the one that counts.</p>
       </details>
       <details><summary>What stays here and what does not</summary>

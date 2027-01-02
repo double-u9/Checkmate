@@ -183,6 +183,7 @@ export function explain(i: ExplainInput): string {
       return `${sentence(`The only move that keeps ${standing(judged.winBefore)}${reason ? `: ${reason}` : ''}`)}${alt ? ` The next best, ${alt}, ${standing(altWin) === standing(judged.winBefore) ? 'gives much of it away' : `leads to ${standing(altWin)}`}.` : ''}`;
     }
     case 'best':
+      if (bestSan && best && best.pv[0] !== move.uci) return `${move.san} is just as strong as ${bestSan}.`;
       return bestPay && (mates || !own.includes('wins')) ? sentence(`The strongest move: it ${bestPay}`) : own ? sentence(`The strongest move: ${own}`) : 'The strongest move in the position.';
     case 'excellent':
       if (judged.winBefore < 5 && reply?.mate && best?.mate === undefined && bestSan !== move.san) return sentence(`The game was already lost, but ${bestSan} would have lasted longer`);

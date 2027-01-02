@@ -44,7 +44,7 @@ export function ReviewView({ game }: { game: Game }) {
     );
   }
   if (state.status === 'working') return <Working game={game} fens={[moves[0].before, ...moves.map((m) => m.after)]} done={state.done} total={state.total} />;
-  return <Walk game={game} review={state.review} again={again} saved={state.saved} />;
+  return <Walk game={game} review={state.review} again={again} saved={state.saved} renewing={state.renewing} />;
 }
 
 function Working({ game, fens, done, total }: { game: Game; fens: string[]; done: number; total: number }) {
@@ -77,7 +77,7 @@ function Strip({ game, side, fen, accuracy }: { game: Game; side: 'w' | 'b'; fen
 
 type Try = { ply: number; stage: 'try' | 'thinking' | 'right' | 'wrong' | 'shown'; note: string; fen?: string; last?: { from: string; to: string }; hint?: boolean; /** Asked on the way through, before the move of the game was seen. */ first?: boolean };
 
-function Walk({ game, review, again, saved }: { game: Game; review: GameReview; again: () => void; saved?: Saved }) {
+function Walk({ game, review, again, saved, renewing }: { game: Game; review: GameReview; again: () => void; saved?: Saved; renewing?: boolean }) {
   const n = review.moves.length;
   // The place in the game is kept, so that Explore and the way back lead to the same move.
   const [place, setPly] = useKept(`review:${game.id}:ply`, 0);
@@ -298,6 +298,7 @@ function Walk({ game, review, again, saved }: { game: Game; review: GameReview; 
 
         {tab === 'report' ? (
           <div className="panel" role="tabpanel">
+            {renewing && <p className="dim" role="status">These ratings were made by older rules. They are being worked out again.</p>}
             <div className="actions">
               <button className="btn red" onClick={() => jump(1)}><ChevronRight size={18} />Walk through the game</button>
               {review.keyMoments.length > 0 && <button className="btn" onClick={() => setFilm(true)}><Clapperboard size={18} />Watch the film</button>}

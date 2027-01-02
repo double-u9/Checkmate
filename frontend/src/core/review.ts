@@ -2,7 +2,7 @@
 import { Chess } from 'chess.js';
 import type { Analysis, GameMove, GameReview, PlayerSummary, Rating, ReviewedMove, Side } from './types.ts';
 import { RATINGS } from './types.ts';
-import { judge, LIMITS, type MoveContext, type Probe } from './classify.ts';
+import { judge, legalMoves, LIMITS, mateAfter, weigh, type MoveContext, type Probe } from './classify.ts';
 import { explain, sanLine } from './explain.ts';
 import { gameAccuracy, moveAccuracy, volatilityAt, winOf } from './winprob.ts';
 import type { SearchOptions } from './uci.ts';
@@ -24,7 +24,12 @@ export interface ReviewOptions {
   result?: string;
   /** Moves played before the ones under review, so that a repetition is counted from the start of the game. */
   earlier?: GameMove[];
+  /** Chess960: how many ways to castle a position has, which the count of ordinary moves leaves out. */
+  castling?: (fen: string) => number;
 }
+
+/** Grows whenever a rule or the way of measuring changes, so that reviews saved before can be worked out again. */
+export const RULES = 2;
 
 export function toMoves(game: Chess): GameMove[] {
   return game.history({ verbose: true }).map((m, i) => ({
@@ -76,30 +81,34 @@ export async function reviewGame(moves: GameMove[], engine: Analyser, opts: Revi
     while (next < fens.length) {
       const i = next++;
       opts.signal?.throwIfAborted();
-      const over = new Chess(fens[i]).moves().length === 0;
+      const over = new Chess(fens[i]).moves().length + (opts.castling?.(fens[i]) ?? 0) === 0;
       analyses[i] = over ? { fen: fens[i], lines: [] } : await engine.analyse(fens[i], { nodes, multipv: 3 }, opts.signal);
       opts.onProgress?.(++done, total);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, engine.size) }, worker));
 
-  const second = (i: number) => opts.onProgress?.(fens.length + ((total - fens.length) * i) / (2 * moves.length + 1), total);
-  await settle(moves, analyses, engine, nodes, opts.signal, (i) => second(moves.length - i));
+  let inBook = !!opts.book;
+  const theory = moves.map((move, i) => {
+    const found = inBook ? opts.book?.(move.after) : undefined;
+    // Theory may pass through an unnamed position; it ends when nothing named follows.
+    inBook &&= !!found || moves.slice(i + 1, i + 3).some((m) => opts.book?.(m.after));
+    return { found, isBook: inBook };
+  });
+  const context = (i: number, previous?: MoveContext['previous']): MoveContext =>
+    ({ move: moves[i], before: analyses[i], after: analyses[i + 1], previous, isBook: theory[i].isBook, castling: opts.castling?.(moves[i].before), drawn: drawn.has(moves[i].ply) });
+
+  const second = (part: number) => opts.onProgress?.(fens.length + (total - fens.length) * part, total);
+  await settle(moves.map((_, i) => context(i, i ? { move: moves[i - 1], loss: 0 } : undefined)), analyses, engine, nodes, opts.signal, (part) => second(part * 0.9));
 
   const reviewed: ReviewedMove[] = [];
   let opening: { eco: string; name: string } | undefined;
-  let inBook = !!opts.book;
   let previous: MoveContext['previous'];
 
   for (const [i, move] of moves.entries()) {
-    second(moves.length + i);
-    const found = inBook ? opts.book?.(move.after) : undefined;
-    if (found) opening = found;
-    // Theory may pass through an unnamed position; it ends when nothing named follows.
-    const isBook = inBook && (!!found || moves.slice(i + 1, i + 3).some((m) => opts.book?.(m.after)));
-    if (!isBook) inBook = false;
-
-    const ctx: MoveContext = { move, before: analyses[i], after: analyses[i + 1], previous, isBook, drawn: drawn.has(move.ply) };
+    second(0.9 + (0.1 * i) / moves.length);
+    opening = theory[i].found ?? opening;
+    const ctx = context(i, previous);
     let judged = judge(ctx);
     const reply = judged.wantsProbe ?? (judged.rating === 'brilliant' ? judged.offer!.accept : undefined);
     if (reply) {
@@ -144,18 +153,37 @@ function evalAfter(move: GameMove, after: Analysis, drawn: boolean) {
   return whiteView(move.side === 'w' ? 'b' : 'w', after.lines[0]);
 }
 
-/** A short search can overlook what the next position makes plain, such as a mate behind a sacrifice.
- *  Where two neighbours disagree about the move between them, the earlier one gets a longer look. */
-async function settle(moves: GameMove[], analyses: Analysis[], engine: Analyser, nodes: number, signal?: AbortSignal, look?: (ply: number) => void) {
-  let left = 10;
-  for (let i = moves.length - 1; i >= 0 && left > 0; i--) {
-    const { lines } = analyses[i], next = analyses[i + 1].lines[0];
-    if (!lines.length || !next) continue;
-    const real = 100 - winOf(next), listed = lines.find((l) => l.pv[0] === moves[i].uci);
-    if (listed ? Math.abs(winOf(listed) - real) < LIMITS.inaccuracy : real - winOf(lines[0]) < LIMITS.inaccuracy) continue;
-    left--; look?.(i + 1);
-    analyses[i] = await engine.analyse(analyses[i].fen, { nodes: nodes * 4, multipv: 3 }, signal);
-  }
+/** How the second look is spent. Kept in one place, so that it can be measured and tuned. */
+export const LOOK = { factor: 4, near: 1, special: true };
+
+const step = (loss: number) => [LIMITS.same, LIMITS.excellent, LIMITS.good, LIMITS.inaccuracy, LIMITS.mistake].filter((x) => loss > x).length;
+
+/** Whether the first look leaves the rating of a move open. */
+export function unsure(ctx: MoveContext): boolean {
+  const { move, before, after } = ctx;
+  if (!before.lines.length || ctx.isBook && weigh(ctx).best - weigh(ctx).played < LIMITS.inaccuracy || legalMoves(ctx) === 1) return false;
+  const w = weigh(ctx), loss = w.best - w.played, mate = mateAfter(ctx, w.listed);
+  if (move.san.endsWith('#')) return false;
+  // The next position tells another story than the list did.
+  if (w.listed && after.lines.length && !ctx.drawn && step(loss) !== step(Math.max(w.other, w.next) - w.next)) return true;
+  // The move was not in the list, so it was only seen from the other side of the board, and it lies close to a limit.
+  if (!w.listed && mate === undefined && step(loss - LOOK.near) !== step(loss + LOOK.near)) return true;
+  return LOOK.special && ['brilliant', 'great', 'forced', 'tricky'].includes(judge(ctx).rating);
+}
+
+/** A short search can overlook what the next position makes plain, and two searches never agree to the last point.
+ *  Where that could change a rating, the leading moves and the one that was played are searched again, longer and side by side. */
+async function settle(contexts: MoveContext[], analyses: Analysis[], engine: Analyser, nodes: number, signal?: AbortSignal, look?: (ply: number) => void) {
+  const open = contexts.map((c, i) => (unsure(c) ? i : -1)).filter((i) => i >= 0).reverse();
+  let next = 0, done = 0;
+  await Promise.all(Array.from({ length: Math.max(1, engine.size) }, async () => {
+    while (next < open.length) {
+      const i = open[next++], { move, before } = contexts[i];
+      const moves = [...new Set([...before.lines.map((l) => l.pv[0]), move.uci])];
+      analyses[i] = await engine.analyse(before.fen, { nodes: nodes * LOOK.factor, multipv: moves.length, searchmoves: moves }, signal);
+      look?.(++done / open.length);
+    }
+  }));
 }
 
 async function probeReply(move: GameMove, reply: string, engine: Analyser, nodes: number, signal?: AbortSignal): Promise<Probe | undefined> {

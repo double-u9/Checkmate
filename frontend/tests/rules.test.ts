@@ -60,6 +60,45 @@ test('progress reaches the end only when the review is done', async () => {
   assert.equal(last, 1);
 });
 
+/** Scores by move, from the side to move, and a note of what was asked. */
+function scripted(scores: Record<string, Record<string, number>>, longer: Record<string, Record<string, number>> = {}) {
+  const asked: { fen: string; nodes?: number; moves?: string[] }[] = [];
+  const engine: Analyser = { size: 2, async analyse(fen, o) {
+    asked.push({ fen, nodes: o.nodes, moves: o.searchmoves });
+    const all = new Chess(fen).moves({ verbose: true }), own = (o.searchmoves ? longer[fen] : undefined) ?? scores[fen];
+    const lines = all.filter((m) => !o.searchmoves || o.searchmoves.includes(m.lan)).map((m) => ({ cp: own ? own[m.san] ?? -900 : 0, depth: 12, pv: [m.lan] }));
+    return { fen, lines: lines.sort((a, b) => b.cp - a.cp).slice(0, o.multipv ?? 1) };
+  } };
+  return { engine, asked };
+}
+test('a move whose rating is open is searched again, longer, beside the leading moves', async () => {
+  const [m] = play(['a4']), first = { e4: 40, d4: 35, Nf3: 30 };
+  const s = scripted({ [m.before]: first, [m.after]: { e5: 60 } }, { [m.before]: { e4: 40, d4: 35, Nf3: 30, a4: 38 } });
+  const r = await reviewGame([m], s.engine, { nodes: 1000 });
+  const second = s.asked.filter((a) => a.moves);
+  assert.equal(second.length, 1); assert.ok(second[0].nodes! > 1000); assert.deepEqual([...second[0].moves!].sort(), ['a2a4', 'd2d4', 'e2e4', 'g1f3']);
+  assert.equal(r.moves[0].rating, 'best', 'the long look finds it as good as e4');
+});
+test('every open move gets its second look, however many there are', async () => {
+  const moves = play(['a4', 'a5', 'b4', 'b5', 'c4', 'c5', 'd4', 'd5', 'e4', 'e5', 'f4', 'f5', 'g4', 'g5', 'h4', 'h5']);
+  // Each list names a move that was not played, and the position after the move reads two points lower: right at a limit.
+  const scores = Object.fromEntries(moves.map((m) => [m.before, { [new Chess(m.before).moves().filter((x) => x !== m.san)[0]]: 11 }]));
+  const s = scripted(scores); await reviewGame(moves, s.engine, { nodes: 1000 });
+  assert.ok(s.asked.filter((a) => a.moves).length >= 14, 'the limit used to be ten');
+});
+test('the number of engines and the order of their answers change nothing', async () => {
+  const moves = play(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nd4', 'Nxe5', 'Qg5', 'Nxf7', 'Qxg2']);
+  const scores = Object.fromEntries(moves.map((m, i) => [m.before, Object.fromEntries(new Chess(m.before).moves().map((x, k) => [x, ((k * 37 + i * 91) % 300) - 150]))]));
+  const run = async (size: number, slow: boolean) => { const { engine } = scripted(scores); let n = 0;
+    return JSON.stringify(await reviewGame(moves, { size, analyse: async (f, o) => { if (slow) await new Promise((r) => setTimeout(r, (n++ * 7) % 5)); return engine.analyse(f, o); } }, { nodes: 1000 })); };
+  const one = await run(1, false); assert.equal(await run(4, true), one); assert.equal(await run(3, true), one);
+});
+test('Chess960: castling counts as a choice, so a lone king move is not forced', async () => {
+  const [m] = play(['Kh7'], '4R1k1/5pp1/7p/8/8/8/5PPP/6K1 b - - 0 1');
+  assert.equal((await reviewGame([m], stub)).moves[0].rating, 'forced');
+  assert.equal((await reviewGame([m], stub, { castling: () => 1 })).moves[0].rating, 'best');
+});
+
 const HOME = 'r3k2r/8/8/8/8/8/8/R3K2R';
 test('castling rights are never made up from where the pieces stand', () => {
   assert.equal(fenOf(squaresOf(`${HOME} w - - 0 1`), 'w'), `${HOME} w - - 0 1`);

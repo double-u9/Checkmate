@@ -5,8 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { castles, engineFen, ninePgn, playOut, type Nine } from '@/core/c960';
 import { LEVELS } from '@/core/levels';
 import { reviewGame } from '@/core/review';
-import type { GameMove, Rating, ReviewedMove, Side } from '@/core/types';
-import { moveAccuracy, winOf } from '@/core/winprob';
+import type { GameMove, ReviewedMove, Side } from '@/core/types';
+import { winOf } from '@/core/winprob';
 import { ask, engineMessage } from '@/lib/engine';
 import { useKept } from '@/lib/keep';
 import { useSettings } from '@/lib/settings';
@@ -20,21 +20,14 @@ import { Finale, type Outcome } from './Finale';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const NODES = 70_000;
 
-/** Rates the last move. The usual review does it, on positions that the engine is given with their castling rights. */
-async function rate(states: Nine[], move: GameMove, signal: AbortSignal): Promise<ReviewedMove> {
-  const [before, after] = states.slice(-2), full = new Map([[before.fen, engineFen(before)], [after.fen, engineFen(after)]]);
-  const analyse = (fen: string, o: object, s?: AbortSignal) => ask(full.get(fen) ?? fen, { ...o, nine: true }, s);
-  if (!move.san.startsWith('O-O')) {
-    const got = (await reviewGame([move], { size: 1, analyse }, { nodes: NODES, signal })).moves[0];
-    // Castling is a choice too, which the count of ordinary moves leaves out.
-    return got.rating === 'forced' && castles(before).length ? { ...got, rating: 'best', explanation: 'The engine sees nothing better.' } : got;
-  }
-  const a = await analyse(before.fen, { nodes: NODES }, signal), b = move.san.endsWith('#') ? null : await analyse(after.fen, { nodes: NODES }, signal);
-  const best = a.lines[0], win = winOf(best), now = b ? 100 - winOf(b.lines[0]) : 100, loss = best?.pv[0] === move.uci ? 0 : Math.max(0, win - now);
-  const rating: Rating = loss < 0.5 ? 'best' : loss < 2 ? 'excellent' : loss < 5 ? 'good' : loss < 10 ? 'inaccuracy' : loss < 20 ? 'mistake' : 'blunder';
-  const line = b?.lines[0], s = move.side === 'w' ? -1 : 1;
-  return { ...move, rating, winBefore: win, winAfter: now, loss, accuracy: moveAccuracy(loss), evalAfter: !line ? { mate: 0 } : line.mate !== undefined ? { mate: line.mate * s } : { cp: (line.cp ?? 0) * s },
-    explanation: loss < 5 ? 'You castle. The king is safer and the rook comes into play.' : 'Another move was better here.' };
+/** Rates the last move with the usual review. The engine is given each position with its castling rights, and the move before goes
+ *  along, so that taking back and a missed chance are seen as what they are. */
+async function rate(all: Nine[], moves: GameMove[], signal: AbortSignal): Promise<ReviewedMove> {
+  const n = Math.min(2, moves.length), seen = new Map(all.slice(-n - 1).map((s) => [s.fen, s]));
+  const analyse = (fen: string, o: object, s?: AbortSignal) => { const at = seen.get(fen); return ask(at ? engineFen(at) : fen, { ...o, nine: true }, s); };
+  const castling = (fen: string) => { const at = seen.get(fen); return at ? castles(at).length : 0; };
+  const got = await reviewGame(moves.slice(-n), { size: 1, analyse }, { earlier: moves.slice(0, -n), nodes: NODES, signal, castling });
+  return got.moves[n - 1];
 }
 
 export function Match960({ id, level, side, n, onNew, onAgain }: { id: string; level: number; side: Side; n: number; onNew: () => void; onAgain: (n: number) => void }) {
@@ -54,7 +47,7 @@ export function Match960({ id, level, side, n, onNew, onAgain }: { id: string; l
       try {
         const you = g.moves[g.moves.length - 1], key = line.join(' ');
         if (live && you?.side === side && !known.current[key]) {
-          const got = await rate(g.states, you, stop.signal);
+          const got = await rate(g.states, g.moves, stop.signal);
           if (stop.signal.aborted) return;
           known.current = { ...known.current, [key]: got }; setRated(known.current); playRating(got.rating);
           await wait(['brilliant', 'blunder'].includes(got.rating) ? 1300 : 750);

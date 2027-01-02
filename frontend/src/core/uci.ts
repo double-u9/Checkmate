@@ -31,6 +31,30 @@ export function parseInfo(line: string): (EngineLine & { index: number }) | null
   return { index, depth, pv, [score[1]]: Number(score[2]) } as EngineLine & { index: number };
 }
 
+/** Collects the lines of one search and keeps the newest pass in which every place was finished at one depth.
+ *  A search that is cut off by its node count ends in the middle of a pass. Its last lines mix two depths, so the same
+ *  move can stand there twice and the second choice can look better than the first. Moves can only be compared within a pass. */
+export class Pass {
+  private done: EngineLine[] = [];
+  private now: EngineLine[] = [];
+  private whole = true;
+
+  add(text: string): boolean {
+    const bound = BOUND.test(text), info = parseInfo(bound ? text.replace(BOUND, ' ') : text);
+    if (!info) return false;
+    const { index, ...line } = info;
+    if (index === 1) { this.now = []; this.whole = true; }
+    this.now.push(line);
+    if (bound || line.depth !== this.now[0].depth) this.whole = false;
+    if (!this.whole || this.now.length < this.done.length) return false;
+    this.done = this.now.slice();
+    return true;
+  }
+  /** A search too short for one whole pass still says what it has. */
+  get lines() { return this.done.length ? this.done : this.now; }
+}
+const BOUND = / (lower|upper)bound /;
+
 export class Uci {
   private listener: ((line: string) => void) | null = null;
   private ready: Promise<void>;
@@ -81,7 +105,7 @@ export class Uci {
       if (this.closed) return reject(new EngineError(CLOSED));
       // It may have been cancelled while the engine was starting. A listener added now would never hear of it.
       if (signal?.aborted) return reject(aborted());
-      const lines: EngineLine[] = [];
+      const mpv = opts.multipv ?? 1, pass = new Pass();
       let last = 0;
       const stop = () => this.transport.send('stop');
       signal?.addEventListener('abort', stop, { once: true });
@@ -91,19 +115,15 @@ export class Uci {
           this.listener = null; this.fail = null;
           signal?.removeEventListener('abort', stop);
           if (signal?.aborted) return reject(aborted());
-          return resolve({ fen, lines: lines.filter(Boolean), bestmove: l.split(' ')[1] });
+          return resolve({ fen, lines: pass.lines, bestmove: l.split(' ')[1] });
         }
-        const info = parseInfo(l);
-        if (!info) return;
-        const { index, ...line } = info;
-        lines[index - 1] = line;
+        if (!pass.add(l)) return;
         const now = Date.now();
-        if (opts.onUpdate && !signal?.aborted && now - last > 120 && index === 1) {
+        if (opts.onUpdate && !signal?.aborted && now - last > 120 && pass.lines.length >= Math.min(mpv, 2)) {
           last = now;
-          opts.onUpdate({ fen, lines: lines.filter(Boolean) });
+          opts.onUpdate({ fen, lines: pass.lines });
         }
       };
-      const mpv = opts.multipv ?? 1;
       if (mpv !== this.multipv) { this.transport.send(`setoption name MultiPV value ${mpv}`); this.multipv = mpv; }
       // A search counted in nodes starts from a clean table, so the same game always gets the same review.
       if (opts.nodes) this.transport.send('ucinewgame');

@@ -46,6 +46,21 @@ test('a crash leaves no listener on the signal', async () => {
   assert.equal(await a, 'gone'); const n = f.sent.length; stop.abort(); assert.equal(f.sent.length, n);
 });
 
+const info = (depth: number, place: number, cp: number, move: string, bound = '') => `info depth ${depth} seldepth 9 multipv ${place} score cp ${cp}${bound} nodes 1 nps 1 time 1 pv ${move}`;
+test('an answer never mixes lines of two depths', async () => {
+  const f = fake(), u = new Uci(f.t); await f.ready();
+  const a = u.analyse(FEN, { nodes: 1, multipv: 3 }); await tick();
+  [info(9, 1, 30, 'e2e4'), info(9, 2, 20, 'd2d4'), info(9, 3, 10, 'g1f3'), info(10, 1, 55, 'd2d4'), info(10, 2, 15, 'e2e4')].forEach(f.say);
+  f.say('bestmove d2d4');
+  assert.deepEqual((await a).lines.map((l) => [l.depth, l.cp, l.pv[0]]), [[9, 30, 'e2e4'], [9, 20, 'd2d4'], [9, 10, 'g1f3']], 'the cut-off pass would list d4 twice or compare depths');
+});
+test('a score that is only a bound is not used', async () => {
+  const f = fake(), u = new Uci(f.t); await f.ready();
+  const a = u.analyse(FEN, { nodes: 1, multipv: 1 }); await tick();
+  f.say(info(9, 1, 30, 'e2e4')); f.say(info(10, 1, 90, 'd2d4', ' lowerbound')); f.say('bestmove d2d4');
+  assert.deepEqual((await a).lines.map((l) => l.cp), [30]);
+});
+
 test('closing the pool answers everyone, and no engine starts afterwards', async () => {
   let made = 0; const p = new Pool(1, () => { made++; const f = fake(), u = new Uci(f.t); void f.ready(); return u; });
   const all = [1, 2, 3].map(() => soon(p.analyse(FEN, { nodes: 1 }))); await tick();

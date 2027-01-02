@@ -354,11 +354,19 @@ standard review|بررسی معمولی
 deep review|بررسی عمیق
 How it works|چطور کار می‌کند
 How a move gets its rating|حرکت چطور نمره می‌گیرد
-Stockfish 19 lite looks at the position before your move and after it.|Stockfish 19 lite وضعیت پیش و پس از حرکتت را نگاه می‌کند.
+Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|Stockfish 19 lite وضعیت پیش و پس از حرکتت را نگاه می‌کند. اگر این دو نگاه یکی نباشند، یا نمره نزدیک یک مرز باشد، حرکت‌های برتر و حرکت تو را دوباره و طولانی‌تر جست‌وجو می‌کند.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|امتیازش به شانس برد از 0 تا 100 تبدیل می‌شود، با منحنی‌ای که Lichess منتشر کرده.
-The points your move gives away set the rating: 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|امتیازی که حرکتت از دست می‌دهد نمره را می‌سازد: تا 2 می‌شود Excellent، تا 5 می‌شود Good، تا 10 می‌شود Inaccuracy، تا 20 می‌شود Mistake، و بیشتر Blunder.
-Then the move itself is looked at. A sound sacrifice can be Brilliant. The only good move can be Great. A trap can be Tricky. With one real choice, it is Forced.|بعد خود حرکت دیده می‌شود. قربانی درست می‌تواند Brilliant باشد. تنها حرکت خوب می‌تواند Great باشد. دام می‌تواند Tricky باشد. وقتی فقط یک انتخاب واقعی هست، Forced است.
-Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there. A deeper review can change a rating too.|دقت هم با فرمولی که Lichess برای هر حرکت منتشر کرده حساب می‌شود. chess.com فقط بخشی از روشش را منتشر می‌کند، پس بعضی حرکت‌ها آنجا نمرهٔ دیگری می‌گیرند. بررسی عمیق‌تر هم می‌تواند نمره را عوض کند.
+The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|امتیازی که حرکتت از دست می‌دهد نمره را می‌سازد: کمتر از نیم امتیاز می‌شود Best، تا 2 می‌شود Excellent، تا 5 می‌شود Good، تا 10 می‌شود Inaccuracy، تا 20 می‌شود Mistake، و بیشتر Blunder.
+Then the move itself is looked at, and five ratings come from there:|بعد خود حرکت دیده می‌شود، و پنج نمره از همین‌جا می‌آید:
+Brilliant: a sound sacrifice of a piece, best or nearly best, while the game is still open.|Brilliant: قربانی درست یک مهره، بهترین یا نزدیک به بهترین، وقتی بازی هنوز باز است.
+Great: the only good move, and not an obvious one such as taking back.|Great: تنها حرکت خوب، و نه حرکتی بدیهی مثل پس‌گرفتن مهره.
+Forced: the only legal move, or a plain recapture or way out of check when nothing else holds.|Forced: تنها حرکت مجاز، یا پس‌گرفتن ساده یا بیرون آمدن از کیش وقتی چیز دیگری جواب نمی‌دهد.
+Tricky: not the best move, but it sets a trap, and the tempting reply is wrong.|Tricky: بهترین حرکت نیست، ولی دامی می‌گذارد و پاسخ وسوسه‌انگیز اشتباه است.
+Miss: the other side slipped and you had a winning position, but the move lets it go.|Miss: حریف لغزید و وضعیتت برنده بود، ولی این حرکت آن را از دست می‌دهد.
+A known opening move is Book, unless it gives away 20 points or more. Missing a mate in three or fewer, or walking into one, is never better than Inaccuracy.|حرکت شناخته‌شدهٔ شروع بازی Book است، مگر این‌که 20 امتیاز یا بیشتر از دست بدهد. از دست دادن مات در سه حرکت یا کمتر، یا افتادن در آن، هیچ‌وقت بهتر از Inaccuracy نیست.
+Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there.|دقت هم با فرمولی که Lichess برای هر حرکت منتشر کرده حساب می‌شود. chess.com فقط بخشی از روشش را منتشر می‌کند، پس بعضی حرکت‌ها آنجا نمرهٔ دیگری می‌گیرند.
+Checkmate and the only legal move are certain. Every other rating rests on how deep the engine looks, so a move close to a limit can change its rating in a deeper review.|مات و تنها حرکت مجاز قطعی‌اند. هر نمرهٔ دیگری به عمق نگاه موتور بستگی دارد، پس نمرهٔ حرکتی که نزدیک مرز است در بررسی عمیق‌تر می‌تواند عوض شود.
+These ratings were made by older rules. They are being worked out again.|این نمره‌ها با قاعده‌های قدیمی داده شده‌اند و دارند دوباره حساب می‌شوند.
 In a game against the engine your moves get a quick look. The review afterwards looks deeper, and its rating is the one that counts.|در بازی با موتور، حرکت‌هایت نگاهی سریع می‌گیرند. بررسی پس از بازی عمیق‌تر است و نمرهٔ آن ملاک است.
 What stays here and what does not|چه چیزی اینجا می‌ماند و چه چیزی نه
 Stays on this device:|روی این دستگاه می‌ماند:

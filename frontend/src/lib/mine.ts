@@ -13,9 +13,10 @@ function write(all: Digest[]) {
 export function noteGame(g: Game) { try { note(g); } catch { /* the sums miss one game */ } }
 function note(g: Game) {
   const all = read(), had = all.find((d) => d.id === g.id);
-  // Opening a reviewed game again changes nothing.
-  if (had && had.at === g.review?.made?.at) return;
-  const d = digest(g); if (d) write([d, ...all.filter((x) => x.id !== d.id)]);
+  const d = digest(g);
+  // Opening a reviewed game again changes nothing. A review brought up to date keeps its day and gets its new numbers.
+  if (had && JSON.stringify(had) === JSON.stringify(d)) return;
+  if (d) write([d, ...all.filter((x) => x.id !== d.id)]);
 }
 export function forgetGame(id: string) { const all = read(); if (all.some((d) => d.id === id)) write(all.filter((d) => d.id !== id)); }
 /** Every digest, with those of games that were reviewed before there were digests. */

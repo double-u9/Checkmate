@@ -19,9 +19,11 @@ RATINGS = (
     "brilliant", "great", "best", "excellent", "good", "book",
     "forced", "tricky", "inaccuracy", "mistake", "miss", "blunder",
 )
+SAME = 0.5  # less than half a point is no difference: the move is as good as the best one
 EXCELLENT, GOOD, INACCURACY, MISTAKE = 2, 5, 10, 20
 ONLY_MOVE = 10
 WINNING = 70
+SHORT_MATE = 3  # missing a mate this short, or allowing it, never counts as a good move
 DECIDED = 96
 SACRIFICE = 2
 
@@ -100,59 +102,99 @@ def move_accuracy(loss: float) -> float:
     return max(0.0, min(100.0, 103.1668 * math.exp(-0.04354 * loss) - 3.1669))
 
 
-def judge(ctx: Context) -> Judged:
+@dataclass
+class Weighed:
+    """What the best move and the played move are worth, measured so that the two can be compared."""
+    first: Line | None
+    listed: Line | None
+    played: float
+    other: float  # the best there was apart from this move
+    best: float
+    is_top: bool
+
+
+def weigh(ctx: Context) -> Weighed:
     move = ctx.move
     first = ctx.before[0] if ctx.before else None
-    best_win = first.win if first else 50.0
-    second_win = ctx.before[1].win if len(ctx.before) > 1 else best_win
-    is_top = bool(first and first.pv and first.pv[0] == move.uci)
-
-    after = _win_after(ctx)
-    loss = 0.0 if is_top else max(0.0, best_win - after)
     listed = next((l for l in ctx.before if l.pv and l.pv[0] == move.uci), None)
-    if listed and not is_top:
-        loss = min(loss, max(0.0, best_win - listed.win))
-    if after == 100:
-        loss = 0.0
-    if is_top and after < best_win - 1 and not ctx.drawn:
-        after = best_win
+    rest = next((l for l in ctx.before if l is not listed), None)
+    over = move.san.endswith("#") or not ctx.after or ctx.drawn
+    # A move that stands in the list was searched as deep as the best one, so their scores compare directly.
+    # The end of the game, or a mate that the next position finds, is certain and comes first.
+    played = _win_after(ctx) if not listed or over or ctx.after[0].mate is not None else listed.win
+    rival = rest.win if rest else played
+    return Weighed(first, listed, played, rival, max(played, rival), first is not None and listed is first and played >= rival)
+
+
+def _mate_rank(mate: int | None) -> int | None:
+    """Plies of a forced mate as the mover sees them: more is better."""
+    return None if mate is None else 1000 - mate if mate > 0 else -1000 - mate
+
+
+def _mate_after(ctx: Context, listed: Line | None) -> int | None:
+    """The mate the move leads to, from the mover's side: 2 is mate in two, -1 is mated by the next move."""
+    if ctx.move.san.endswith("#"):
+        return 1
+    if ctx.drawn or not ctx.after:
+        return None
+    mate = ctx.after[0].mate
+    if mate is not None:
+        return -mate if mate > 0 else 1 - mate
+    return listed.mate if listed else None
+
+
+def judge(ctx: Context) -> Judged:
+    move = ctx.move
+    w = weigh(ctx)
+    is_top, best_win, after, other_win = w.is_top, w.best, w.played, w.other
+    loss = best_win - after
+    mate, best_mate = _mate_after(ctx, w.listed), w.first.mate if w.first else None
+    mates = move.san.endswith("#")
+    # A longer way to mate, or a shorter way to lose, is not the best move although the win chance is the same.
+    slower = not is_top and not mates and best_mate is not None and (
+        (_mate_rank(mate) or 0) < _mate_rank(best_mate) if best_mate > 0
+        else mate is not None and _mate_rank(mate) < _mate_rank(best_mate))
+    missed = best_mate is not None and 0 < best_mate <= SHORT_MATE and not (mate is not None and mate > 0)
+    allowed = mate is not None and -SHORT_MATE <= mate < 0 and not (best_mate is not None and best_mate < 0)
 
     def done(rating, offer=None, wants_probe=None):
         return Judged(rating, best_win, after, loss, offer, wants_probe)
 
     # Mate is mate, however well known the trap is.
-    if ctx.is_book and loss < MISTAKE and not move.san.endswith("#"):
+    if ctx.is_book and loss < MISTAKE and not mates:
         return done("book")
     squares = parse_board(move.before)
     legal = chess.Board(move.before).legal_moves.count()
     if legal == 1:
         return done("forced")
 
-    best = is_top or loss < 0.05
-    alternative = second_win if is_top else best_win
     previous = ctx.previous
     recapture = bool(move.captured and previous and previous.captured and previous.to == move.to)
 
-    if loss <= EXCELLENT and after >= 45 and alternative < DECIDED:
+    if loss <= EXCELLENT and after >= 45 and other_win < DECIDED:
         offer = find_sacrifice(move, previous)
         if offer:
             return done("brilliant", offer)
 
-    if best:
-        gap = best_win - second_win if is_top else 0.0
+    if is_top or (loss < SAME and not slower and not allowed):
+        gap = max(0.0, after - other_win)
         if gap >= MISTAKE and (recapture or (in_check(squares, move.side) and legal <= 3)):
             return done("forced")
-        free = bool(move.captured) and move.captured != "p" and exchange(squares, idx(move.to), move.side) >= 3
+        free = bool(move.captured) and move.captured != "p" and exchange(squares, idx(move.to), move.side) >= 2
         saved = not move.captured and "+" not in move.san and exchange(squares, idx(move.start), other(move.side)) >= 2
-        turns = (second_win < 45 <= best_win) or (second_win < WINNING <= best_win)
-        if (gap >= ONLY_MOVE and (turns or gap >= MISTAKE) and second_win < 85 and best_win >= 30
-                and not move.san.endswith("#") and not recapture and not free and not saved):
+        turns = (other_win < 45 <= after) or (other_win < WINNING <= after)
+        if (gap >= ONLY_MOVE and (turns or gap >= MISTAKE) and other_win < 85 and after >= 30
+                and not mates and not recapture and not free and not saved):
             return done("great")
         return done("best")
 
     if (previous and ctx.previous_loss >= INACCURACY and best_win >= WINNING
             and loss >= INACCURACY and 30 <= after < WINNING):
         return done("miss")
+
+    # Win chances hardly move when the game is all but decided, yet a short mate missed or walked into is a slip.
+    if loss <= INACCURACY and (missed or allowed):
+        return done("inaccuracy")
 
     if EXCELLENT < loss <= INACCURACY and after >= 30 and not recapture:
         confirmed, reply = _find_trap(ctx, after)
@@ -231,14 +273,16 @@ def _threatens_mate(fen: str, side: str) -> bool:
 
 
 def _bait(move: Played) -> Offer | None:
-    b, best = parse_board(move.after), None
+    """Something left for the taking, when this move is what put it there: taking back after a trade is no bait."""
+    b, was, them, best = parse_board(move.after), parse_board(move.before), other(move.side), None
     board = chess.Board(move.after)
     for m in board.legal_moves:
         victim = _victim(board, m)
         if not victim:
             continue
         to = chess.square_name(m.to_square)
-        gain = exchange(b, idx(to), other(move.side))
+        before = (VALUE[move.captured] if move.captured else 0) if to == move.to else exchange(was, idx(to), them)
+        gain = exchange(b, idx(to), them) - before
         if gain >= 1 and (best is None or gain > best.cost):
             best = Offer(to, victim, m.uci(), gain)
     return best

@@ -161,9 +161,12 @@ export function storeGames(games: Game[], id = games[0]?.id): Saved {
   }
   return 'none';
 }
-export function saveGame(game: Game): Saved {
+/** A game goes to the top of the list, unless it only got a newer review and keeps its place. */
+export function saveGame(game: Game, stay = false): Saved {
   opened.set(game.id, game);
   if (game.review) noteGame(game);
+  const all = loadGames();
+  if (stay && all.some((g) => g.id === game.id)) return storeGames(all.map((g) => (g.id === game.id ? game : g)), game.id);
   return storeGames([game, ...loadGames().filter((g) => g.id !== game.id)]);
 }
 export function findGame(id: string) { return opened.get(id) ?? loadGames().find((g) => g.id === id); }

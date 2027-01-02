@@ -354,11 +354,19 @@ standard review|standart inceleme
 deep review|derin inceleme
 How it works|Nasıl çalışır
 How a move gets its rating|Bir hamle notunu nasıl alır
-Stockfish 19 lite looks at the position before your move and after it.|Stockfish 19 lite, hamlenden önceki ve sonraki konuma bakar.
+Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|Stockfish 19 lite, hamlenden önceki ve sonraki konuma bakar. İki bakış uyuşmazsa ya da not bir sınıra yakınsa, öndeki hamleleri ve seninkini daha uzun süre yeniden arar.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|Verdiği puan, Lichess'in yayımladığı eğriyle 0 ile 100 arasında bir kazanma şansına dönüşür.
-The points your move gives away set the rating: 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|Notu, hamlenin kaybettirdiği puanlar belirler: 2 ve altı Excellent, 5 Good, 10 Inaccuracy, 20 Mistake, fazlası Blunder.
-Then the move itself is looked at. A sound sacrifice can be Brilliant. The only good move can be Great. A trap can be Tricky. With one real choice, it is Forced.|Sonra hamlenin kendisine bakılır. Sağlam bir feda Brilliant olabilir. Tek iyi hamle Great olabilir. Bir tuzak Tricky olabilir. Tek gerçek seçenek varsa Forced olur.
-Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there. A deeper review can change a rating too.|Doğruluk da Lichess'in yayımladığı formülü izler. chess.com yönteminin yalnızca bir kısmını yayımlar, bu yüzden bazı hamleler orada farklı not alır. Daha derin bir inceleme de notu değiştirebilir.
+The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|Notu, hamlenin kaybettirdiği puanlar belirler: yarım puandan azı Best, 2 ve altı Excellent, 5 Good, 10 Inaccuracy, 20 Mistake, fazlası Blunder.
+Then the move itself is looked at, and five ratings come from there:|Sonra hamlenin kendisine bakılır ve beş not buradan çıkar:
+Brilliant: a sound sacrifice of a piece, best or nearly best, while the game is still open.|Brilliant: Oyun henüz belli olmamışken yapılan, en iyi ya da en iyiye yakın, sağlam bir taş fedası.
+Great: the only good move, and not an obvious one such as taking back.|Great: Tek iyi hamle; geri almak gibi apaçık bir hamle değil.
+Forced: the only legal move, or a plain recapture or way out of check when nothing else holds.|Forced: Tek kurallı hamle ya da başka hiçbir şey tutmazken apaçık bir geri alış veya şahtan çıkış.
+Tricky: not the best move, but it sets a trap, and the tempting reply is wrong.|Tricky: En iyi hamle değil ama tuzak kuruyor ve çekici cevap yanlış.
+Miss: the other side slipped and you had a winning position, but the move lets it go.|Miss: Rakip hata yaptı ve konumun kazançlıydı ama hamle bunu kaçırıyor.
+A known opening move is Book, unless it gives away 20 points or more. Missing a mate in three or fewer, or walking into one, is never better than Inaccuracy.|Bilinen bir açılış hamlesi, 20 puan ya da fazlasını kaybettirmedikçe Book olur. Üç ya da daha az hamlelik bir matı kaçırmak veya böyle bir mata yürümek hiçbir zaman Inaccuracy'den iyi olmaz.
+Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there.|Doğruluk da Lichess'in yayımladığı formülü izler. chess.com yönteminin yalnızca bir kısmını yayımlar, bu yüzden bazı hamleler orada farklı not alır.
+Checkmate and the only legal move are certain. Every other rating rests on how deep the engine looks, so a move close to a limit can change its rating in a deeper review.|Şah mat ve tek kurallı hamle kesindir. Diğer her not motorun ne kadar derine baktığına dayanır; bu yüzden sınıra yakın bir hamlenin notu daha derin bir incelemede değişebilir.
+These ratings were made by older rules. They are being worked out again.|Bu notlar eski kurallarla verildi. Şimdi yeniden hesaplanıyor.
 In a game against the engine your moves get a quick look. The review afterwards looks deeper, and its rating is the one that counts.|Motora karşı oyunda hamlelerine hızlıca bakılır. Sonraki inceleme daha derine iner ve geçerli olan onun notudur.
 What stays here and what does not|Ne burada kalır, ne kalmaz
 Stays on this device:|Bu cihazda kalır:
