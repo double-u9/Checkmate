@@ -350,11 +350,20 @@ standard review|پێداچوونەوەی ئاسایی
 deep review|پێداچوونەوەی قووڵ
 How it works|چۆن کار دەکات
 How a move gets its rating|جووڵەیەک چۆن نمرە وەردەگرێت
-Stockfish 19 lite looks at the position before your move and after it.|Stockfish 19 lite سەیری دۆخی پێش و پاش جووڵەکەت دەکات.
+Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|Stockfish 19 lite سەیری دۆخی پێش و پاش جووڵەکەت دەکات. ئەگەر ئەم دوو سەیرکردنە وەک یەک نەبن، یان نمرەکە نزیکی سنوورێک بێت، دووبارە و بۆ ماوەیەکی درێژتر لە جووڵە باشەکان و جووڵەکەی تۆ دەگەڕێت.
+The engine is a small one and reads a clear lead about a sixth too low, so such a score is raised a little first.|ئەم بزوێنەرە بچووکە و پێشکەوتنی ڕوون نزیکەی شەشیەک کەمتر لە ڕاستی دەخوێنێتەوە، بۆیە سەرەتا ئەو خاڵە کەمێک بەرز دەکرێتەوە.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|خاڵەکەی دەبێتە هەلی بردنەوە لە 0 تا 100، بەو چەماوەیەی Lichess بڵاوی دەکاتەوە.
-The points your move gives away set the rating: 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|ئەو خاڵانەی جووڵەکەت دەیاندۆڕێنێت نمرەکە دادەنێن: تا 2 دەبێتە Excellent، تا 5 دەبێتە Good، تا 10 دەبێتە Inaccuracy، تا 20 دەبێتە Mistake، و زیاتر دەبێتە Blunder.
-Then the move itself is looked at. A sound sacrifice can be Brilliant. The only good move can be Great. A trap can be Tricky. With one real choice, it is Forced.|پاشان سەیری خودی جووڵەکە دەکرێت. قوربانییەکی دروست دەکرێت Brilliant بێت. تاکە جووڵەی باش دەکرێت Great بێت. تەڵە دەکرێت Tricky بێت. کاتێک تەنها یەک هەڵبژاردنی ڕاستەقینە هەبێت، Forced ـە.
-Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there. A deeper review can change a rating too.|وردیش بەو هاوکێشەیە دەژمێردرێت کە Lichess بۆ هەر جووڵەیەک بڵاوی دەکاتەوە. chess.com تەنها بەشێک لە شێوازەکەی بڵاو دەکاتەوە، بۆیە هەندێک جووڵە لەوێ نمرەی جیاوازیان دەبێت. پێداچوونەوەی قووڵتریش دەکرێت نمرە بگۆڕێت.
+The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|ئەو خاڵانەی جووڵەکەت دەیاندۆڕێنێت نمرەکە دادەنێن: کەمتر لە نیو خاڵ دەبێتە Best، تا 2 دەبێتە Excellent، تا 5 دەبێتە Good، تا 10 دەبێتە Inaccuracy، تا 20 دەبێتە Mistake، و زیاتر دەبێتە Blunder.
+Then the move itself is looked at, and five ratings come from there:|پاشان سەیری خودی جووڵەکە دەکرێت، و پێنج نمرە لێرەوە دێن:
+Brilliant: a sound sacrifice of a piece, best or nearly best, while the game is still open.|Brilliant: قوربانییەکی دروست بە داشێک، باشترین یان نزیک لە باشترین، کاتێک یارییەکە هێشتا یەکلا نەبووەتەوە.
+Great: the only good move, and not an obvious one such as taking back.|Great: تاکە جووڵەی باش، نەک جووڵەیەکی ئاشکرا وەک گرتنەوەی داش.
+Forced: the only legal move, or a plain recapture or way out of check when nothing else holds.|Forced: تاکە جووڵەی یاسایی، یان گرتنەوەیەکی ڕوون یان دەرچوون لە کش کاتێک هیچی تر سوودی نییە.
+Tricky: not the best move, but it sets a trap, and the tempting reply is wrong.|Tricky: باشترین جووڵە نییە، بەڵام تەڵەیەک دادەنێت و وەڵامە سەرنجڕاکێشەکە هەڵەیە.
+Miss: the other side slipped and you had a winning position, but the move lets it go.|Miss: بەرامبەرەکەت هەڵەی کرد و دۆخەکەت بەرەو بردنەوە بوو، بەڵام جووڵەکە لەدەستی دەدات.
+A known opening move is Book, unless it gives away 20 points or more. Missing a mate in three or fewer, or walking into one, is never better than Inaccuracy.|جووڵەی ناسراوی دەستپێک Book ـە، مەگەر 20 خاڵ یان زیاتر بدۆڕێنێت. لەدەستدانی ماتێک لە سێ جووڵە یان کەمتر، یان تێکەوتنی، هەرگیز لە Inaccuracy باشتر نابێت.
+Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there.|وردیش بەو هاوکێشەیە دەژمێردرێت کە Lichess بۆ هەر جووڵەیەک بڵاوی دەکاتەوە. chess.com تەنها بەشێک لە شێوازەکەی بڵاو دەکاتەوە، بۆیە هەندێک جووڵە لەوێ نمرەی جیاوازیان دەبێت.
+Checkmate and the only legal move are certain. Every other rating rests on how deep the engine looks, so a move close to a limit can change its rating in a deeper review.|کش مات و تاکە جووڵەی یاسایی دڵنیان. هەموو نمرەیەکی تر پشت بە قووڵیی سەیرکردنی بزوێنەرەکە دەبەستێت، بۆیە نمرەی جووڵەیەک کە نزیکی سنوورە لە پێداچوونەوەیەکی قووڵتردا دەکرێت بگۆڕێت.
+These ratings were made by older rules. They are being worked out again.|ئەم نمرانە بە یاسا کۆنەکان دراون و ئێستا دووبارە دەژمێردرێنەوە.
 In a game against the engine your moves get a quick look. The review afterwards looks deeper, and its rating is the one that counts.|لە یاری لەگەڵ بزوێنەردا جووڵەکانت سەیرێکی خێرایان بۆ دەکرێت. پێداچوونەوەی دوای یاری قووڵترە، و نمرەی ئەوە حیسابە.
 What stays here and what does not|چی لێرە دەمێنێتەوە و چی نا
 Stays on this device:|لەسەر ئەم ئامێرە دەمێننەوە:

@@ -259,11 +259,20 @@ standard review|مراجعة عادية
 deep review|مراجعة عميقة
 How it works|كيف يعمل
 How a move gets its rating|كيف تأخذ النقلة تصنيفها
-Stockfish 19 lite looks at the position before your move and after it.|ينظر Stockfish 19 lite إلى الوضعية قبل نقلتك وبعدها.
+Stockfish 19 lite looks at the position before your move and after it. Where the two looks do not agree, or a rating is close to a limit, it searches the leading moves and yours again, for longer.|ينظر Stockfish 19 lite إلى الوضعية قبل نقلتك وبعدها. وإذا اختلفت النظرتان، أو كان التصنيف قريباً من الحد، يعيد البحث في أفضل النقلات ونقلتك لوقت أطول.
+The engine is a small one and reads a clear lead about a sixth too low, so such a score is raised a little first.|المحرك صغير ويقرأ التقدم الواضح أقل من حقيقته بنحو السدس، لذلك تُرفع هذه النتيجة قليلاً أولاً.
 Its score becomes a chance of winning, from 0 to 100, with the curve that Lichess publishes.|تتحول نتيجته إلى نسبة فوز من 0 إلى 100، بالمنحنى الذي ينشره Lichess.
-The points your move gives away set the rating: 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|ما تخسره نقلتك من النقاط يحدد التصنيف: حتى 2 تكون Excellent، وحتى 5 تكون Good، وحتى 10 تكون Inaccuracy، وحتى 20 تكون Mistake، وأكثر من ذلك Blunder.
-Then the move itself is looked at. A sound sacrifice can be Brilliant. The only good move can be Great. A trap can be Tricky. With one real choice, it is Forced.|ثم ننظر إلى النقلة نفسها. التضحية السليمة قد تكون Brilliant، والنقلة الجيدة الوحيدة قد تكون Great، والفخ قد يكون Tricky. وإن لم يكن لديك إلا خيار حقيقي واحد فهي Forced.
-Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there. A deeper review can change a rating too.|الدقة أيضاً تتبع المعادلة التي ينشرها Lichess للنقلة. موقع chess.com ينشر جزءاً من طريقته فقط، لذلك قد يختلف تصنيف بعض النقلات هناك. والمراجعة الأعمق قد تغير التصنيف كذلك.
+The points your move gives away set the rating: less than half a point is Best, 2 or fewer is Excellent, 5 is Good, 10 is Inaccuracy, 20 is Mistake, more is Blunder.|ما تخسره نقلتك من النقاط يحدد التصنيف: أقل من نصف نقطة تكون Best، وحتى 2 تكون Excellent، وحتى 5 تكون Good، وحتى 10 تكون Inaccuracy، وحتى 20 تكون Mistake، وأكثر من ذلك Blunder.
+Then the move itself is looked at, and five ratings come from there:|ثم ننظر إلى النقلة نفسها، ومن هنا تأتي خمسة تصنيفات:
+Brilliant: a sound sacrifice of a piece, best or nearly best, while the game is still open.|Brilliant: تضحية سليمة بقطعة، هي الأفضل أو تكاد، واللعبة لم تُحسم بعد.
+Great: the only good move, and not an obvious one such as taking back.|Great: النقلة الجيدة الوحيدة، وليست واضحة مثل استرداد قطعة.
+Forced: the only legal move, or a plain recapture or way out of check when nothing else holds.|Forced: النقلة القانونية الوحيدة، أو استرداد واضح أو خروج من الكش حين لا ينفع غيره.
+Tricky: not the best move, but it sets a trap, and the tempting reply is wrong.|Tricky: ليست أفضل نقلة، لكنها تنصب فخاً، والرد المغري خطأ.
+Miss: the other side slipped and you had a winning position, but the move lets it go.|Miss: أخطأ الخصم وكان وضعك فائزاً، لكن النقلة ضيّعت ذلك.
+A known opening move is Book, unless it gives away 20 points or more. Missing a mate in three or fewer, or walking into one, is never better than Inaccuracy.|نقلة الافتتاح المعروفة هي Book، إلا إذا خسرت 20 نقطة أو أكثر. ومن يفوّت كش مات في ثلاث نقلات أو أقل، أو يقع فيه، لا يأخذ أفضل من Inaccuracy.
+Accuracy also follows the formula Lichess publishes for a move. chess.com publishes only part of its method, so some moves will be rated differently there.|الدقة أيضاً تتبع المعادلة التي ينشرها Lichess للنقلة. موقع chess.com ينشر جزءاً من طريقته فقط، لذلك قد يختلف تصنيف بعض النقلات هناك.
+Checkmate and the only legal move are certain. Every other rating rests on how deep the engine looks, so a move close to a limit can change its rating in a deeper review.|كش مات والنقلة القانونية الوحيدة أمران مؤكدان. وكل تصنيف آخر يعتمد على عمق بحث المحرك، لذلك قد يتغير تصنيف نقلة قريبة من الحد في مراجعة أعمق.
+These ratings were made by older rules. They are being worked out again.|هذه التصنيفات من قواعد أقدم، ويُعاد حسابها الآن.
 In a game against the engine your moves get a quick look. The review afterwards looks deeper, and its rating is the one that counts.|في اللعب ضد المحرك نفحص نقلاتك فحصاً سريعاً. المراجعة بعد اللعبة أعمق، وتصنيفها هو المعتمد.
 What stays here and what does not|ما يبقى على جهازك وما يخرج منه
 Stays on this device:|يبقى على جهازك:
