@@ -1,7 +1,7 @@
 'use client';
 import { Chess } from 'chess.js';
 import { ArrowRight, Check, RotateCcw, Swords } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CLASSICS } from '@/core/classics';
 import { masterPgn, MASTERS } from '@/core/masters';
 import { bossOf, brilliants, convertTask, ENDINGS, FAMOUS, famousTask, fromMine, guessPoints, hardness, holdTask, knightMoves, knightTask, masterPoints, nextAsked, nextRating, nextSquare, onlies, TEST, FIRST, weekOf, type DrillData, type KnightTask, type Task } from '@/core/drills';
@@ -19,6 +19,7 @@ import { RATING_LABEL } from '@/ui/art';
 import { Badge, Piece } from '@/ui/Badge';
 import { Board } from '@/ui/Board';
 import { EvalBar } from '@/ui/Eval';
+import { Clock, Patch, Scene } from '@/ui/Art';
 import { Row } from '@/ui/Rows';
 import { Solver } from '@/ui/Solver';
 import { MiniBoard } from './MiniBoard';
@@ -33,6 +34,12 @@ const newId = () => Date.now().toString(36);
 const NAMES = PUZZLES.slice(2).flatMap((g) => g.items.map((i) => i.to!.slice(6)));
 export const isDrill = (what: string) => NAMES.includes(what.split('/')[0]);
 
+/** What each kind is about, drawn beside its name. */
+const SIGN: Record<string, ReactNode> = {
+  'Against the clock': <Clock text="" />, 'Find the checkmate': <Scene id="mate" />, 'Judge like a master': <Badge rating="brilliant" size={56} />,
+  'Play it to the end': <Scene id="ladder" />, 'The board in your head': <Patch rows={['....', '.N..', '....', '....']} on="03 23 30 32" />,
+};
+
 export function DrillShelf({ all }: { all: Puzzle[] }) {
   const p = useProgress();
   /** A mate in three only exists when one of your own games had it. */
@@ -43,7 +50,7 @@ export function DrillShelf({ all }: { all: Puzzle[] }) {
     if (mate) { const set = all.filter((x) => mateIn(x) === Number(mate)); return `${set.filter((x) => p.memory[x.id]?.step).length} of ${set.length} solved`; }
     return id === 'test' && last ? `Last time: about ${last}` : p.best[id] ? `Your best: ${p.best[id]}` : n ? `${n} done` : undefined;
   };
-  return <>{PUZZLES.map((g) => <section key={g.name} className="list-of"><h2>{g.name}</h2><ul>{g.items.filter(has).map((i) => <Row key={i.to} name={i.name} what={i.what} tag={tag(i.to!.slice(6))} href={`#/${i.to}`} />)}</ul></section>)}</>;
+  return <>{PUZZLES.map((g) => <section key={g.name} className="list-of"><h2>{g.name}<i aria-hidden>{SIGN[g.name]}</i></h2><ul>{g.items.filter(has).map((i) => <Row key={i.to} icon={i.icon} name={i.name} what={i.what} tag={tag(i.to!.slice(6))} href={`#/${i.to}`} />)}</ul></section>)}</>;
 }
 
 export function DrillView({ what }: { what: string }) {

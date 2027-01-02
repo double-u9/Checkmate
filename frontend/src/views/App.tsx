@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, ChevronsDown, Download, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Castle, ChevronsDown, Download, GraduationCap, Home as HomeIcon, LayoutGrid, Menu, Puzzle, ScanSearch, SlidersHorizontal, Swords, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BASE_PATH } from '@/lib/engine';
 import { findGame, gameFromCode, ImportError, type Game } from '@/lib/games';
@@ -9,7 +9,7 @@ import { useJob } from '@/lib/useReview';
 import { updateSettings, useSettings } from '@/lib/settings';
 import { PieceDefs } from '@/ui/Badge';
 import { SettingsSheet } from '@/ui/Settings';
-import { Dock, type Section } from '@/ui/Dock';
+import { Dock } from '@/ui/Dock';
 import { Ways } from '@/ui/Ways';
 import type { Part } from '@/core/features';
 import { BoardView } from './BoardView';
@@ -35,22 +35,22 @@ import { FollowView } from './Follow';
 import { WoodView } from './Wood';
 import { NotesView } from './Notes';
 
-const TABS: { to: string; label: string; piece: Section['piece']; on: string[] }[] = [
-  { to: '', label: 'Home', piece: 'r', on: [''] },
-  { to: 'play', label: 'Play', piece: 'k', on: ['play', 'online', 'watch', 'tower'] },
-  { to: 'train', label: 'Puzzles', piece: 'n', on: ['train'] },
-  { to: 'learn', label: 'Learn', piece: 'p', on: ['learn', 'openings', 'terms'] },
-  { to: 'review', label: 'Review', piece: 'q', on: ['review', 'g', 'scan', 'follow', 'wood', 'notes', 'board', 'scout'] },
-  { to: 'more', label: 'More', piece: 'b', on: ['more', 'me', 'year', 'pieces', 'about'] },
+const TABS = [
+  { to: '', label: 'Home', icon: HomeIcon, on: [''] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'online', 'watch', 'tower'] },
+  { to: 'train', label: 'Puzzles', icon: Puzzle, on: ['train'] },
+  { to: 'learn', label: 'Learn', icon: GraduationCap, on: ['learn', 'openings', 'terms'] },
+  { to: 'review', label: 'Review', icon: ScanSearch, on: ['review', 'g', 'scan', 'follow', 'wood', 'notes', 'board', 'scout'] },
+  { to: 'more', label: 'More', icon: Menu, on: ['more', 'me', 'year', 'pieces', 'about'] },
 ];
 
 /** What children get: lessons first, and nobody they do not know. */
-const KIDS: typeof TABS = [
-  { to: 'learn', label: 'Learn', piece: 'p', on: ['', 'learn', 'pieces', 'terms'] },
-  { to: 'play', label: 'Play', piece: 'k', on: ['play', 'openings'] },
-  { to: 'tower', label: 'Tower', piece: 'r', on: ['tower'] },
-  { to: 'train', label: 'Puzzles', piece: 'n', on: ['train'] },
-  { to: 'board', label: 'Board', piece: 'q', on: ['board', 'scan', 'follow', 'wood', 'notes', 'review', 'g', 'me', 'year'] },
+const KIDS = [
+  { to: 'learn', label: 'Learn', icon: GraduationCap, on: ['', 'learn', 'pieces', 'terms'] },
+  { to: 'play', label: 'Play', icon: Swords, on: ['play', 'openings'] },
+  { to: 'tower', label: 'Tower', icon: Castle, on: ['tower'] },
+  { to: 'train', label: 'Puzzles', icon: Puzzle, on: ['train'] },
+  { to: 'board', label: 'Board', icon: LayoutGrid, on: ['board', 'scan', 'follow', 'wood', 'notes', 'review', 'g', 'me', 'year'] },
 ];
 const CLOSED = ['online', 'watch', 'scout'];
 
@@ -139,7 +139,7 @@ export function App() {
       <header className="top" data-up={up ? '' : undefined}>
         <a href="#/" className="logo" aria-label="Checkmate, home"><svg viewBox="0 0 40 40" aria-hidden><path d="M0 0h40v40H0z" fill="var(--paper)" /><path d="M40 0v40L6 0z" fill="var(--red)" /><path d="M11 32l6-13-6-7h10l9 9-7 2 4 9z" fill="var(--ink)" /></svg><span>Checkmate</span></a>
         {up && <a className="up" href={`#/${up.to}`}><ArrowLeft size={18} aria-hidden />{up.label}</a>}
-        <Dock key={kids ? 'kids' : 'all'} sections={tabs.map((t) => ({ label: t.label, piece: t.piece, current: t.on.includes(view), href: `#/${t.on.includes(view) || kids ? t.to : backTo(t.to, trail.at[t.to])}` }))} />
+        <Dock key={kids ? 'kids' : 'all'} sections={tabs.map((t) => ({ label: t.label, icon: t.icon, current: t.on.includes(view), href: `#/${t.on.includes(view) || kids ? t.to : backTo(t.to, trail.at[t.to])}` }))} />
         <div className="prefs">
           {install && <button className="install" onClick={install}><Download size={16} />Install</button>}
           <button className="icon" onClick={() => updateSettings({ sound: !sound })} aria-pressed={sound} aria-label="Sound" title="Sound">{sound ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>

@@ -1,4 +1,5 @@
 'use client';
+import { Moves, Scene } from '@/ui/Art';
 import { Row } from '@/ui/Rows';
 import { Ways } from '@/ui/Ways';
 import { dueLines } from './Openings';
@@ -33,19 +34,19 @@ function Path() {
       <p className="lead">{n === LESSONS.length ? 'You know the whole game. Come back for the stars that are missing.' : 'Six pieces teach you the game. You learn every rule by moving, not by reading.'}</p>
       {next && <a className="btn red big" href={`#/learn/${next.id}`}>{n ? 'Go on' : 'Start'}<ArrowRight size={20} aria-hidden /></a>}
       {!kids && <section className="list-of"><ul>
-        <Row name="Openings" what={due ? `Lines to repeat: ${due}` : 'Find the ones that suit you, and learn them by playing'} href="#/openings" />
-        <Row name="The words of chess" what="Fork, pin, zugzwang: each one played out on a board" href="#/terms" />
-        <Row name="Endings" what="Eleven that everyone needs" href="#/train/endings" />
+        <Row icon="openings" name="Openings" what={due ? `Lines to repeat: ${due}` : 'Find the ones that suit you, and learn them by playing'} href="#/openings" />
+        <Row icon="words" name="The words of chess" what="Fork, pin, zugzwang: each one played out on a board" href="#/terms" />
+        <Row icon="flag" name="Endings" what="Eleven that everyone needs" href="#/train/endings" />
       </ul></section>}
       {COURSE.map((c) => (
-        <section key={c.name}><h2>{c.name}</h2>
+        <section key={c.name} className={c === COURSE[0] ? 'six' : 'rest'}><h2>{c.name}</h2>
           <ul>{c.lessons.map((l) => (
             <li key={l.id}><a href={`#/learn/${l.id}`} data-next={l === next || undefined} data-done={!!done[l.id] || undefined}>
-              <i aria-hidden><Piece code={l.who.toUpperCase()} /></i><span><b>{l.name}</b><small>{l.about}</small></span>{done[l.id] ? <Stars n={done[l.id]} /> : null}
+              {c === COURSE[0] ? <Moves of={l.who} /> : <Scene id={l.id} />}<span><b>{l.name}</b><small>{l.about}</small><Stars n={done[l.id] ?? 0} size={17} /></span>
             </a></li>))}</ul>
         </section>
       ))}
-      <a className="door" href="#/tower/dov"><Swords size={22} aria-hidden /><span><b>Your first real game</b><small>Dov at the door of the tower is half asleep. Beat him.</small></span><ArrowRight size={18} aria-hidden /></a>
+      <a className="door" href="#/tower/dov"><i aria-hidden><Piece code="p" /></i><span><b>Your first real game</b><small>Dov at the door of the tower is half asleep. Beat him.</small></span><ArrowRight size={18} aria-hidden /></a>
     </div>
   );
 }

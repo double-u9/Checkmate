@@ -29,13 +29,13 @@ function Reel() {
 }
 
 /** What people come to do, each with its own door. */
-const DOORS: [to: string, piece: string, name: string, what: string][] = [
-  ['play', 'K', 'Play the computer', 'Six levels, from easy to very hard'],
-  ['train', 'N', 'Solve puzzles', 'A new one every day, and hundreds more'],
-  ['online', 'R', 'Play with people', 'A friend by link, or anyone online'],
-  ['learn', 'P', 'Learn chess', 'From the first move, step by step'],
-  ['review', 'Q', 'Review a game', 'See every mistake, and why'],
-  ['scan', 'B', 'Photo to board', 'A picture becomes a position'],
+const DOORS: [to: string, piece: string, name: string, what: string, glass: 'white' | 'red' | 'dark'][] = [
+  ['play', 'K', 'Play the computer', 'Six levels, from easy to very hard', 'white'],
+  ['train', 'N', 'Solve puzzles', 'A new one every day, and hundreds more', 'red'],
+  ['online', 'R', 'Play with people', 'A friend by link, or anyone online', 'dark'],
+  ['learn', 'P', 'Learn chess', 'From the first move, step by step', 'white'],
+  ['review', 'Q', 'Review a game', 'See every mistake, and why', 'red'],
+  ['scan', 'B', 'Photo to board', 'A picture becomes a position', 'dark'],
 ];
 const TONGUES: [Settings['lang'], string][] = [['en', 'English'], ['ar', 'العربية'], ['tr', 'Türkçe'], ['fa', 'فارسی'], ['ckb', 'کوردی']];
 
@@ -50,7 +50,7 @@ export function Home() {
           <p>Play, solve and learn, then see where your game turned. What do you want to do?</p>
         </div>
         <div className="opening-board">
-          <ul className="doors">{DOORS.map(([to, piece, name, what]) => <li key={to}><a href={`#/${to}`}><i aria-hidden><Piece code={piece} /><Piece code={piece.toLowerCase()} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
+          <ul className="doors">{DOORS.map(([to, piece, name, what, glass]) => <li key={to} data-c={glass}><a href={`#/${to}`}><i aria-hidden><Piece code={glass === 'red' ? piece.toLowerCase() : piece} /></i><b>{name}</b><small>{what}</small></a></li>)}</ul>
           <div className="hero-board"><Reel /></div>
         </div>
         <div className="hero-foot">

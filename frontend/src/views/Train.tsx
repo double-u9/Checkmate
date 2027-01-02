@@ -1,6 +1,6 @@
 'use client';
 import { Chess } from 'chess.js';
-import { ArrowRight, CalendarDays, Castle, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, Timer, UserRound } from 'lucide-react';
+import { ArrowRight, Flame, HeartCrack, RotateCcw, Share2, Swords, Target, } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { answers, fromFriend, dailyIndex, dayOf, fromGames, learned, mateIn, players, queue, raceOrder, remember, streak, type Puzzle } from '@/core/puzzles';
 import { tr } from '@/i18n';
@@ -11,7 +11,14 @@ import { go } from '@/lib/route';
 import { cueFor, play } from '@/lib/sound';
 import { oneMore, progress, useBank, useProgress, type Progress, solvedDays } from '@/lib/train';
 import { DrillShelf, DrillView, isDrill } from './Drills';
+import { Badge } from '@/ui/Badge';
+import { Clock, Floors, Patch, Ring } from '@/ui/Art';
 import { Board } from '@/ui/Board';
+import { level, mineOf, points, rankOf } from '@/core/me';
+import { TOWER } from '@/core/story';
+import { deedsOf } from '@/lib/level';
+import { allDigests } from '@/lib/mine';
+import { MiniBoard } from './MiniBoard';
 import { Remind } from '@/ui/Remind';
 import { Solver, type Result } from '@/ui/Solver';
 
@@ -34,18 +41,19 @@ function useMine() {
 export function Today() {
   const p = useProgress(), today = useToday(), { all } = useBank(), { now } = useMine();
   const daily = all?.length ? all[dailyIndex(today, all.length)] : null, did = p.daily[today], run = streak(solvedDays(p), today), climbed = Object.keys(p.tower).length;
+  const [digests] = useState(() => allDigests(loadGames())), at = level(points(deedsOf(p, mineOf(digests, ['You', ...p.me]), solvedDays(p))));
   return (
     <section className="shelf today">
       <h2>Train today</h2>
       <div className="today-grid">
         <a className="today-daily" href="#/train/daily">
           {daily && <Board fen={daily.fen} flipped={daily.side === 'b'} label="Puzzle of the day" />}
-          <span><CalendarDays size={22} aria-hidden /><b>Puzzle of the day</b><small>{did ? (did.shown ? 'Seen. A new one comes at midnight.' : 'Solved. A new one comes at midnight.') : 'One position, the same for everyone.'}</small>{run > 0 && <em><Flame size={16} aria-hidden />{run === 1 ? '1 day in a row' : `${run} days in a row`}</em>}</span>
+          <span><b>Puzzle of the day</b><small>{did ? (did.shown ? 'Seen. A new one comes at midnight.' : 'Solved. A new one comes at midnight.') : 'One position, the same for everyone.'}</small>{run > 0 && <em><Flame size={16} aria-hidden />{run === 1 ? '1 day in a row' : `${run} days in a row`}</em>}</span>
         </a>
-        <a href="#/train/mine"><Target size={22} aria-hidden /><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : 'Made from the games you review'}</small></a>
-        <a href="#/train"><Timer size={22} aria-hidden /><b>All puzzles</b><small>Mates, a race against time, and survival</small></a>
-        <a href="#/me"><UserRound size={22} aria-hidden /><b>My chess</b><small>Your weak spots, your plan for today and your badges</small></a>
-        <a href="#/tower"><Castle size={22} aria-hidden /><b>The Red Tower</b><small>{climbed ? `${climbed} of 10 floors climbed` : 'A story of ten opponents, each with their own rules'}</small></a>
+        <a className="today-mine" href="#/train/mine"><i aria-hidden>{now[0] ? <MiniBoard fen={now[0].fen} flipped={now[0].side === 'b'} /> : <Patch rows={['.r..', '....', '.Q..', '..P.']} on="11" hit="21" />}<Badge rating="mistake" size={38} /></i><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : 'Made from the games you review'}</small></a>
+        <a className="today-all" href="#/train"><i aria-hidden><Clock text="3:00" /></i><b>All puzzles</b><small>Mates, a race against time, and survival</small></a>
+        <a className="today-me" href="#/me"><i aria-hidden><Ring part={at.part} piece={rankOf(at.n)[1]} n={at.n} /></i><b>My chess</b><small>Your weak spots, your plan for today and your badges</small></a>
+        <a className="today-tower" href="#/tower"><Floors pieces={TOWER.map((f) => f.piece)} lit={climbed} /><b>The Red Tower</b><small>{climbed ? `${climbed} of 10 floors climbed` : 'A story of ten opponents, each with their own rules'}</small></a>
       </div>
     </section>
   );
@@ -78,7 +86,7 @@ function Hub({ all }: { all: Puzzle[] }) {
           <span><small>{daily.side === 'w' ? 'White to move' : 'Black to move'}</small><b>Puzzle of the day</b>{run > 0 && <em><Flame size={16} aria-hidden />{days}</em>}<small>{did ? (did.shown ? 'Seen. A new one comes at midnight.' : 'Solved. A new one comes at midnight.') : 'One position, the same for everyone.'}</small>
             <span className={did ? 'btn big' : 'btn red big'}>{did ? 'Look again' : 'Solve it'}<ArrowRight size={20} aria-hidden /></span></span>
         </a>
-        <a className="feature-side" href="#/train/mine"><Target size={26} aria-hidden /><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : done ? `${done} learned for good.` : 'Made from the games you review'}</small></a>
+        <a className="feature-side" href="#/train/mine"><i aria-hidden><Patch rows={['.r..', '....', '.Q..', '..P.']} on="11" hit="21" /><Badge rating="mistake" size={34} /></i><b>Your own mistakes</b><small>{now.length ? `${now.length} waiting for you` : done ? `${done} learned for good.` : 'Made from the games you review'}</small></a>
       </div>
       <DrillShelf all={all} />
       <Remind />
