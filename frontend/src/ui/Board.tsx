@@ -45,15 +45,23 @@ interface Props {
 }
 
 interface Man { id: number; code: string; sq: string }
+/** Lets go of a piece that was on its way down. */
+function unhand(board: HTMLElement | null) {
+  const man = board?.querySelector<HTMLElement>('.man[data-held]'), art = man?.firstElementChild as SVGElement | undefined;
+  if (man) delete man.dataset.held;
+  if (art) art.style.transition = '';
+}
 /** A piece in the hand. */
 interface Press {
-  id: number; sq: string; man: HTMLElement | null; touch: boolean;
+  id: number; sq: string; man: HTMLElement | null; art: SVGElement | null; /** Its size when it was picked up, and the moment. */ size: number; t0: number; touch: boolean;
   /** Where the finger is, and where it came down. */
   x: number; y: number; x0: number; y0: number;
   /** From the finger to the middle of the square, in squares. */
   dx: number; dy: number;
   /** When it left its place, or 0 while it may still be a tap. */
   gone: number; was: string | null; over: string | null; reach: number;
+  /** Its square is marked as chosen. */
+  shown: boolean;
 }
 const FILES = 'abcdefgh';
 const clock = () => performance.now();
@@ -205,13 +213,17 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     const x = ((h.x - b.left) / b.width) * 8 + h.dx * k, y = ((h.y - b.top) / b.height) * 8 + h.dy * k;
     if (deep) { const g = groundAt(b.left + (x / 8) * b.width, b.top + ((y - (h.touch ? 0.55 : 0)) / 8) * b.height), m = men.find((q) => q.sq === h.sq); if (m) hands.current?.hold(m.id, g.u, g.v); }
     else if (h.man) h.man.style.transform = `translate(${(x - 0.5) * 100}%, ${(y - 0.5) * 100}%)`;
+    // It grows from the very first frame, by the clock, so that a slow phone skips and does not lag.
+    const q = isCalm() ? 1 : Math.min(1, (clock() - h.t0 + 26) / 120), e = 1 - (1 - q) ** 3, [big, high] = h.touch ? [1.75, -66] : [1.16, -7];
+    if (h.art) h.art.style.transform = `translateY(${high * e}%) scale(${h.size + (big - h.size) * e})`;
     cancelAnimationFrame(frame.current);
-    if (h.gone && k > 0) frame.current = requestAnimationFrame(carry);
+    if (q < 1 || (h.gone && k > 0)) frame.current = requestAnimationFrame(carry);
   };
   /** Opens the hand. What happens to the piece is up to the caller. */
   const release = () => {
     const h = press.current; press.current = null; cancelAnimationFrame(frame.current);
     if (h?.man) delete h.man.dataset.held;
+    if (h?.art) h.art.style.transition = '';
     if (root.current) delete root.current.dataset.drag;
     pointAt(null);
     return h;
@@ -220,10 +232,12 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const settle = (ms: number) => {
     hands.current?.hold(null);
     root.current?.querySelectorAll<HTMLElement>('.man').forEach((el) => {
+      const art = el.firstElementChild as SVGElement; if (art.style.transform) art.style.transform = '';
       const to = place(el.dataset.man!); if (el.style.transform === to) return;
       el.style.transition = `transform ${ms}ms cubic-bezier(.2, .8, .2, 1)`; el.style.transform = to;
     });
   };
+  const choose = (h: Press) => { if (!h.shown) { h.shown = true; setPicked(h.sq); } };
   const onPointerDown = (e: React.PointerEvent) => {
     // A second finger does not disturb the piece in the hand.
     if (press.current || pending.current) return;
@@ -235,52 +249,68 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     if (!sq || !canMove(sq) || more?.some((m) => m.from === picked && m.to === sq)) return;
     const b = root.current!.getBoundingClientRect(), { x, y } = at(sq), man = manAt(sq), touch = e.pointerType !== 'mouse';
     // On the solid board a tall piece is grabbed by its head, which is not over its square.
-    press.current = { id: e.pointerId, sq, man, touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x + 0.5 - ((e.clientX - b.left) / b.width) * 8, dy: y + 0.5 - ((e.clientY - b.top) / b.height) * 8, gone: 0, was: picked, over: sq, reach: touch ? Math.max(9, b.width / 34) : 4 };
+    press.current = { id: e.pointerId, sq, man, art: (man?.firstElementChild as SVGElement) ?? null, size: picked === sq ? 1.07 : 1, t0: clock(), touch, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x + 0.5 - ((e.clientX - b.left) / b.width) * 8, dy: y + 0.5 - ((e.clientY - b.top) / b.height) * 8, gone: 0, was: picked, over: sq, shown: picked === sq, reach: touch ? Math.max(9, b.width / 34) : 4 };
     clearTimeout(homeward.current);
     if (man) { man.style.transition = ''; man.dataset.held = touch ? 'touch' : 'mouse'; }
+    if (press.current.art) press.current.art.style.transition = 'none';
     root.current!.dataset.drag = '';
+    carry();
     root.current!.setPointerCapture(e.pointerId);
-    if (picked !== sq) setPicked(sq);
+    // The lift is on screen first. The squares it may go to are drawn one frame later.
+    const h = press.current; if (picked !== sq) requestAnimationFrame(() => setTimeout(() => { if (press.current === h) choose(h); }));
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const h = press.current;
     if (!h || e.pointerId !== h.id) return;
     h.x = e.clientX; h.y = e.clientY;
-    if (!h.gone) { if (Math.hypot(h.x - h.x0, h.y - h.y0) < h.reach) { if (!deep) carry(); return; } h.gone = clock(); }
+    if (!h.gone) { if (Math.hypot(h.x - h.x0, h.y - h.y0) < h.reach) { carry(); return; } h.gone = clock(); }
     carry();
     const over = squareAt(e.clientX, e.clientY);
-    if (over !== h.over) { h.over = over; pointAt(over === h.sq ? null : over, !!over && targets.has(over)); }
+    if (over !== h.over) { h.over = over; pointAt(over === h.sq ? null : over, !!over && (picked === h.sq ? targets.has(over) : legal(h.sq, over))); }
   };
   const onPointerUp = (e: React.PointerEvent) => {
     if (e.pointerId !== press.current?.id) return;
     const h = release()!, to = e.type === 'pointerup' && h.gone ? squareAt(e.clientX, e.clientY) : null;
-    swallow.current = true;
+    swallow.current = true; choose(h);
     if (to && to !== h.sq && legal(h.sq, to)) return drop(h, to);
     settle(h.gone ? 210 : 120);
     if (e.type !== 'pointerup' || (!h.gone && h.was === h.sq)) setPicked(null);
   };
-  /** The piece lands first and the move is played one frame later, so that a busy page cannot hold the landing up. */
+  /** The piece lands first and the move is played when it stands, so that a busy page cannot hold the landing up. */
   const drop = (h: Press, to: string) => {
     wakeSound();
-    if (h.man) { h.man.style.transition = 'transform .11s cubic-bezier(.3, .7, .3, 1)'; h.man.style.transform = place(to); }
-    if (promotes(h.sq, to)) return setPromo({ from: h.sq, to });
-    pending.current = true;
-    const from = h.sq, { fen: then } = now.current;
-    const go = () => {
+    const { man, art } = h, from = h.sq, { fen: then } = now.current, goal = at(to), t0 = clock(), ms = isCalm() || deep ? 0 : swift ? 60 : 85;
+    const box = root.current!.getBoundingClientRect(), own = man?.getBoundingClientRect(), m = art ? new DOMMatrix(getComputedStyle(art).transform) : new DOMMatrix();
+    const x0 = own ? ((own.left - box.left) / box.width) * 8 : goal.x, y0 = own ? ((own.top - box.top) / box.height) * 8 : goal.y;
+    if (man) man.dataset.held = 'land';
+    const play = () => {
       if (!pending.current) return;
-      pending.current = false; clearTimeout(late);
+      pending.current = false; clearTimeout(late); cancelAnimationFrame(frame.current);
+      if (man) { man.style.transform = place(to); delete man.dataset.held; } if (art) { art.style.transition = ''; art.style.transform = ''; }
       const n = now.current;
-      if (n.fen === then && n.movable) flushSync(() => { setPicked(null); setHow({ from, by: 'hand' }); n.onMove?.(from, to); });
+      if (n.fen !== then || !n.movable) return settle(160);
+      if (promotes(from, to)) return setPromo({ from, to });
+      flushSync(() => { setPicked(null); setHow({ from, by: 'hand' }); n.onMove?.(from, to); });
       // Not taken, or not yet: the piece waits a moment and goes back.
       if (now.current.fen === then) homeward.current = setTimeout(() => { if (!press.current) { setHow(null); settle(240); } }, 260); else settle(160);
     };
-    const late = setTimeout(go, 60);
-    requestAnimationFrame(() => setTimeout(go));
+    const step = () => {
+      const t = ms ? Math.min(1, (clock() - t0 + 12) / ms) : 1, k = (1 - t) ** 2;
+      if (t === 1) return play();
+      if (man) man.style.transform = `translate(${(goal.x + (x0 - goal.x) * k) * 100}%, ${(goal.y + (y0 - goal.y) * k) * 100}%)`;
+      if (art) { art.style.transition = 'none'; art.style.transform = `translateY(${m.f * k}px) scale(${1 + (m.a - 1) * k})`; }
+      frame.current = requestAnimationFrame(step);
+    };
+    pending.current = true;
+    const late = setTimeout(play, 300);
+    step();
   };
   // When the position, the turn or the view changes under a held piece, the hand lets go of it.
   useLayoutEffect(() => {
     now.current = { fen, movable, onMove, flipped };
     if (press.current) { release(); swallow.current = true; settle(160); }
+    // The same for a piece that is just landing, unless it is the landing that changed the position.
+    else if (pending.current) { pending.current = false; cancelAnimationFrame(frame.current); unhand(root.current); settle(160); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen, movable, flipped]);
   useLayoutEffect(() => { now.current.onMove = onMove; });
@@ -297,7 +327,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
   const landed = last?.to, struck = !!taken, king = checked, hero = badge?.rating === 'brilliant';
   const way = last ? { x: at(last.to).x - at(last.from).x, y: at(last.to).y - at(last.from).y } : { x: 0, y: 0 }, far = Math.hypot(way.x, way.y);
   /** How long the piece is on its way, in milliseconds. Everything else in a move is timed by it. */
-  const ms = Math.round(felt === 'hand' ? 90 : (felt === 'tap' ? 145 + far * 13 : 185 + far * 17) * (swift ? 0.72 : 1));
+  const ms = Math.round(felt === 'hand' ? 20 : (felt === 'tap' ? 145 + far * 13 : 185 + far * 17) * (swift ? 0.72 : 1));
   useLayoutEffect(() => {
     zoom.current?.cancel();
     root.current?.querySelectorAll<HTMLElement>('.man[style*="transition"]').forEach((el) => { if (felt !== 'hand' || el.dataset.man !== landed) el.style.transition = ''; });
@@ -309,7 +339,7 @@ export function Board({ fen, flipped = false, movable = null, onMove, last, badg
     if (slow) { art.animate([{ transform: 'none' }, { transform: 'scale(1.3)', offset: 0.5 }, { transform: 'scale(1.25)', offset: 0.85 }, { transform: 'none' }], { duration: 2050, easing: 'ease-in-out' }); return; }
     if (code === 'r') root.current!.animate([0, 1.1, -0.7, 0.35, 0].map((y) => ({ translate: `0 ${y}%` })), { duration: 300, delay: ms * 0.8, easing: 'ease-out' });
     if (grown) art.animate([{ transform: 'scale(.3) rotate(-50deg)' }, { transform: 'translateY(-14%) scale(1.38) rotate(6deg)', offset: 0.45 }, { transform: 'scale(1.1, .9)', offset: 0.75 }, { transform: 'none' }], { duration: 430, delay: felt === 'hand' ? 0 : ms * 0.6, easing: 'cubic-bezier(.3, .6, .3, 1)' });
-    else if (felt === 'hand') art.animate([{ transform: 'none' }, { transform: 'translateY(3%) scale(1.1, .9)', offset: 0.35 }, { transform: 'translateY(-2%) scale(.97, 1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 210, delay: 70, easing: 'ease-out' });
+    else if (felt === 'hand') art.animate([{ transform: 'none' }, { transform: 'translateY(3%) scale(1.1, .9)', offset: 0.35 }, { transform: 'translateY(-2%) scale(.97, 1.04)', offset: 0.7 }, { transform: 'none' }], { duration: 190, easing: 'ease-out' });
     else if (code === 'n') art.animate([{ transform: 'none' }, { transform: `translateY(-46%) scale(1.24) rotate(${lean * 1.6 || -7}deg)`, offset: 0.42 }, { transform: 'translateY(4%) scale(1.1, .88)', offset: 0.76 }, { transform: 'translateY(-2%) scale(.98, 1.03)', offset: 0.9 }, { transform: 'none' }], { duration: ms * 1.3 + 50, easing: 'ease-in-out' });
     else art.animate([{ transform: 'none' }, { transform: `translateY(-7%) scale(1.14) rotate(${lean}deg)`, offset: 0.3 }, { transform: `translateY(2%) scale(1.08, .92) rotate(${-lean * 0.35}deg)`, offset: 0.72 }, { transform: 'scale(.98, 1.03)', offset: 0.88 }, { transform: 'none' }], { duration: ms * 1.35 + 30, easing: 'ease-out' });
     if (hero) art.animate([{ transform: 'none' }, { transform: 'translateY(-10%) scale(1.42)', offset: 0.35 }, { transform: 'none' }], { duration: 760, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)' });
